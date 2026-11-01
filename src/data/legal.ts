@@ -7,10 +7,10 @@ import { PERSON } from "./person";
 
 export const LEGAL = {
   name: "Constantin Metz",
-  /** The postal address for the Imprint (§ 5 DDG): c/o his brother's company, where post reaches him. */
+  /** The postal address for the Imprint (§ 5 DDG): the same as on zenarios.com. */
   address: {
     todo: false,
-    lines: ["c/o Webstra Maximilian Metz & Michael Molata GbR", "Benzstraße 2", "82178 Puchheim"],
+    lines: ["Fischerstraße 9", "85737 Ismaning"],
     country: { en: "Germany", de: "Deutschland" },
   },
   email: PERSON.email,
@@ -43,5 +43,5 @@ export const LEGAL = {
     },
     href: "https://www.lda.bayern.de/",
   },
-  updated: "2026-10-18",
+  updated: "2026-11-01",
 } as const;
