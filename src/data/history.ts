@@ -168,8 +168,8 @@ export const HISTORY: HistoryEntry[] = [
     title: { en: "Zenarios, on my own", de: "Zenarios, allein" },
     org: { name: "Zenarios" },
     body: {
-      en: "Alongside work, a financial planner for iPhone and Mac, designed and built alone: the simulation engine, the app, the design system, the website and the launch film. On the App Store since 2026.",
-      de: "Neben der Arbeit ein Finanzplaner für iPhone und Mac, allein entworfen und gebaut: die Simulations-Engine, die App, das Design-System, die Website und der Launch-Film. Seit 2026 im App Store.",
+      en: "Alongside work, a financial planner for iPhone, Mac and the web, designed and built alone: the simulation engine, the app, the design system, the website and the launch film. On the App Store and in the browser since 2026.",
+      de: "Neben der Arbeit ein Finanzplaner für iPhone, Mac und Browser, allein entworfen und gebaut: die Simulations-Engine, die App, das Design-System, die Website und der Launch-Film. Seit 2026 im App Store und im Browser.",
     },
     links: [
       {

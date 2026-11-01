@@ -3,6 +3,7 @@ title: "1,000 market futures in a pure-TS engine"
 description: "How Zenarios simulates up to 1,000 market futures on the phone: Student-t returns, AR(1) inflation, a seeded generator per trial and US market history."
 slug: "thousand-market-futures"
 published: 2026-10-15
+updated: 2026-11-01
 draft: false
 ---
 
@@ -159,7 +160,7 @@ const finished = () =>
     standardErrorBp(successes, completed) <= config.targetStandardErrorBp);
 ```
 
-For the example household on this site the success rate is about 99.7 %, so a run with the engine's default settings stops at its minimum of 300. A plan at 90 % stops after roughly 625 futures, and one near 50 % runs all 1,000. The quick answer in the app's Ask tab uses a smaller budget, 150 to 400 futures at 1.5 points. Stopping on the very number you are estimating is a sequential rule, so the 1.2 points are a target rather than a guarantee; for choosing between "very likely" and "uncertain" that is precise enough.
+For the example household on this site the success rate is about 98.5 %, so a run with the engine's default settings stops at its minimum of 300. A plan at 90 % stops after roughly 625 futures, and one near 50 % runs all 1,000. The quick answer in the app's Ask tab uses a smaller budget, 150 to 400 futures at 1.5 points. Stopping on the very number you are estimating is a sequential rule, so the 1.2 points are a target rather than a guarantee; for choosing between "very likely" and "uncertain" that is precise enough.
 
 This site doesn't stop early at all. Its generator, `scripts/gen/zenarios-entry.ts`, passes `minTrials: 1000`, `maxTrials: 1000` and `targetStandardErrorBp: 0`, because the picture needs every line.
 

@@ -57,6 +57,7 @@ export const PROJECTS = [
     tint: "#34d07f",
     links: [
       { kind: "appStore", href: "https://apps.apple.com/app/zenarios/id6819013653" },
+      { kind: "live", href: "https://app.zenarios.com/", label: "app.zenarios.com" },
       { kind: "site", href: "https://zenarios.com", label: "zenarios.com" },
     ],
     media: [{ src: "/media/zenarios-overview.jpg", width: 480, height: 1020, kind: "phone" }],
@@ -77,8 +78,8 @@ export const PROJECTS = [
     links: [
       {
         kind: "repo",
-        href: "https://github.com/Keimeno/word-growth-rate-analyzer/tree/wgra-v2",
-        label: "WGRA v2",
+        href: "https://github.com/Keimeno/word-growth-rate-analyzer",
+        label: "Undercurrent",
       },
       { kind: "repo", href: "https://github.com/Keimeno/livetranslate", label: "LiveTranslate" },
     ],

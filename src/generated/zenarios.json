@@ -7,11 +7,11 @@
     },
     "scenario": "Keep renting",
     "asOf": "2026-10-01",
-    "engineVersion": "4.3.0",
+    "engineVersion": "5.7.0",
     "marketModelVersion": 1,
-    "inputHash": "1e624e75d9d8ab",
+    "inputHash": "0e9df5683496fa",
     "seed": 4024631049,
-    "appCommit": "7c785c9"
+    "appCommit": "219d215c"
   },
   "people": [
     {
@@ -28,12 +28,12 @@
   "startMonth": "2026-10",
   "horizonMonths": 645,
   "trials": 1000,
-  "today": 132370,
-  "end": 2415398,
-  "successRate": 0.997,
-  "endP10": 903774,
-  "endP50": 2643053,
-  "endP90": 6626381,
+  "today": 132418,
+  "end": 5341585,
+  "successRate": 0.985,
+  "endP10": 1223578,
+  "endP50": 5972367,
+  "endP90": 23244309,
   "milestones": [
     {
       "id": "ms_retirement-self",
@@ -55,7 +55,7 @@
     },
     {
       "id": "ms_fire",
-      "index": 370,
+      "index": 365,
       "name": {
         "en": "Financial independence",
         "de": "Finanzielle Unabhängigkeit"
@@ -137,10 +137,10 @@
   ],
   "fire": {
     "withdrawalRateBp": 350,
-    "reachedIndex": 370,
+    "reachedIndex": 365,
     "targetAtStartMinor": 156537257,
     "spendingAtStartMinor": 456567,
     "coverageAtStartBp": 776,
-    "coverageAtEndBp": 14068
+    "coverageAtEndBp": 21145
   }
 }

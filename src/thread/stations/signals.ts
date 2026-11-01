@@ -1,11 +1,12 @@
-// Station 2: Signals. The trend analyzer (WGRA): the pen draws a word's share of the conversation
-// until an onset is detected; the camera pulls back to the 37 subreddits it reads, and the trend
-// travels along the leader → follower edges its lead–lag model learns. Then the line becomes a
-// voice (LiveTranslate): a waveform, with captions in three languages.
+// Station 2: Signals. The trend analyzer (Undercurrent, formerly WGRA): the pen draws a word's
+// share of the conversation until an onset is detected; the camera pulls back to the 45
+// subreddits it reads, and the trend travels along the leader → follower edges its lead–lag model
+// learns. Then the line becomes a voice (LiveTranslate): a waveform, with captions in three
+// languages.
 //
-// The subreddits and groups are WGRA's real configuration. The trend and its path through them
-// are a replay with a planted signal — the way WGRA's lead–lag model is evaluated — and the page
-// says so.
+// The subreddits and groups are Undercurrent's real configuration. The trend and its path through
+// them are a replay with a planted signal — the way Undercurrent's lead–lag model is evaluated —
+// and the page says so.
 
 import { at, cue, stationStart, type Cue } from "../beats";
 import { E, clamp, prng, type Vec3 } from "../math";
@@ -39,7 +40,7 @@ export const PANELS = {
   "sig.caption": at("signals", 2.12, 2.8),
 } as const satisfies Record<string, Cue>;
 
-/** WGRA's tracked subreddits, by group (v2/config.yaml). */
+/** Undercurrent's tracked subreddits, by group (config.yaml). */
 const GROUPS: Record<string, string[]> = {
   tech: [
     "technology", "programming", "hardware", "gadgets", "LocalLLaMA", "MachineLearning", "artificial",
@@ -51,6 +52,7 @@ const GROUPS: Record<string, string[]> = {
   finance: ["investing", "stocks", "wallstreetbets", "personalfinance", "CryptoCurrency", "Economics"],
   gaming: ["gaming", "Games", "pcgaming"],
   de: ["de", "Finanzen", "de_EDV"],
+  pkm: ["Notion", "ObsidianMD", "Evernote", "OneNote", "logseq", "PKMS", "NoteTaking", "Zettelkasten"],
 };
 
 /** The replay: where the planted trend starts, and who picks it up after whom. */
@@ -129,7 +131,7 @@ export const signals: StationModule = {
     // Start where the trend starts, so the connector meets both figures cleanly.
     wave.set([-W / 2, trend[1], 0, 1], 0);
 
-    // The constellation: WGRA's subreddits around the chart, each group in its own sector.
+    // The constellation: Undercurrent's subreddits around the chart, each group in its own sector.
     const names = Object.values(GROUPS).flat();
     const node = new Map<string, Vec3>();
     const groups = Object.entries(GROUPS);

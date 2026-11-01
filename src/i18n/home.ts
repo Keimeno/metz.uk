@@ -23,6 +23,7 @@ export interface HomeCopy {
     appH2: string;
     appBody: string;
     appCta: string;
+    appWebCta: string;
     phoneAlt: string;
     today: (year: number) => string;
     studies: string;
@@ -109,10 +110,11 @@ const en: HomeCopy = {
     fanBody: (lasts, trials) =>
       `Fat-tailed returns and drifting inflation, drawn a thousand times, each draw seeded and reproducible. Each line is one future. In ${lasts} of these ${trials}, the money lasts.`,
     fanNote: (engine) => `Real engine output · the app's example household · engine ${engine}`,
-    appKicker: "On the App Store",
-    appH2: "Free on iPhone and Mac, in seven languages.",
+    appKicker: "App Store · web",
+    appH2: "Free on iPhone, Mac and the web, in seven languages.",
     appBody: "No account, no ads, and the plan never leaves the device.",
     appCta: "View on the App Store",
+    appWebCta: "Open the web app",
     phoneAlt:
       "The Zenarios overview: net worth at retirement and the forecast with its range of market futures",
     today: (year) => `Today · ${year}`,
@@ -123,12 +125,12 @@ const en: HomeCopy = {
   },
   sig: {
     h2: "It notices what Reddit starts talking about before it trends.",
-    body: "Every comment in 37 subreddits, counted like words: a log-odds score for what is rising today, Theil–Sen and Mann–Kendall for what grows over months.",
+    body: "Every comment in 45 subreddits, counted like words: a log-odds score for what is rising today, Theil–Sen and Mann–Kendall for what grows over months.",
     graphKicker: "Lead–lag",
     graphH2: "And it learns which communities talk about things first.",
     graphBody:
       "Leader-to-follower edges between subreddits, tested for direction and turned into early warnings, then scored by replaying trends planted in the data.",
-    graphNote: "An illustration · drawn on the real configuration of 37 subreddits",
+    graphNote: "An illustration · drawn on the real configuration of 45 subreddits",
     liveKicker: "LiveTranslate",
     liveH2: "And one that listens: a talk, captioned live in three languages.",
     liveBody:
@@ -218,10 +220,11 @@ const de: HomeCopy = {
     fanBody: (lasts, trials) =>
       `Renditen mit Fat Tails und schwankende Inflation, tausendmal gezogen, jeder Zug mit eigenem Seed und reproduzierbar. Jede Linie ist eine mögliche Zukunft. In ${lasts} von ${trials} reicht das Geld.`,
     fanNote: (engine) => `Echte Engine-Ausgabe · der Beispielhaushalt der App · Engine ${engine}`,
-    appKicker: "Im App Store",
-    appH2: "Kostenlos für iPhone und Mac, in sieben Sprachen.",
+    appKicker: "App Store · Web",
+    appH2: "Kostenlos für iPhone, Mac und im Browser, in sieben Sprachen.",
     appBody: "Kein Konto, keine Werbung, und der Plan verlässt nie das Gerät.",
     appCta: "Im App Store ansehen",
+    appWebCta: "Web-App öffnen",
     phoneAlt:
       "Die Zenarios-Übersicht: das Vermögen zum Renteneintritt und die Prognose mit der Bandbreite möglicher Marktverläufe",
     today: (year) => `Heute · ${year}`,
@@ -232,12 +235,12 @@ const de: HomeCopy = {
   },
   sig: {
     h2: "Es merkt, worüber Reddit zu reden beginnt, bevor es zum Trend wird.",
-    body: "Jeder Kommentar in 37 Subreddits, Wort für Wort gezählt: ein Log-Odds-Score für das, was heute steigt, Theil–Sen und Mann–Kendall für das, was über Monate wächst.",
+    body: "Jeder Kommentar in 45 Subreddits, Wort für Wort gezählt: ein Log-Odds-Score für das, was heute steigt, Theil–Sen und Mann–Kendall für das, was über Monate wächst.",
     graphKicker: "Lead–Lag",
     graphH2: "Und es lernt, welche Communitys zuerst über etwas sprechen.",
     graphBody:
       "Kanten von Vorreitern zu Nachzüglern zwischen Subreddits, auf ihre Richtung getestet, in Frühwarnungen übersetzt und an eingepflanzten Trends im Replay gemessen.",
-    graphNote: "Eine Illustration · gezeichnet auf der echten Konfiguration mit 37 Subreddits",
+    graphNote: "Eine Illustration · gezeichnet auf der echten Konfiguration mit 45 Subreddits",
     liveKicker: "LiveTranslate",
     liveH2: "Und eins, das zuhört: ein Vortrag, live untertitelt in drei Sprachen.",
     liveBody:

@@ -1,7 +1,7 @@
 ---
 title: "Zenarios"
-headline: "Finanzplaner für Haushalte, für iPhone und Mac: Prognose Monat für Monat, Stresstests und Steuern, alles auf dem Gerät."
-description: "Zenarios von Constantin Metz: Finanzplanungs-App mit deterministischer Monatsprognose, bis zu 1.000 Marktszenarien und 38 Steuersystemen, alles auf dem Handy."
+headline: "Finanzplaner für Haushalte, für iPhone, Mac und Browser: Prognose Monat für Monat, Stresstests und Steuern, alles auf dem Gerät."
+description: "Zenarios von Constantin Metz: Finanzplanungs-App mit deterministischer Monatsprognose, bis zu 1.000 Marktszenarien und 38 Steuersystemen, alles auf dem Gerät."
 role: "Solo · Engine, App, Design, Website, Launchfilm"
 stack: ["TypeScript", "React Native", "Expo", "Jest", "Storybook", "Astro", "Remotion"]
 facts:
@@ -25,7 +25,7 @@ Zenarios, allein, von März 2025 bis Oktober 2026. Angefangen habe ich mit Vite 
 - **Stresstests.** Dreizehn Stück, vom Jobverlust bis zum Crash im Jahr des Renteneintritts, dazu bis zu 1.000 simulierte Marktszenarien und Durchläufe durch die echte US-Börsengeschichte. Details stehen in [1.000 Marktszenarien in einer reinen TypeScript-Engine](/de/texte/tausend-marktszenarien/).
 - **Steuern und lokale Daten.** Einkommensteuer und Sozialabgaben für 38 Länder, 12 davon im Detail, mit Regionen wie Schweizer Kantonen und US-Bundesstaaten. Lebenshaltungskosten, Mieten und Immobilienpreise stammen aus amtlichen Statistiken, die in die App kompiliert sind.
 - **Ask.** Ein Chat-Tab, der 54 Arten von Fragen aus den Zahlen des Plans beantwortet, ohne Sprachmodell.
-- **Die App.** Expo und React Native, auf dem iPhone und auf Macs mit Apple-Chip, in sieben Sprachen (Deutsch wahlweise mit Du oder Sie), mit PDF-Berichten sowie CSV- und JSON-Export.
+- **Die App.** Expo und React Native, auf dem iPhone und auf Macs mit Apple-Chip und aus demselben Code als Web-App unter [app.zenarios.com](https://app.zenarios.com/), in sieben Sprachen (Deutsch wahlweise mit Du oder Sie), mit PDF-Berichten sowie CSV- und JSON-Export.
 - **Das Designsystem.** „Ledger + green“: weißes Papier, schwarze Schrift, Haarlinien, Farbe nur dort, wo sie etwas bedeutet. Eine Token-Datei, für Diagramme gespiegelt und per Test synchron gehalten; dazu 79 Storybook-Dateien.
 - **Die Website** [zenarios.com](https://zenarios.com): statisches Astro, die Screens der App in HTML nachgebaut, damit sie scharf bleiben und sich bewegen können.
 - **Der Launchfilm**: 30 Sekunden in Remotion. Den Soundtrack erzeugt Code aus Oszillatoren und Rauschen, und eine einzige Timeline-Datei hält jeden Cue für Bild und Ton, sodass beide nicht auseinanderlaufen können.
@@ -69,4 +69,4 @@ Die Antwort entsteht, indem Ask die Änderung auf eine Kopie des Plans anwendet 
 
 ## Stand
 
-Zenarios ist live und kostenlos im [App Store](https://apps.apple.com/app/zenarios/id6819013653), für das iPhone und für Macs mit Apple-Chip. Pläne verlassen das Gerät nie. Die App meldet pseudonyme Nutzungsstatistiken unter einer Geräte-ID (welche Screens genutzt werden, nie Beträge oder Namen); sie sind standardmäßig an und lassen sich abschalten.
+Zenarios ist live und kostenlos im [App Store](https://apps.apple.com/app/zenarios/id6819013653), für das iPhone und für Macs mit Apple-Chip, und im Browser unter [app.zenarios.com](https://app.zenarios.com/), mit allen Funktionen und ohne Konto. Pläne verlassen das Gerät nie. Nutzungsstatistiken (welche Screens genutzt werden, nie Beträge oder Namen) gehen unter einer zufälligen ID an die EU-Server von PostHog, und nur, wenn man zustimmt, wenn die App fragt: Die Web-App fragt seit dem 31. Oktober 2026, die iPhone-App ab ihrem nächsten Update.

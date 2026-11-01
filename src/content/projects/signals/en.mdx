@@ -1,11 +1,11 @@
 ---
 title: "Signals"
-headline: "Two tools that listen: a statistical trend detector for 37 subreddits, and live captions for talks in three languages."
+headline: "Two tools that listen: a statistical trend detector for 45 subreddits, and live captions for talks in three languages."
 description: "Signals by Constantin Metz: a Reddit trend detector built on log-odds, Mann–Kendall and lead–lag tests, plus live captions for talks in DE, EN and PT."
 role: "Solo · design and statistics, built with an agent workflow"
 stack: ["Python 3.13", "ClickHouse", "Grafana", "NumPy", "ntfy", "Docker Compose", "Node.js · React", "Deepgram · DeepL"]
 facts:
-  - { value: "37", label: "subreddits tracked" }
+  - { value: "45", label: "subreddits tracked" }
   - { value: "2M", label: "terms tested per long-term run", note: "production-scale benchmark on synthetic data" }
   - { value: "262 s", label: "for a year of history at scale", note: "one synthetic year: 1.03 billion rows of daily counts, 4 CPUs" }
   - { value: "3", label: "languages captioned live" }
@@ -21,11 +21,11 @@ The second tool is simpler: at a talk, people should be able to read along in th
 
 ## What I built
 
-**WGRA v2** ([code on the `wgra-v2` branch](https://github.com/Keimeno/word-growth-rate-analyzer/tree/wgra-v2)) is a single-machine Python service. An ingester polls 37 subreddits, sorted into six groups, as multireddit feeds of up to 25 subreddits each, plus an r/all sample as background vocabulary. It stays well inside Reddit's free API tier. Every comment and post becomes one row per distinct term (words, two- and three-word phrases, linked domains, subreddit mentions) in a ClickHouse `Null` table; materialised views roll them up into hourly and daily counts with a HyperLogLog sketch of distinct authors. Authors are only ever a keyed hash, and raw text is deleted after 48 hours.
+**Undercurrent**, the second version of WGRA ([code](https://github.com/Keimeno/word-growth-rate-analyzer)), is a single-machine Python service. An ingester polls 45 subreddits, sorted into seven groups, as multireddit feeds of up to 25 subreddits each, plus an r/all sample as background vocabulary. It stays well inside Reddit's free API tier. Every comment and post becomes one row per distinct term (words, two- and three-word phrases, linked domains, subreddit mentions) in a ClickHouse `Null` table; materialised views roll them up into hourly and daily counts with a HyperLogLog sketch of distinct authors. Authors are only ever a keyed hash, and raw text is deleted after 48 hours.
 
 Every 15 minutes an analyser scores short-term bursts (the last 24 hours against the 28 days before, the last 6 hours against the same hours of earlier days). Once a day it looks for steady trends over 13, 26 and 52 weeks and learns which subreddits pick up terms before others. Results land in Grafana dashboards generated from code; the strongest reach my phone through ntfy.
 
-I designed and directed it with an agent workflow over 10 and 11 October 2026; the [architecture document](https://github.com/Keimeno/word-growth-rate-analyzer/blob/wgra-v2/docs/ARCHITECTURE-V2.md) records every decision and measurement.
+I designed and directed it with an agent workflow over 10 and 11 October 2026; the [architecture document](https://github.com/Keimeno/word-growth-rate-analyzer/blob/HEAD/docs/ARCHITECTURE.md) records every decision and measurement.
 
 **LiveTranslate** ([repository](https://github.com/Keimeno/livetranslate)) is a 16:9 caption screen for talks. The browser records the microphone in one-second WebM chunks and streams them over a WebSocket to a small Node server, which holds a live Deepgram connection. Each finished line is translated by DeepL into the other two of German, English and Portuguese.
 
@@ -33,7 +33,7 @@ I designed and directed it with an agent workflow over 10 and 11 October 2026; t
 
 **Scoring bursts without drowning in rare words.** A plain ratio of shares (comments mentioning a term over all comments) explodes for rare terms: one mention against none is infinite growth. I use the weighted log-odds ratio with an informative Dirichlet prior from Monroe, Colaresi and Quinn's *Fightin' Words*. Pseudo-counts centred on the term's share of the r/all sample shrink thin evidence towards "normal for Reddit", and `z = δ / σ` ranks terms by strength of evidence, not size of ratio.
 
-The paper compares corpora of similar size. Here the reference period is 28 times the window, and equal pseudo-counts pulled the small side much harder: a stable term at 0.1 % of a subreddit and 5 % of Reddit scored 3.15× (z 6.5) while nothing changed. So each side gets pseudo-counts in proportion to its own size, and a term whose share doesn't move scores exactly zero. A floor of one pseudo-mention keeps brand-new names finite, and on the first day the Reddit-wide share stands in for missing history. From `v2/src/wgra/detect/scoring.py`:
+The paper compares corpora of similar size. Here the reference period is 28 times the window, and equal pseudo-counts pulled the small side much harder: a stable term at 0.1 % of a subreddit and 5 % of Reddit scored 3.15× (z 6.5) while nothing changed. So each side gets pseudo-counts in proportion to its own size, and a term whose share doesn't move scores exactly zero. A floor of one pseudo-mention keeps brand-new names finite, and on the first day the Reddit-wide share stands in for missing history. From `src/undercurrent/detect/scoring.py`:
 
 ```python
 def score(self, prior: Prior) -> Score:
@@ -44,9 +44,9 @@ def score(self, prior: Prior) -> Score:
         self.total,
         self.reference_mentions,
         self.reference_total,
-        prior.pseudo_counts(self.sample_mentions, prior.weight * self.total),
+        prior.pseudo_counts(self.background_mentions, prior.weight * self.total),
         prior.pseudo_counts(
-            self.sample_mentions, prior.weight * self.reference_total + missing_history
+            self.background_mentions, prior.weight * self.reference_total + missing_history
         ),
     )
 ```
@@ -65,4 +65,4 @@ The fix was a second test: among events where both crossed, the leader has to co
 
 ## Status
 
-The first live days of WGRA v2 ran on my machine. Short-term detection needs four weeks for its full reference period, lead–lag edges four to six weeks, long-term trends 13 complete weeks. Real long-horizon data only accumulates from November 2026. LLM explanations of trends are designed, not built. LiveTranslate is a single-commit tool from July 2026 that needs Deepgram and DeepL keys.
+Undercurrent has been collecting on my machine since 1 November 2026, on a fresh database. Alerts need three days of history, short-term detection four weeks for its full reference period, lead–lag edges four to six weeks (the first are due between late November and mid-December), long-term trends 13 complete weeks (the first on 1 February 2027). LLM explanations of trends are designed, not built. LiveTranslate is a single-commit tool from July 2026 that needs Deepgram and DeepL keys.

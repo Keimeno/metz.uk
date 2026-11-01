@@ -60,9 +60,9 @@ export const ABOUT: Record<Locale, About> = {
         a: [
           "His largest project is ",
           work("zenarios", "Zenarios", "en"),
-          ", a financial planner for iPhone and Mac that he designed and built alone, with a simulation engine that plays through a thousand market futures and tax rules for 38 countries. Alongside it he has built ",
+          ", a financial planner for iPhone, Mac and the web that he designed and built alone, with a simulation engine that plays through a thousand market futures and tax rules for 38 countries. Alongside it he has built ",
           work("signals", "Signals", "en"),
-          ", a trend detector for 37 subreddits and live captions for talks; ",
+          ", a trend detector for 45 subreddits and live captions for talks; ",
           work("paperscores", "PaperScores", "en"),
           ", an AI reviewer for medical papers; ",
           work("stet", "Stet", "en"),
@@ -114,9 +114,9 @@ export const ABOUT: Record<Locale, About> = {
         a: [
           "Sein größtes Projekt ist ",
           work("zenarios", "Zenarios", "de"),
-          ", ein Finanzplaner für iPhone und Mac, den er allein entworfen und gebaut hat: mit einer Simulations-Engine, die tausend Marktverläufe durchspielt, und Steuerregeln für 38 Länder. Daneben sind entstanden: ",
+          ", ein Finanzplaner für iPhone, Mac und Browser, den er allein entworfen und gebaut hat: mit einer Simulations-Engine, die tausend Marktverläufe durchspielt, und Steuerregeln für 38 Länder. Daneben sind entstanden: ",
           work("signals", "Signals", "de"),
-          ", eine Trenderkennung für 37 Subreddits und Live-Untertitel für Vorträge; ",
+          ", eine Trenderkennung für 45 Subreddits und Live-Untertitel für Vorträge; ",
           work("paperscores", "PaperScores", "de"),
           ", ein KI-Gutachter für medizinische Studien; ",
           work("stet", "Stet", "de"),

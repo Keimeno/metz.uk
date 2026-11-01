@@ -42,6 +42,7 @@ const chapters = (["zenarios", "signals", "paperscores", "origins", "history"] a
 }));
 const historyIds = ["his.early", "his.2018", "his.2020", "his.2021", "his.2023", "his.2026"];
 const appStore = "https://apps.apple.com/app/zenarios/id6819013653";
+const webApp = "https://app.zenarios.com/";
 const phoneSrc = "/media/zenarios-overview.jpg";
 const phoneSources = pictureSources(phoneSrc, 480);
 ---
@@ -100,6 +101,7 @@ const phoneSources = pictureSources(phoneSrc, 480);
         <p class="body">{c.zen.appBody}</p>
         <p class="links">
           <a class="cta" href={appStore} rel="noopener">{c.zen.appCta} <span aria-hidden="true">↗</span></a>
+          <a class="cta cta--quiet" href={webApp} rel="noopener">{c.zen.appWebCta} <span aria-hidden="true">↗</span></a>
           <a class="cta cta--quiet" href={projectPath("zenarios", locale)}>{c.caseStudy} <span aria-hidden="true">→</span></a>
         </p>
       </article>

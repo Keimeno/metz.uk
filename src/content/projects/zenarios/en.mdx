@@ -1,7 +1,7 @@
 ---
 title: "Zenarios"
-headline: "A household finance planner for iPhone and Mac: a month-by-month forecast, stress tests and taxes, all on the device."
-description: "Zenarios, by Constantin Metz: a financial planning app with a deterministic monthly forecast, up to 1,000 market futures and 38 tax systems, all on the phone."
+headline: "A household finance planner for iPhone, Mac and the web: a month-by-month forecast, stress tests and taxes, all on the device."
+description: "Zenarios, by Constantin Metz: a financial planning app with a deterministic monthly forecast, up to 1,000 market futures and 38 tax systems, all on the device."
 role: "Solo · engine, app, design, site, launch film"
 stack: ["TypeScript", "React Native", "Expo", "Jest", "Storybook", "Astro", "Remotion"]
 facts:
@@ -25,7 +25,7 @@ Zenarios, solo, from March 2025 to October 2026. I started on Vite and Capacitor
 - **Stress tests.** Thirteen, from a job loss to a crash in the year you retire, plus up to 1,000 simulated market futures and replays of US market history. Details in [1,000 market futures in a pure-TS engine](/writing/thousand-market-futures/).
 - **Taxes and local data.** Income tax and social contributions for 38 countries, 12 in full detail with regions such as Swiss cantons and US states. Living costs, rents and home prices come from official statistics compiled into the app.
 - **Ask.** A chat tab that answers 54 kinds of question from the plan's own numbers, without a language model.
-- **The app.** Expo and React Native, on iPhone and on Macs with Apple silicon, in seven languages (German in both the informal and the formal register), with PDF reports and CSV and JSON export.
+- **The app.** Expo and React Native, on iPhone and on Macs with Apple silicon, and from the same code as a web app at [app.zenarios.com](https://app.zenarios.com/), in seven languages (German in both the informal and the formal register), with PDF reports and CSV and JSON export.
 - **The design system.** "Ledger + green": white paper, black ink, hairline rules, colour only where it means something. One token file, mirrored for charts and kept in step by a test; 79 Storybook files.
 - **The website**, [zenarios.com](https://zenarios.com): static Astro, with the app's screens rebuilt in HTML so they stay sharp and can move.
 - **The launch film**: 30 seconds in Remotion. The soundtrack is synthesised in code from oscillators and noise, and one timeline file holds every cue for picture and sound, so the two can't drift apart.
@@ -69,4 +69,4 @@ The answer comes from applying the change to a copy of the plan and running the 
 
 ## Status
 
-Zenarios is live and free on the [App Store](https://apps.apple.com/app/zenarios/id6819013653) for iPhone and for Macs with Apple silicon. Plans never leave the device. The app reports pseudonymous usage statistics under a device ID (which screens are used, never amounts or names); they are on by default and can be switched off.
+Zenarios is live and free on the [App Store](https://apps.apple.com/app/zenarios/id6819013653) for iPhone and for Macs with Apple silicon, and in the browser at [app.zenarios.com](https://app.zenarios.com/) with every feature and no account. Plans never leave the device. Usage statistics (which screens are used, never amounts or names) go to PostHog's EU servers under a random ID, and only if the person says yes when the app asks: the web app has asked since 31 October 2026, the iPhone app does from its next update.

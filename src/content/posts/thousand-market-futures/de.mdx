@@ -3,6 +3,7 @@ title: "1.000 Marktszenarien in einer reinen TypeScript-Engine"
 description: "Wie Zenarios bis zu 1.000 Marktszenarien auf dem Handy simuliert: Student-t-Renditen, AR(1)-Inflation, ein Generator pro Szenario und US-Börsengeschichte."
 slug: "tausend-marktszenarien"
 published: 2026-10-15
+updated: 2026-11-01
 draft: false
 ---
 
@@ -159,7 +160,7 @@ const finished = () =>
     standardErrorBp(successes, completed) <= config.targetStandardErrorBp);
 ```
 
-Beim Beispielhaushalt dieser Website liegt die Erfolgsquote bei etwa 99,7 %, ein Lauf mit den Standardeinstellungen der Engine hört also beim Minimum von 300 auf. Ein Plan bei 90 % stoppt nach ungefähr 625 Szenarien, einer um 50 % rechnet alle 1.000. Die schnelle Antwort im Ask-Tab der App kommt mit weniger aus: 150 bis 400 Szenarien bei 1,5 Punkten. Wer auf genau der Zahl stoppt, die er schätzt, wendet eine sequenzielle Regel an; die 1,2 Punkte sind also ein Ziel, keine Garantie. Um zwischen „sehr wahrscheinlich“ und „unsicher“ zu unterscheiden, reicht das.
+Beim Beispielhaushalt dieser Website liegt die Erfolgsquote bei etwa 98,5 %, ein Lauf mit den Standardeinstellungen der Engine hört also beim Minimum von 300 auf. Ein Plan bei 90 % stoppt nach ungefähr 625 Szenarien, einer um 50 % rechnet alle 1.000. Die schnelle Antwort im Ask-Tab der App kommt mit weniger aus: 150 bis 400 Szenarien bei 1,5 Punkten. Wer auf genau der Zahl stoppt, die er schätzt, wendet eine sequenzielle Regel an; die 1,2 Punkte sind also ein Ziel, keine Garantie. Um zwischen „sehr wahrscheinlich“ und „unsicher“ zu unterscheiden, reicht das.
 
 Diese Website hört gar nicht früher auf. Ihr Generator, `scripts/gen/zenarios-entry.ts`, übergibt `minTrials: 1000`, `maxTrials: 1000` und `targetStandardErrorBp: 0`, denn das Bild braucht jede Linie.
 
