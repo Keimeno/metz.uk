@@ -1,0 +1,71 @@
+---
+title: "Apnoe"
+headline: "Ein Atemanhalte-Trainer fürs iPhone, zum Üben an Land: 6-Wochen-Plan, Coaching für geschlossene Augen und Live-Puls von AirPods Pro 3."
+description: "Apnoe von Constantin Metz: ein Atemanhalte-Trainer fürs iPhone für das Training an Land, mit 6-Wochen-Plan, Audio-Coaching für geschlossene Augen und Live-Puls."
+role: "Solo · Trainings-Engine, App, Sound und Haptik, Website"
+stack:
+  [
+    "Swift 6",
+    "SwiftUI",
+    "SwiftData",
+    "HealthKit",
+    "Swift Charts",
+    "AVFoundation",
+    "Core Haptics",
+    "Swift Testing",
+    "TypeScript",
+    "WebGL",
+  ]
+facts:
+  - { value: "18", label: "begleitete Einheiten", note: "in 6 Wochen" }
+  - { value: "9", label: "Trainingsarten" }
+  - { value: "2", label: "Sprachen" }
+  - { value: "0", label: "Netzwerkverbindungen" }
+---
+
+## Das Problem
+
+Statische Apnoe heißt: die Luft anhalten, ohne sich zu bewegen. Trainieren lässt sich das an Land, im Liegen, mit Tabellen: Eine CO₂-Tabelle wiederholt denselben Hold mit immer kürzeren Pausen, eine O₂-Tabelle lässt die Pause gleich und verlängert den Hold. Am besten geht das mit geschlossenen Augen, und genau dann nützt ein Timer auf dem Bildschirm nichts.
+
+Ich wollte einen Trainer, auf den ich nie schauen muss: einen, der mir mit Ton und Vibration sagt, wo ich gerade bin, bei dem ich mit geschlossenen Augen festhalten kann, was mein Körper macht, und der mir danach zeigt, was mein Herz gemacht hat. Und weil eine Pulskurve zu den persönlichsten Daten gehört, die es gibt, sollte nichts davon das Handy verlassen.
+
+Eine Regel steht vor allem anderen, und die App lässt sie sich vor der ersten Einheit bestätigen: nur an Land, liegend oder stabil gestützt sitzend, nie im oder am Wasser.
+
+## Was ich gebaut habe
+
+Apnoe ist eine native iPhone-App, geschrieben in SwiftUI für iOS 26, auf Deutsch und Englisch. Sie ist auf dem Weg in den App Store; ihre Website steht unter [apnoe.app](https://apnoe.app/de/).
+
+- **Ein 6-Wochen-Plan.** 18 begleitete Einheiten, drei pro Woche, in drei Phasen: Grundlagen, CO₂-Ruhe, längere Holds. Jede bringt genau einen Technik-Fokus und einen Coaching-Tipp mit.
+- **Neun Trainingsarten.** Freies Halten, CO₂- und O₂-Tabellen, Kontraktionen üben, die Wonka-Tabelle, eine gemischte Tabelle, ein Atem-Pacer, Dehnungen für Rippen und Zwerchfell und eigene Tabellen. Die Tabellen mit festen Zeiten werden aus der eigenen Bestzeit erzeugt.
+- **Coaching für geschlossene Augen.** Tippen, egal wo, zählt eine Kontraktion; lange drücken beendet den Hold und führt direkt in die geführte Erholungsatmung. Klänge, Haptik und eine Stimme markieren jede Phase, und im Blind-Modus ist die Uhr ausgeblendet.
+- **Live-Puls.** Mit AirPods Pro 3 im Ohr läuft der Puls während der Einheit mit. Danach legt ein Diagramm ihn über die Holds und zeigt den Abfall vom ruhigen Ausgangswert zum tiefsten Wert im Hold: den Tauchreflex als Zahl. Der Puls ist optional; alles andere funktioniert auch ohne.
+- **Ein Bildschirm, der absinkt.** Der Hold-Bildschirm ist ein Zifferblatt auf Sand. Während eines Holds wechselt seine Farbe durch sechs Zonen, von Sand bis zu einem fast schwarzen Blau: eine für jedes Fünftel der Bestzeit, die letzte für alles darüber.
+- **Nichts verlässt das Handy.** Kein Konto, keine Werbung, keine Analyse und überhaupt kein Netzwerk-Code. Einheiten liegen mit SwiftData auf dem Gerät; der Puls kommt über Apple Health und bleibt auf dem iPhone.
+
+## Die schwierigen Teile
+
+**Eine Uhr, auf die niemand schaut.** Mit geschlossenen Augen sind die Signale die ganze Oberfläche; ein Klang, der zu spät kommt, ist also ein kaputter Bildschirm. Deshalb hat die Session-Engine keinen eigenen Timer. Sie liegt in `ApnoeCore`, einem Swift-Package, das nur Foundation importiert, und jeder Aufruf (Start, Tick, Tippen, Pulswert) bringt einen Zeitstempel mit. Die vergangene Zeit wird nie hochgezählt. Sie ist immer der Abstand zum Beginn der Phase, abzüglich der Pausen. Aus `SessionEngine.swift`:
+
+```swift
+private func currentPhaseElapsed(at now: Date) -> TimeInterval {
+    guard let start = phaseStartDate else { return 0 }
+    let effectiveNow = isPaused ? (pauseStartDate ?? now) : now
+    return max(0, effectiveNow.timeIntervalSince(start) - phasePausedDuration)
+}
+```
+
+Die App tickt die Engine zehnmal pro Sekunde, aber ein verspäteter Tick verzögert nur ein Signal; einen Hold verlängern kann er nicht. Die Engine antwortet mit einer Liste von Signalen (Phase gewechselt, noch zehn Sekunden, Kontraktion gezählt), und eine eigene Schicht macht daraus Klang, Sprache und Haptik. Weil die Zeit von außen kommt, spielen die Tests eine ganze Einheit in null Komma nichts durch: Start bei null, Tick bei 22 Sekunden, erwartet wird der letzte Atemzug.
+
+**Holds, die auf ein Gefühl enden.** Nicht jeder Hold hat eine Zielzeit. Eine Runde endet nach einer von vier Regeln: nach fester Zeit, wenn man es selbst entscheidet, nach einer festen Zahl Kontraktionen oder eine feste Zahl Sekunden nach der ersten. Die letzte Regel ist die Wonka-Tabelle: Man hält bis zur ersten Kontraktion, tippt, und erst dann startet ein Countdown. Ein Tippen ist also nicht nur eine Notiz im Protokoll; die Engine braucht es, um zu wissen, wann die Runde vorbei ist. Die Tabellen mit festen Zeiten entstehen aus einer einzigen Zahl, der eigenen Bestzeit. Eine Standard-CO₂-Tabelle besteht aus acht Holds mit der halben Bestzeit; die Pause schrumpft dabei in 15-Sekunden-Schritten von 2:00 auf 0:30.
+
+**Tempo, das sich anpasst, und Rat, der nie sperrt.** Nach einer Tabelle stellt die App eine einzige Frage: Wie hat sich das angefühlt? „Zu leicht“ hebt einen Tempofaktor um 0,10, „zu schwer“ senkt ihn um 0,08, immer zwischen 0,75 und 1,25, und dieser Faktor skaliert die Bestzeit, aus der die nächsten CO₂-, O₂- und gemischten Tabellen entstehen. Mit der Erholung ist es genauso. Nach einer CO₂-, O₂-, Wonka- oder gemischten Tabelle sagt der Heute-Bildschirm, dass eine zweite kein Problem ist, wenn man sich frisch fühlt, und bietet drei Minuten ruhiges Atmen als leichtere Variante an; nach drei Tabellen in drei Tagen empfiehlt er einen lockeren Tag. Der Start-Button bleibt, wo er ist. Ein früherer Build hat die zweite Tabelle gesperrt. Das habe ich wieder ausgebaut: Die App rät, sie bremst niemanden, der trainieren will.
+
+**Sound ohne Sounddateien.** Die App enthält keine einzige Audiodatei. Jeder Klang wird berechnet, wenn er gebraucht wird: eine Sinuswelle mit einer leiseren Oktave darüber, 25 ms Anschlag und exponentielles Ausklingen, in einen Puffer geschrieben und über `AVAudioEngine` abgespielt. Ein Ton eröffnet die Vorbereitung, ein Zweiklang startet einen Hold, drei Töne beenden die Einheit. Die Haptik besteht aus Core-Haptics-Mustern mit einem kleinen eigenen Vokabular: ein weicher, anhaltender Impuls fürs Einatmen, zwei Schläge für den Beginn eines Holds, drei für die Erholung. Der Hintergrund-Audiomodus sorgt dafür, dass die Signale weiterkommen, wenn das iPhone gesperrt ist.
+
+**Puls aus Kopfhörern.** Der Puls erreicht die App über HealthKit. Die App startet ein Training direkt auf dem iPhone, eine `HKWorkoutSession` vom Typ „Körper und Geist“ mit einem `HKLiveWorkoutBuilder`, und liest jeden neuen Wert, sobald der Builder ihn sammelt. Die Engine speichert jeden Messwert zusammen mit der Phase, in die er fiel, und mehr braucht die Auswertung nicht: Der Durchschnitt aus Vorbereitung und Pausen ist der Ausgangswert, der tiefste Wert in einem Hold zeigt den Tauchreflex.
+
+**Eine Website, die die Luft anhält.** Auf [apnoe.app](https://apnoe.app/de/) ist das Scrollen der Seite ein einziger Hold. Die Scrollposition ist die Haltezeit, gemessen an einer Bestzeit von 3:00, und die Seite sinkt durch die sechs Farben der App, während ein Herzschlag von 68 auf 46 Schläge pro Minute langsamer wird. Der Hintergrund ist ein einziger WebGL-Fragment-Shader, posterisiert auf genau diese sechs Farben, und die Choreografie ist eine einzige GSAP-Timeline, die am nativen Scrollen hängt. Ton gibt es nur auf Wunsch: Der Klang ist die Synthese der App, nach Web Audio portiert, hinter einem Tiefpassfilter, der sich schließt, je tiefer man sinkt. Mit reduzierter Bewegung ist derselbe Inhalt eine schlichte Seite aus Standbildern.
+
+## Stand
+
+Version 1.0 läuft bei internen Testern in TestFlight, und ich bereite die Einreichung für den App Store vor; im Store ist sie noch nicht. Die Website ist auf Deutsch und Englisch live. Apnoe läuft auf iPhones mit iOS 26 oder neuer, und für den Live-Puls braucht es AirPods Pro 3. Die automatisierten Tests decken das Core-Package ab (die Engine, die Tabellengeneratoren, den Plan); für die Bildschirme gibt es keine. Apnoe ist ein Trainingswerkzeug und kein Medizinprodukt.

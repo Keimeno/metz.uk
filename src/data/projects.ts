@@ -114,6 +114,21 @@ export const PROJECTS = [
     schema: { type: "CreativeWork" },
   },
   {
+    slug: "apnoe",
+    years: "2026",
+    // Apnoe's mid-depth blue (#236a86), lifted for the dark page. Its sand is too close to the
+    // page's own text colour to read as an accent.
+    tint: "#4f9ebd",
+    links: [{ kind: "site", href: "https://apnoe.app/", label: "apnoe.app" }],
+    // Same node as apnoe.app's own structured data. No offers: the store has no price yet.
+    schema: {
+      type: "MobileApplication",
+      id: "https://apnoe.app/#app",
+      category: "HealthApplication",
+      operatingSystem: "iOS 26 or later",
+    },
+  },
+  {
     slug: "stet",
     years: "2026",
     // Stet's red pen, lifted a little for the dark page.
