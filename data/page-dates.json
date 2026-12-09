@@ -1,6 +1,6 @@
 {
   "about": "First and last commit of each file, for builds without the git history (src/lib/dates.ts). Written by `npm run gen:dates`; don't edit by hand.",
-  "commit": "d4bc29dd507af5ace49a7ff4dc1364f2644b3fa1",
+  "commit": "948413f2a2a4bd97aa1e83d37b2a81b97b5b4003",
   "files": {
     ".gitignore": {
       "created": "2026-07-17T18:42:18.000Z",
@@ -24,13 +24,13 @@
     },
     "README.md": {
       "created": "2026-07-17T18:42:18.000Z",
-      "modified": "2026-10-18T23:00:13.000Z",
-      "blob": "d65d38f6f67f0d8f1589093e863c4e8a16c56c23"
+      "modified": "2026-12-09T16:39:01.000Z",
+      "blob": "5a5b06f1b68c45672737f9194b7fcb5caa7d2ae8"
     },
     "SEO-GEO-PLAN.md": {
       "created": "2026-10-16T20:58:53.000Z",
-      "modified": "2026-10-18T20:54:32.000Z",
-      "blob": "e8a760107353fbaa9e9bab7368782ce2336f07ea"
+      "modified": "2026-12-09T16:39:01.000Z",
+      "blob": "2815fd245638b587defc09f6247e13e325b8b3e7"
     },
     "astro.config.mjs": {
       "created": "2026-07-17T18:42:18.000Z",
@@ -59,13 +59,13 @@
     },
     "package-lock.json": {
       "created": "2026-07-17T18:42:18.000Z",
-      "modified": "2026-10-15T19:02:17.000Z",
-      "blob": "f7e8c53b12347699ca9c8356f855c47aee542e93"
+      "modified": "2026-12-09T16:32:05.000Z",
+      "blob": "c1bd7485a423a441a4d7d402a75e02ce6d15ade1"
     },
     "package.json": {
       "created": "2026-07-17T18:42:18.000Z",
-      "modified": "2026-10-16T20:58:53.000Z",
-      "blob": "8f5e011151df4e4a38400be9fd014da4cd386c31"
+      "modified": "2026-12-09T16:32:05.000Z",
+      "blob": "4ea16067a3886569c36250434eed9073842345b3"
     },
     "public/18bf718c315c4196e00fdfdce6970e6e.txt": {
       "created": "2026-10-16T20:58:53.000Z",
@@ -76,6 +76,11 @@
       "created": "2026-10-15T20:24:51.000Z",
       "modified": "2026-10-15T20:24:51.000Z",
       "blob": "70fc4d5e199442e2c034e0d8c832c6cd2b0be7c0"
+    },
+    "public/_redirects": {
+      "created": "2026-12-09T16:32:05.000Z",
+      "modified": "2026-12-09T16:32:05.000Z",
+      "blob": "49d03cf4e1b758307dd15ca9503b7a1eae51fcd7"
     },
     "public/apple-touch-icon.png": {
       "created": "2026-10-15T19:37:06.000Z",
@@ -212,6 +217,11 @@
       "modified": "2026-10-18T22:00:05.000Z",
       "blob": "88d3787d89a9ce51e404fef9b7f36c549c02ab95"
     },
+    "scripts/gen/page-dates.mjs": {
+      "created": "2026-12-09T16:32:05.000Z",
+      "modified": "2026-12-09T16:32:05.000Z",
+      "blob": "4f753c43179d9a3b70de8e04aa361eea441fc6a8"
+    },
     "scripts/gen/phone.mjs": {
       "created": "2026-10-15T18:09:33.000Z",
       "modified": "2026-10-15T18:09:33.000Z",
@@ -254,8 +264,8 @@
     },
     "scripts/verify-dist.mjs": {
       "created": "2026-10-08T18:49:15.000Z",
-      "modified": "2026-10-18T23:00:13.000Z",
-      "blob": "eaf3d4ae3e52e0603534464b762556bfcf01d106"
+      "modified": "2026-12-09T16:32:05.000Z",
+      "blob": "192c7919ee30f083cfaa9be4bb378ffafe57ca7d"
     },
     "src/assets/fonts/fonts.json": {
       "created": "2026-10-15T19:02:17.000Z",
@@ -554,13 +564,18 @@
     },
     "src/lib/dates.ts": {
       "created": "2026-10-16T20:58:53.000Z",
-      "modified": "2026-10-16T20:58:53.000Z",
-      "blob": "0ca34ece8c37f045fd0420abff071af5eec59e67"
+      "modified": "2026-12-09T16:32:05.000Z",
+      "blob": "8ea18e40e769dae0eedf34b293a9e91295dc621e"
     },
     "src/lib/files.ts": {
       "created": "2026-09-13T11:02:57.000Z",
       "modified": "2026-09-13T11:02:57.000Z",
       "blob": "536e812c2dab6b5b6534f38ab182179c67756662"
+    },
+    "src/lib/git-history.mjs": {
+      "created": "2026-12-09T16:32:05.000Z",
+      "modified": "2026-12-09T16:32:05.000Z",
+      "blob": "205b2d33a444ad3b446978314136fd4eab45208a"
     },
     "src/lib/og-render.ts": {
       "created": "2026-10-01T18:36:02.000Z",
@@ -909,8 +924,8 @@
     },
     "wrangler.jsonc": {
       "created": "2026-10-15T20:24:51.000Z",
-      "modified": "2026-10-15T20:24:51.000Z",
-      "blob": "711e2d801fca6e2f5620b3d025348ced2cf72c20"
+      "modified": "2026-12-09T16:39:01.000Z",
+      "blob": "b0bb092dd7cef6c2160e2c8f3c246453880d7019"
     }
   }
 }
