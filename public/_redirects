@@ -1,0 +1,13 @@
+# Cloudflare static-asset redirects, read from dist/ at deploy time.
+# The projects renamed in October 2026 (Lexicon Bluff → Stet, CarCost → Unterm Strich): their old
+# case-study addresses move with them, with and without the slash. www → metz.uk and
+# http → https are zone settings in Cloudflare, not rules here (README, "Deploy").
+
+/work/lexicon-bluff/ /work/stet/ 301
+/work/lexicon-bluff /work/stet/ 301
+/de/projekte/lexicon-bluff/ /de/projekte/stet/ 301
+/de/projekte/lexicon-bluff /de/projekte/stet/ 301
+/work/carcost/ /work/unterm-strich/ 301
+/work/carcost /work/unterm-strich/ 301
+/de/projekte/carcost/ /de/projekte/unterm-strich/ 301
+/de/projekte/carcost /de/projekte/unterm-strich/ 301
