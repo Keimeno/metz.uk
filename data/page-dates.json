@@ -1,6 +1,6 @@
 {
   "about": "First and last commit of each file, for builds without the git history (src/lib/dates.ts). Written by `npm run gen:dates`; don't edit by hand.",
-  "commit": "948413f2a2a4bd97aa1e83d37b2a81b97b5b4003",
+  "commit": "562b282183113c8556d72c187a3fc5560ad22d4b",
   "files": {
     ".gitignore": {
       "created": "2026-07-17T18:42:18.000Z",
@@ -329,8 +329,8 @@
     },
     "src/components/pages/LegalPage.astro": {
       "created": "2026-09-22T19:21:16.000Z",
-      "modified": "2026-10-18T20:54:05.000Z",
-      "blob": "c5ff5ea5a16701de4afb6f4935ce07933492fb43"
+      "modified": "2026-12-09T16:53:43.000Z",
+      "blob": "19336b5c4e4a8be68de44cb478ca79e7f9399110"
     },
     "src/components/pages/PostPage.astro": {
       "created": "2026-09-26T09:41:05.000Z",
@@ -509,8 +509,8 @@
     },
     "src/data/legal.ts": {
       "created": "2026-09-12T09:26:44.000Z",
-      "modified": "2026-11-01T15:44:06.000Z",
-      "blob": "82ddcab353708b15940584eae2e34e3713b758c2"
+      "modified": "2026-12-09T16:53:43.000Z",
+      "blob": "79bf0a00dfee39e22a57d4f123a87ba51832a6e4"
     },
     "src/data/person.ts": {
       "created": "2026-09-12T09:26:44.000Z",
