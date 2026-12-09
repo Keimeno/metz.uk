@@ -1,5 +1,6 @@
-// Cloudflare Workers, static assets only: dist/ as built by `npm run build`. Nothing here deploys
-// by itself; `npx wrangler deploy` (or Workers Builds on the repo) does.
+// Cloudflare Workers, static assets only: dist/ as built by `npm run build`. Deploy from a full clone
+// (the build dates the pages from git, or from data/page-dates.json without it):
+//   npm run build && npm run verify && npx wrangler deploy
 {
   "name": "metz-uk",
   "compatibility_date": "2026-10-01",
@@ -7,11 +8,14 @@
     "directory": "./dist",
     // A miss gets the nearest 404.html with status 404: dist/de/404.html under /de/, else dist/404.html.
     "not_found_handling": "404-page",
-    // /work → 308 to /work/, matching `trailingSlash: "always"` in astro.config.mjs.
+    // /work → 307 to /work/, matching `trailingSlash: "always"` in astro.config.mjs.
     "html_handling": "auto-trailing-slash",
   },
-  // metz.uk is attached as a custom domain in the dashboard (see the DNS runbook in
-  // PRODUCTION-READINESS.md, section 9); www → apex and HTTP → HTTPS are zone settings.
+  // Every request to metz.uk goes to this Worker. The route sits on the zone's proxied A record for
+  // metz.uk, whose address is never contacted. www → apex (a Redirect Rule, 301) and http → https
+  // (Always Use HTTPS) are zone settings in the dashboard (README).
+  "routes": [{ "pattern": "metz.uk/*", "zone_name": "metz.uk" }],
+  // The workers.dev address stays up for checks; public/_headers marks it noindex.
   "workers_dev": true,
   "preview_urls": true,
 }

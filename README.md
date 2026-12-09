@@ -25,16 +25,36 @@ Tab, and that a lost WebGL context leaves the full document.
 
 ## Deploy
 
-Cloudflare Workers, static assets only: `wrangler.jsonc` serves `dist/`, `public/_headers` holds the
-security and cache headers. Nothing here deploys by itself.
+Cloudflare Workers, static assets only (`wrangler.jsonc`): Cloudflare serves `dist/` with the
+security and cache headers of `public/_headers` (the build fills in the CSP's script hashes) and
+the redirects of `public/_redirects` (the renamed projects' old addresses). A route sends every
+request for `metz.uk` to the Worker; its `workers.dev` address answers too, with
+`X-Robots-Tag: noindex`. Deploy from a full clone, with wrangler logged in to the account
+(`npx wrangler login` once):
+
+```bash
+npm run build && npm run verify
+npx wrangler deploy
+```
+
+Two zone settings in the Cloudflare dashboard do the rest, and aren't in the repository:
+
+- Rules → Redirect Rules: `www.metz.uk` → `https://metz.uk`, 301, path and query string kept.
+- SSL/TLS → Edge Certificates → Always Use HTTPS: http → https with a 301.
+
+`/work` → `/work/` and `/index.html` → `/` are Cloudflare's own answers (307) from
+`html_handling: "auto-trailing-slash"`; every page links and declares the slashed address.
 
 After a deploy, `npm run indexnow` tells Bing and the other IndexNow engines what changed
 (`-- --since 2026-10-16` for pages changed since then, `-- --dry-run` to see the request first).
 Its key is `public/<key>.txt`.
 
 The sitemap's `<lastmod>` and the pages' `dateModified` come from the git history of each page's
-files (`src/lib/pages.ts`). A build without the history (no `.git`, or a shallow clone) leaves them
-out and says so in the log.
+files (`src/lib/pages.ts`). A build without the history (no `.git`, or a shallow clone) reads them
+from `data/page-dates.json` instead, for the files that haven't changed since it was written; a page
+with a changed file gets no dates rather than old ones, and the log says which. After committing a
+change to a page, refresh the snapshot and commit it on its own: `npm run gen:dates`.
+`npm run verify` warns when it's behind.
 
 ## Languages
 
