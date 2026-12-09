@@ -631,6 +631,21 @@ profile tags, the image sitemap, the IndexNow key, and, in a checkout with full 
 
 ## Appendix A: nginx for Coolify (A1, ready to paste)
 
+> **Superseded (9 Dec 2026), never applied.** metz.uk moved to Cloudflare on 9 Dec 2026 (README,
+> "Deploy"): `public/_headers`, `public/_redirects` and two zone settings do what this config did.
+> Coolify's "Custom Nginx Configuration" field was empty all along.
+>
+> **What served `noindex` on 17–18 Oct** was not this file but Coolify's per-domain "Search engine
+> indexing" switch. Its audit log shows `https://metz.uk` and `https://www.metz.uk` set to Noindex
+> on 16 Oct at about 17:20, right after the app was created, and set back to Indexable on 18 Oct at
+> 21:04, with a redeploy at 21:05. In that window Traefik sent `X-Robots-Tag: noindex, nofollow`
+> on every response; Search Console's URL Inspection reports exactly that header for crawls from
+> 17 Oct 06:13 to 18 Oct 20:01. The posts also carried their draft `<meta name="robots">` until
+> they were published on 18 Oct.
+>
+> The `map $host $metz_robots` rule below now marks only Coolify's generated `sslip.io` address
+> and bare IP addresses as noindex, so an unexpected `Host` can no longer take metz.uk out of search.
+
 **Where it goes.** In Coolify, open the application, then Configuration → General → **Custom
 Nginx Configuration**. Paste the config below, save, and **Redeploy**: Coolify copies the file into
 the image at build time, so a restart keeps the old one. It replaces
@@ -662,7 +677,7 @@ Host and X-Forwarded-Proto that Coolify's proxy sends:
 | `/og/*`, `/media/*`, portrait, favicons, icons, manifest                           | `public, max-age=86400, stale-while-revalidate=604800`                                       |
 | Pages, sitemap, feeds, llms.txt, the IndexNow key, 404s, redirects                 | `public, max-age=0, must-revalidate` (Cloudflare's default; `_headers` had no rule for them) |
 | Every response, 404s and 301s included                                             | CSP, HSTS, `nosniff`, Referrer-Policy, Permissions-Policy, COOP                              |
-| Any host but metz.uk (the sslip.io address, a preview, the bare IP)                | `X-Robots-Tag: noindex`                                                                      |
+| The sslip.io address and the bare IP (and nothing else)                            | `X-Robots-Tag: noindex`                                                                      |
 | `site.webmanifest`                                                                 | `application/manifest+json` (nginx's table lacks it)                                         |
 
 **Keep in mind**
@@ -699,11 +714,12 @@ map $http_x_forwarded_proto $metz_plain_http {
     http    1;
 }
 
-# Any host but metz.uk (Coolify's sslip.io address, a preview, the bare IP) stays out of search.
-# www.metz.uk never gets this far: it is redirected below.
+# Coolify's generated sslip.io address and the bare IP stay out of search. Only those: a Host this
+# map doesn't expect must never make metz.uk itself noindex.
 map $host $metz_robots {
-    default "noindex";
-    metz.uk "";
+    default "";
+    ~\.sslip\.io$ "noindex";
+    ~^[0-9.]+$ "noindex";
 }
 
 # The cache rules of public/_headers, by path. Everything else (pages, sitemap, feeds, llms.txt)
