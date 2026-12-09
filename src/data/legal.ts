@@ -15,7 +15,19 @@ export const LEGAL = {
   },
   email: PERSON.email,
   /**
-   * Who delivers the site. The VPS was ordered through ca.ovh.com, so the contract is with OVH's
+   * Who delivers metz.uk itself (since 9 Dec 2026): Cloudflare's network, a Worker with static
+   * assets. Self-serve accounts contract with Cloudflare, Inc.; its Data Processing Addendum is part
+   * of the terms, and it is certified under the EU-U.S. Data Privacy Framework. No Workers Logs or
+   * Logpush are switched on, so there are no access logs of our own for metz.uk.
+   */
+  cdn: {
+    name: "Cloudflare, Inc.",
+    address: "101 Townsend St., San Francisco, CA 94107",
+    country: { en: "USA", de: "USA" },
+    privacy: "https://www.cloudflare.com/privacypolicy/",
+  },
+  /**
+   * Where the car cost calculator (unterm-strich.metz.uk) runs. The VPS was ordered through ca.ovh.com, so the contract is with OVH's
    * Canadian company; the server itself stands in OVH's data centre in Gravelines, France, which
    * OVH SAS runs (the IP address 193.70.43.43 is in OVH SAS's block).
    */
@@ -43,5 +55,5 @@ export const LEGAL = {
     },
     href: "https://www.lda.bayern.de/",
   },
-  updated: "2026-11-01",
+  updated: "2026-12-09",
 } as const;

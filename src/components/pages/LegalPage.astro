@@ -107,30 +107,46 @@ const meta = {
 
             <h2>Hosting und Server-Logs</h2>
             <p>
-              Die Website läuft auf einem virtuellen Server in Gravelines, Frankreich.
-              Vertragspartner ist {LEGAL.host.name}, {LEGAL.host.address}, {LEGAL.host.country.de}{" "}
+              Diese Website wird über das Netz der {LEGAL.cdn.name}, {LEGAL.cdn.address},{" "}
+              {LEGAL.cdn.country.de}, ausgeliefert. Cloudflare verarbeitet die Daten dabei in meinem
+              Auftrag; Grundlage ist der Auftragsverarbeitungsvertrag (Data Processing Addendum), der
+              Teil der Nutzungsbedingungen von Cloudflare ist. Ein Aufruf wird meist von dem
+              Rechenzentrum beantwortet, das Ihnen am nächsten liegt; Daten können dabei auch in die
+              USA gelangen. Cloudflare ist nach dem EU-U.S. Data Privacy Framework zertifiziert, für
+              das ein Angemessenheitsbeschluss der EU-Kommission besteht. Mehr in der{" "}
+              <a href={LEGAL.cdn.privacy} rel="noopener">
+                Datenschutzerklärung von Cloudflare
+              </a>
+              .
+            </p>
+            <p>
+              Der Autokosten-Rechner unter unterm-strich.metz.uk läuft auf einem virtuellen Server in
+              Gravelines, Frankreich. Vertragspartner ist {LEGAL.host.name}, {LEGAL.host.address},{" "}
+              {LEGAL.host.country.de}{" "}
               (OVHcloud); Rechenzentrum und Netz betreibt {LEGAL.host.operator.de}. Der Server liegt
               also in der EU. Weil mein Vertragspartner in Kanada sitzt, ist ein Zugriff von dort
               für Wartung und Sicherheit nicht auszuschließen; für Kanada besteht ein
               Angemessenheitsbeschluss der EU-Kommission für Unternehmen, die dem kanadischen
               Datenschutzrecht unterliegen. Mehr in der{" "}
               <a href={LEGAL.host.privacy} rel="noopener">
-                Datenschutzerklärung des Hosters
+                Datenschutzerklärung von OVHcloud
               </a>
               .
             </p>
             <p>
-              Bei jedem Aufruf verarbeiten der Server und das Netz davor automatisch Daten, die Ihr
+              Bei jedem Aufruf verarbeiten Cloudflare und der Server automatisch Daten, die Ihr
               Browser übermittelt: IP-Adresse, Datum und Uhrzeit, die aufgerufene Adresse, die zuvor
               besuchte Seite (Referrer), Browser und Betriebssystem (User-Agent), die übertragene
-              Datenmenge und den Statuscode.
+              Datenmenge und den Statuscode. Cloudflare kann Ihren Browser außerdem bitten,
+              Verbindungsfehler an Cloudflare zu melden (Network Error Logging).
             </p>
             <p>
               Das dient allein dazu, die Website auszuliefern, ihren Betrieb zu sichern und Angriffe
               abzuwehren. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; das berechtigte Interesse
-              liegt im sicheren Betrieb der Website. Ich werte diese Logs nicht aus und führe sie
-              mit keinen anderen Daten zusammen. Zugriffsprotokolle des Servers lösche ich nach
-              spätestens {LEGAL.logRetentionDays} Tagen.
+              liegt im sicheren Betrieb der Website. Ich werte diese Daten nicht aus und führe sie
+              mit keinen anderen Daten zusammen. Für diese Website habe ich bei Cloudflare keine
+              Zugriffsprotokolle eingeschaltet; die des Servers für den Autokosten-Rechner lösche ich
+              nach spätestens {LEGAL.logRetentionDays} Tagen.
             </p>
 
             <h2>Schriften, Cookies und Drittinhalte</h2>
@@ -229,28 +245,43 @@ const meta = {
 
             <h2>Hosting and server logs</h2>
             <p>
-              The site runs on a virtual server in Gravelines, France. My contract is with{" "}
-              {LEGAL.host.name}, {LEGAL.host.address}, {LEGAL.host.country.en} (OVHcloud); the data
-              centre and network are run by {LEGAL.host.operator.en}. So the server is in the EU.
-              Because my contract partner is in Canada, access from there for maintenance and
-              security can't be ruled out; for Canada, the European Commission has an adequacy
-              decision for organisations covered by Canadian privacy law. More in the{" "}
-              <a href={LEGAL.host.privacy} rel="noopener">
-                host's privacy policy
+              This site is delivered through the network of {LEGAL.cdn.name}, {LEGAL.cdn.address},{" "}
+              {LEGAL.cdn.country.en}. Cloudflare processes the data on my behalf under its Data
+              Processing Addendum, which is part of Cloudflare's terms. A request is usually answered
+              by the data centre nearest to you, and data may also reach the US. Cloudflare is
+              certified under the EU-U.S. Data Privacy Framework, for which the European Commission
+              has an adequacy decision. More in{" "}
+              <a href={LEGAL.cdn.privacy} rel="noopener">
+                Cloudflare's privacy policy
               </a>
               .
             </p>
             <p>
-              With every request, the server and the network in front of it automatically process
-              what your browser sends: your IP address, the date and time, the address requested,
-              the page you came from (referrer), your browser and operating system (user agent), the
-              amount of data sent and the status code.
+              The car cost calculator at unterm-strich.metz.uk runs on a virtual server in Gravelines,
+              France. My contract is with {LEGAL.host.name}, {LEGAL.host.address},{" "}
+              {LEGAL.host.country.en} (OVHcloud); the data
+              centre and network are run by {LEGAL.host.operator.en}. So the server is in the EU.
+              Because my contract partner is in Canada, access from there for maintenance and
+              security can't be ruled out; for Canada, the European Commission has an adequacy
+              decision for organisations covered by Canadian privacy law. More in{" "}
+              <a href={LEGAL.host.privacy} rel="noopener">
+                OVHcloud's privacy policy
+              </a>
+              .
+            </p>
+            <p>
+              With every request, Cloudflare and the server automatically process what your browser
+              sends: your IP address, the date and time, the address requested, the page you came
+              from (referrer), your browser and operating system (user agent), the amount of data sent
+              and the status code. Cloudflare may also ask your browser to report connection errors
+              to Cloudflare (Network Error Logging).
             </p>
             <p>
               This serves only to deliver the site, keep it running and fend off attacks. The legal
               basis is Art. 6 (1) (f) GDPR; the legitimate interest is running the site securely. I
-              don't analyse these logs or combine them with any other data. I delete the server's
-              access logs after {LEGAL.logRetentionDays} days at the latest.
+              don't analyse these data or combine them with any other data. I haven't switched on any
+              access logs at Cloudflare for this site; I delete the access logs of the calculator's
+              server after {LEGAL.logRetentionDays} days at the latest.
             </p>
 
             <h2>Fonts, cookies and third-party content</h2>
