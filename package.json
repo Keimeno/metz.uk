@@ -16,6 +16,7 @@
     "verify:browser": "node scripts/verify-browser.mjs",
     "gen:icons": "node scripts/gen/icons.mjs",
     "gen:stills": "node scripts/gen/stills.mjs",
+    "gen:dates": "node scripts/gen/page-dates.mjs",
     "indexnow": "node scripts/deploy/indexnow.mjs"
   },
   "dependencies": {

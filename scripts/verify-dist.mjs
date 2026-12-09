@@ -11,7 +11,9 @@
 // ClaudeBot, PerplexityBot, Google-Extended) and allows them everything; llms.txt links only
 // indexable pages; the IndexNow key file
 // is there. With the full git history, every sitemap URL has a <lastmod>, every profile page a
-// dateCreated and dateModified, and llms.txt a "Last updated" line (src/lib/dates.ts).
+// dateCreated and dateModified, and llms.txt a "Last updated" line (src/lib/dates.ts); and the
+// snapshot of those dates for builds without the history (data/page-dates.json) is current, or
+// it warns.
 //
 // Privacy and security: the email address is in no built file (not plain, not reversed with its @,
 // not as a mailto:, nothing shaped like an address) and in no source file; no image
@@ -560,6 +562,19 @@ if (withoutLastmod)
   console.warn(
     `! sitemap.xml: ${withoutLastmod} URLs without <lastmod>; this checkout has no git history to date them.`
   );
+// A build without the history (Cloudflare's or any other CI with a shallow clone) dates the pages
+// from data/page-dates.json; it should be current with the history, or those pages lose their dates.
+if (gitHistory) {
+  const snapshot = spawnSync("node", ["scripts/gen/page-dates.mjs", "--check"], {
+    cwd: new URL("..", import.meta.url),
+    encoding: "utf8",
+  });
+  if (snapshot.status !== 0)
+    console.warn(
+      "! data/page-dates.json is behind the git history: run npm run gen:dates and commit it, " +
+        "or a build without the history leaves the changed pages undated."
+    );
+}
 if (warnings.length)
   console.warn(`! ${warnings.length} warning(s), on noindex pages:\n  ` + warnings.join("\n  "));
 if (problems.length) {
