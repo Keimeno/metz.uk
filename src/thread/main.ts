@@ -19,7 +19,7 @@ import { Sparks } from "./sparks";
 import { Scene } from "./scene";
 import { fanState } from "./stations/zenarios";
 import { DomSync } from "./sync";
-import { CUES, PANELS, cue, stationStart, type PanelId, type StationId } from "./timeline";
+import { CUES, PANELS, cue, chapterTime, type PanelId, type StationId } from "./timeline";
 
 const WRITE_DELAY = 350;
 const WRITE_DURATION = 2400;
@@ -114,7 +114,7 @@ export async function startThread(): Promise<ThreadHandle | null> {
 
   const [data] = await Promise.all([dataReady, document.fonts?.ready]);
   let name = measureName();
-  const portraitOf = (w: number, h: number) => w / h < 1;
+  const portraitOf = (w: number, h: number) => w / h <= 1;
   const first = viewport();
   const scene = new Scene(data, {
     detail: q.detail,
@@ -138,7 +138,7 @@ export async function startThread(): Promise<ThreadHandle | null> {
       top: timeline.scrollFor(t),
       behavior: Math.abs(t - timeline.value) > 2 ? "instant" : "smooth",
     });
-  const chrome = new Chrome(timeline.total, scrollToT);
+  const chrome = new Chrome(scrollToT);
 
   // Keyboard and find-in-page: every panel is in the page all the time (sync.ts), so focus can
   // land in one that isn't showing yet. Then the thread scrolls to it, the way a document would.
@@ -190,15 +190,41 @@ export async function startThread(): Promise<ThreadHandle | null> {
     name = measureName();
     timeline.measure();
     sync.measure();
-    camera.build({ width: w, height: h, nameRect: name.rect });
+    // Fit the picture between the actual header and the tallest panel. German, larger
+    // text, short phones and the space reserved for browser controls all affect this.
+    const top = document.querySelector(".site-head")!.getBoundingClientRect().bottom;
+    const figures: Partial<Record<StationId, Rect>> = {};
+    if (portrait) {
+      for (const section of sections) {
+        const limits = section.querySelectorAll(".panel, .fan-result");
+        if (!limits.length) continue;
+        const bottom = Math.min(...Array.from(limits, (el) => el.getBoundingClientRect().top)) - 20;
+        figures[section.dataset.station as StationId] = {
+          x0: -0.88, x1: 0.92, y1: 1 - (2 * top) / h,
+          y0: 1 - (2 * Math.max(top + 80, bottom)) / h,
+        };
+      }
+    } else {
+      // The gauge extends past the page it is drawn from. Reserve the right column for text.
+      figures.paperscores = { x0: -0.92, x1: h <= 590 ? -0.18 : -0.08, y0: -0.62, y1: 0.66 };
+      if (h <= 590) {
+        figures.undercurrent = figures.zenarios = figures.origins =
+          { x0: -0.93, x1: -0.1, y0: -0.6, y1: 0.6 };
+        if (w <= 800 && h <= 405) figures.history = figures.origins;
+      }
+    }
+    camera.build({ width: w, height: h, nameRect: name.rect, figures });
   };
   resize(true);
   if (fixedT !== null) jumpTo(Number(fixedT));
-  else if (reading?.station) jumpTo(stationStart(reading.station) + 0.62);
+  else if (reading?.station) jumpTo(chapterTime(reading.station) ?? timeline.total);
   else if (reading?.below !== undefined) {
     const end = sections[sections.length - 1].getBoundingClientRect().bottom;
     window.scrollTo({ top: window.scrollY + end - reading.below, behavior: "instant" });
     timeline.snap();
+  } else if (location.hash) {
+    const landing = chapterTime(location.hash.slice(1));
+    if (landing !== null) jumpTo(landing);
   }
   // Hold the timeline at a moment without scrolling (headless renders, design review).
   const hold = params.get("hold");
@@ -284,7 +310,6 @@ export async function startThread(): Promise<ThreadHandle | null> {
       if (write >= 1 && !freeze) glintStart = now;
     }
     const w = E.inOutSine(write);
-    nameEl.style.opacity = String(1 - clamp(w * 1.3));
 
     scene.update(t, w);
     // A glint along the freshly written name; later, the token travelling through Origins.
@@ -320,7 +345,7 @@ export async function startThread(): Promise<ThreadHandle | null> {
       reveal: fan.reveal,
       collapse: fan.collapse,
       ghost: write < 1 ? 0 : 0.06,
-      trailDim: 1 - cue(t, CUES["end.overview"]),
+      trailDim: smoothstep(0.04, 0.62, t) * (1 - cue(t, CUES["end.overview"])),
       // Fog starts just beyond what the camera looks at: the station in view stays clear on any
       // screen, the ones far away sink into the dark (all of it shows in the closing overview).
       fogStart: focus + 16 + 420 * cue(t, CUES["end.overview"]),
@@ -428,7 +453,6 @@ export async function startThread(): Promise<ThreadHandle | null> {
     root.classList.remove("thread-on", "thread-ready", "thread-past");
     sync.reset();
     chrome.dispose();
-    nameEl.style.opacity = "";
     canvas.remove();
     debug?.dispose();
 

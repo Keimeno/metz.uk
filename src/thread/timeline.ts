@@ -2,12 +2,12 @@
 // text panels and the sound all read their timing from here, the way the Zenarios film reads its
 // cues from one table. Isomorphic: no DOM.
 
-import { at, type Cue, type StationId } from "./beats";
+import { at, stationStart, type Cue, type StationId } from "./beats";
 import * as history from "./stations/history";
 import * as intro from "./stations/intro";
 import * as origins from "./stations/origins";
 import * as paperscores from "./stations/paperscores";
-import * as signals from "./stations/signals";
+import * as undercurrent from "./stations/undercurrent";
 import * as zenarios from "./stations/zenarios";
 
 export * from "./beats";
@@ -16,7 +16,7 @@ export * from "./beats";
 export const STATION_MODULES = [
   intro.intro,
   zenarios.zenarios,
-  signals.signals,
+  undercurrent.undercurrent,
   paperscores.paperscores,
   origins.origins,
   history.history,
@@ -29,7 +29,7 @@ const prefixed = (prefix: string, cues: Record<string, Cue>) =>
 export const CUES: Record<string, Cue> = {
   ...prefixed("intro", intro.CUES),
   ...prefixed("zen", zenarios.CUES),
-  ...prefixed("sig", signals.CUES),
+  ...prefixed("undercurrent", undercurrent.CUES),
   ...prefixed("ps", paperscores.CUES),
   ...prefixed("org", origins.CUES),
   ...prefixed("his", history.CUES),
@@ -40,7 +40,7 @@ export const CUES: Record<string, Cue> = {
 export const PANELS = {
   ...intro.PANELS,
   ...zenarios.PANELS,
-  ...signals.PANELS,
+  ...undercurrent.PANELS,
   ...paperscores.PANELS,
   ...origins.PANELS,
   ...history.PANELS,
@@ -49,11 +49,20 @@ export const PANELS = {
 
 export type PanelId = keyof typeof PANELS;
 
-/** The chapters in the header, in order, and the station each one jumps to. */
-export const CHAPTERS: { id: string; station: StationId }[] = [
-  { id: "zenarios", station: "zenarios" },
-  { id: "signals", station: "signals" },
-  { id: "paperscores", station: "paperscores" },
-  { id: "origins", station: "origins" },
-  { id: "history", station: "history" },
-];
+// Jump to a fully drawn figure while the corresponding panel is still completely visible.
+// The graph and the forecast each use the second panel of their chapter.
+export const LANDINGS = {
+  zenarios: 2.04,
+  undercurrent: 1.77,
+  paperscores: 1.73,
+  origins: 1.52,
+  history: 1.59,
+} as const satisfies Record<Exclude<StationId, "intro" | "end">, number>;
+
+export function chapterTime(id: string) {
+  const name = id === "signals" ? "undercurrent" : id;
+  if (name === "main" || name === "intro") return 0;
+  if (!Object.hasOwn(LANDINGS, name)) return null;
+  const station = name as keyof typeof LANDINGS;
+  return stationStart(station) + LANDINGS[station];
+}

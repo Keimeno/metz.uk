@@ -1,16 +1,18 @@
 ---
-// The thread: the name, then Zenarios, Signals, PaperScores, Origins and History, and the whole
+// The thread: the name, then Zenarios, Undercurrent, PaperScores, Origins and History, and the whole
 // spiral at the end. Every word is real HTML. With the thread running (`html.thread-on`) the
 // sections only provide the scroll length and the text sits in fixed layers over the canvas, timed
 // by `src/thread/`. Without it (no JS, reduced motion, Save-Data, no WebGL2, or until it has
 // loaded) the same markup reads as an ordinary document.
 import zen from "../../generated/zenarios.json";
 import scorecard from "../../../data/sources/paperscores/scorecard.json";
-import LangSwitch from "../layout/LangSwitch.astro";
+import SiteHeader from "../layout/SiteHeader.astro";
+import ChapterBar from "./ChapterBar.astro";
+import Arrow from "../ui/Arrow.astro";
+import { projectBySlug } from "../../data/projects";
 import Email from "../ui/Email.astro";
 import { HOME } from "../../i18n/home";
 import { INTL_LOCALE, projectPath, route, type Alternates, type Locale } from "../../i18n/routes";
-import { useT } from "../../i18n/ui";
 import { pictureSources } from "../../lib/picture";
 
 interface Props {
@@ -20,7 +22,6 @@ interface Props {
 
 const { locale, alternates } = Astro.props;
 const c = HOME[locale];
-const t = useT(locale);
 const fmt = new Intl.NumberFormat(INTL_LOCALE[locale]);
 const lasts = Math.round(zen.successRate * zen.trials);
 /** The calendar year an engine milestone falls in. */
@@ -36,36 +37,19 @@ const subscores = (Object.keys(c.ps.subscores) as (keyof typeof c.ps.subscores)[
   value: scorecard.subscores[k],
 }));
 
-const chapters = (["zenarios", "signals", "paperscores", "origins", "history"] as const).map((id) => ({
-  id,
-  label: c.chapters[id],
-}));
 const historyIds = ["his.early", "his.2018", "his.2020", "his.2021", "his.2023", "his.2026"];
-const appStore = "https://apps.apple.com/app/zenarios/id6819013653";
-const webApp = "https://app.zenarios.com/";
+const zenLinks = projectBySlug("zenarios")!.links;
+const appStore = zenLinks.find((link) => link.kind === "appStore")!.href;
+const webApp = zenLinks.find((link) => link.kind === "live")!.href;
+const repos = projectBySlug("undercurrent")!.links;
+const undercurrentRepo = repos.find((link) => link.label === "Undercurrent")!.href;
+const liveTranslateRepo = repos.find((link) => link.label === "LiveTranslate")!.href;
 const phoneSrc = "/media/zenarios-overview.jpg";
 const phoneSources = pictureSources(phoneSrc, 480);
 ---
 
-<header class="site-head">
-  <a class="mark" href="#main" data-dock>Constantin Metz</a>
-  <nav class="chapters" aria-label={t("nav.chapters")}>
-    <ol>
-      {
-        chapters.map((ch, i) => (
-          <li>
-            <a href={`#${ch.id}`} data-chapter={ch.id}>
-              <span class="num">{String(i + 1).padStart(2, "0")}</span>
-              {ch.label}
-            </a>
-          </li>
-        ))
-      }
-    </ol>
-  </nav>
-  <LangSwitch locale={locale} alternates={alternates} class="head-lang" />
-</header>
-<div class="progress" data-progress aria-hidden="true"><span></span></div>
+<SiteHeader locale={locale} alternates={alternates} current="home" />
+<ChapterBar locale={locale} />
 
 <div class="thread-page">
   <section class="station station--intro" data-station="intro" style="--beats:1">
@@ -75,34 +59,35 @@ const phoneSources = pictureSources(phoneSrc, 480);
         <h1 class="intro__name" data-name>Constantin Metz</h1>
         <p class="intro__lede" data-cue="intro.lede">{c.intro.lede}</p>
       </header>
-      <p class="hint mono" data-cue="intro.hint" aria-hidden="true"><span>{c.intro.hint}</span></p>
     </div>
   </section>
 
-  <section class="station" id="zenarios" data-station="zenarios" style="--beats:3.8" aria-labelledby="st-zenarios">
+  <section class="station" tabindex="-1" id="zenarios" data-station="zenarios" style="--lit:var(--zenarios);--beats:3.8" aria-labelledby="st-zenarios">
     <div class="station__layer">
       <article class="panel" data-cue="zen.title">
         <p class="kicker mono" data-scramble>01 · Zenarios</p>
         <h2 id="st-zenarios" data-words>{c.zen.h2}</h2>
         <p class="body">{c.zen.body}</p>
       </article>
-      <article class="panel" data-cue="zen.fan">
-        <p class="kicker mono">
-          <span data-count="zen.burst" data-count-to={zen.trials}>{fmt.format(zen.trials)}</span>{" "}
-          {c.zen.fanKicker}
-        </p>
+      <article class="panel panel--feature" data-cue="zen.fan">
+        <p class="kicker mono">01 &nbsp;/&nbsp; {c.zen.fanKicker}</p>
         <h2 data-words>{c.zen.fanH2}</h2>
-        <p class="body">{c.zen.fanBody(fmt.format(lasts), fmt.format(zen.trials))}</p>
-        <p class="note mono">{c.zen.fanNote(zen.provenance.engineVersion)}</p>
+        <p class="body">{c.zen.fanBody(fmt.format(zen.trials))}</p>
+        <p class="links">
+          <a class="cta" href={projectPath("zenarios", locale)}>{c.caseStudy} <Arrow /></a>
+          <a class="cta cta--quiet" href={webApp}>{c.zen.appWebCta} <Arrow direction="out" /></a>
+        </p>
+        <p class="fan-result">
+          <span>{c.zen.result[0]}<strong>{fmt.format(lasts)}{c.zen.result[1]}{fmt.format(zen.trials)}</strong>{c.zen.result[2]}</span>
+        </p>
       </article>
       <article class="panel" data-cue="zen.app">
         <p class="kicker mono" data-scramble>{c.zen.appKicker}</p>
         <h2 data-words>{c.zen.appH2}</h2>
         <p class="body">{c.zen.appBody}</p>
         <p class="links">
-          <a class="cta" href={appStore} rel="noopener">{c.zen.appCta} <span aria-hidden="true">↗</span></a>
-          <a class="cta cta--quiet" href={webApp} rel="noopener">{c.zen.appWebCta} <span aria-hidden="true">↗</span></a>
-          <a class="cta cta--quiet" href={projectPath("zenarios", locale)}>{c.caseStudy} <span aria-hidden="true">→</span></a>
+          <a class="cta" href={appStore} rel="noopener">{c.zen.appCta} <Arrow direction="out" /></a>
+          <a class="cta cta--quiet" href={webApp} rel="noopener">{c.zen.appWebCta} <Arrow direction="out" /></a>
         </p>
       </article>
 
@@ -133,35 +118,41 @@ const phoneSources = pictureSources(phoneSrc, 480);
     </div>
   </section>
 
-  <section class="station" id="signals" data-station="signals" style="--beats:3.2" aria-labelledby="st-signals">
+  {/* Old bookmarks still work in the plain document. */}
+  <span id="signals" aria-hidden="true"></span>
+  <section class="station" tabindex="-1" id="undercurrent" data-station="undercurrent" style="--lit:var(--undercurrent);--beats:3.2" aria-labelledby="st-undercurrent">
     <div class="station__layer">
-      <article class="panel" data-cue="sig.title">
-        <p class="kicker mono" data-scramble>02 · Signals</p>
-        <h2 id="st-signals" data-words>{c.sig.h2}</h2>
-        <p class="body">{c.sig.body}</p>
+      <article class="panel" data-cue="undercurrent.title">
+        <p class="kicker mono" data-scramble>02 · Undercurrent</p>
+        <h2 id="st-undercurrent" data-words>{c.undercurrent.h2}</h2>
+        <p class="body">{c.undercurrent.body}</p>
       </article>
-      <article class="panel" data-cue="sig.graph">
-        <p class="kicker mono" data-scramble>{c.sig.graphKicker}</p>
-        <h2 data-words>{c.sig.graphH2}</h2>
-        <p class="body">{c.sig.graphBody}</p>
-        <p class="note mono">{c.sig.graphNote}</p>
-      </article>
-      <article class="panel" data-cue="sig.live">
-        <p class="kicker mono" data-scramble>{c.sig.liveKicker}</p>
-        <h2 data-words>{c.sig.liveH2}</h2>
-        <p class="body">{c.sig.liveBody}</p>
+      <article class="panel panel--feature" data-cue="undercurrent.graph">
+        <p class="kicker mono">02 &nbsp;/&nbsp; {c.undercurrent.graphKicker}</p>
+        <h2 data-words>{c.undercurrent.graphH2}</h2>
+        <p class="body">{c.undercurrent.graphBody}</p>
+        <p class="note mono">{c.undercurrent.graphNote}</p>
         <p class="links">
-          <a class="cta cta--quiet" href={projectPath("signals", locale)}>{c.caseStudy} <span aria-hidden="true">→</span></a>
+          <a class="cta" href={projectPath("undercurrent", locale)}>{c.caseStudy} <Arrow /></a>
+          <a class="cta cta--quiet" href={undercurrentRepo}>{c.source} <Arrow direction="out" /></a>
+        </p>
+      </article>
+      <article class="panel" data-cue="undercurrent.live">
+        <p class="kicker mono" data-scramble>{c.undercurrent.liveKicker}</p>
+        <h2 data-words>{c.undercurrent.liveH2}</h2>
+        <p class="body">{c.undercurrent.liveBody}</p>
+        <p class="links">
+          <a class="cta" href={liveTranslateRepo}>{c.source} <Arrow direction="out" /></a>
         </p>
       </article>
 
       <figure class="doc-figure exhibit exhibit--top" aria-hidden="true">
-        <p class="eyebrow">{c.sig.spreadLabel}</p>
+        <p class="eyebrow">{c.undercurrent.spreadLabel}</p>
         <ol class="spread">
           {
             ["r/LocalLLaMA", "r/MachineLearning", "r/technology", "r/de_EDV"].map((name, i) => (
               <li style={`--level:${i}`}>
-                <span class="spread__level">{i === 0 ? c.sig.spreadSource : `+${i}`}</span>
+                <span class="spread__level">{i === 0 ? c.undercurrent.spreadSource : `+${i}`}</span>
                 <span class="spread__name">{name}</span>
               </li>
             ))
@@ -169,14 +160,14 @@ const phoneSources = pictureSources(phoneSrc, 480);
         </ol>
       </figure>
       <ol class="labels" aria-hidden="true">
-        <li class="label" data-anchor="sig.onset" data-cue="sig.onset">{c.sig.onset}</li>
-        <li class="label label--node" data-anchor="sig.src" data-cue="sig.src">r/LocalLLaMA</li>
-        <li class="label label--node" data-anchor="sig.n1" data-cue="sig.n1">r/MachineLearning</li>
-        <li class="label label--node label--wide" data-anchor="sig.n2" data-cue="sig.n2">r/technology</li>
-        <li class="label label--node" data-anchor="sig.n3" data-cue="sig.n3">r/de_EDV</li>
+        <li class="label" data-anchor="undercurrent.onset" data-cue="undercurrent.onset">{c.undercurrent.onset}</li>
+        <li class="label label--node" data-anchor="undercurrent.src" data-cue="undercurrent.src">r/LocalLLaMA</li>
+        <li class="label label--node" data-anchor="undercurrent.n1" data-cue="undercurrent.n1">r/MachineLearning</li>
+        <li class="label label--node label--wide" data-anchor="undercurrent.n2" data-cue="undercurrent.n2">r/technology</li>
+        <li class="label label--node" data-anchor="undercurrent.n3" data-cue="undercurrent.n3">r/de_EDV</li>
       </ol>
-      <p class="caption exhibit" data-anchor="sig.caption" data-cue="sig.caption" data-fixed-side="1">
-        <span class="visually-hidden">{c.sig.captionLabel}:</span>
+      <p class="caption exhibit" data-anchor="undercurrent.caption" data-cue="undercurrent.caption" data-fixed-side="1">
+        <span class="visually-hidden">{c.undercurrent.captionLabel}:</span>
         <span class="caption__line caption__line--main" lang="de" data-words>Schön, dass ihr da seid.</span>
         <span class="caption__line" lang="en" data-words>Great to have you here.</span>
         <span class="caption__line" lang="pt" data-words>Que bom que vocês estão aqui.</span>
@@ -184,11 +175,11 @@ const phoneSources = pictureSources(phoneSrc, 480);
     </div>
   </section>
 
-  <section class="station" id="paperscores" data-station="paperscores" style="--beats:2.6" aria-labelledby="st-ps">
+  <section class="station" tabindex="-1" id="paperscores" data-station="paperscores" style="--lit:var(--paperscores);--beats:2.6" aria-labelledby="st-ps">
     <div class="station__layer">
-      <article class="panel" data-cue="ps.title">
-        <p class="kicker mono" data-scramble>03 · PaperScores</p>
-        <h2 id="st-ps" data-words>{c.ps.h2}</h2>
+      <article class="panel panel--feature" data-cue="ps.title">
+        <p class="kicker mono">03 &nbsp;/&nbsp; {c.ps.h2}</p>
+        <h2 id="st-ps" data-words>{c.chapters.paperscores}</h2>
         <p class="body">{c.ps.body}</p>
         <ul class="subscores mono">
           {
@@ -202,7 +193,7 @@ const phoneSources = pictureSources(phoneSrc, 480);
         </ul>
         <p class="note mono">{c.ps.note}</p>
         <p class="links">
-          <a class="cta cta--quiet" href={projectPath("paperscores", locale)}>{c.caseStudy} <span aria-hidden="true">→</span></a>
+          <a class="cta" href={projectPath("paperscores", locale)}>{c.caseStudy} <Arrow /></a>
         </p>
       </article>
       <ol class="labels" aria-hidden="true">
@@ -222,24 +213,27 @@ const phoneSources = pictureSources(phoneSrc, 480);
     </div>
   </section>
 
-  <section class="station" id="origins" data-station="origins" style="--beats:3" aria-labelledby="st-origins">
+  <section class="station" tabindex="-1" id="origins" data-station="origins" style="--lit:var(--origins);--beats:3" aria-labelledby="st-origins">
     <div class="station__layer">
       <article class="panel" data-cue="org.mc">
         <p class="kicker mono" data-scramble>04 · {c.chapters.origins}</p>
         <h2 id="st-origins" data-words>{c.org.h2}</h2>
         <p class="body">{c.org.body}</p>
       </article>
-      <article class="panel" data-cue="org.oidc">
-        <p class="kicker mono" data-scramble>OpenID Connect</p>
-        <h2 data-words>{c.org.oidcH2}</h2>
+      <article class="panel panel--feature" data-cue="org.oidc">
+        <p class="kicker mono">04 &nbsp;/&nbsp; OpenID Connect</p>
+        <h2 data-words>{c.chapters.origins}</h2>
         <p class="body">{c.org.oidcBody}</p>
+        <p class="links">
+          <a class="cta" href={projectPath("origins", locale)}>{c.caseStudy} <Arrow /></a>
+        </p>
       </article>
       <article class="panel" data-cue="org.oss">
         <p class="kicker mono" data-scramble>{c.org.ossKicker}</p>
         <h2 data-words>{c.org.ossH2}</h2>
         <p class="body">{c.org.ossBody}</p>
         <p class="links">
-          <a class="cta cta--quiet" href={projectPath("origins", locale)}>{c.caseStudy} <span aria-hidden="true">→</span></a>
+          <a class="cta cta--quiet" href={projectPath("origins", locale)}>{c.caseStudy} <Arrow /></a>
         </p>
       </article>
       <figure class="doc-figure exhibit" aria-hidden="true">
@@ -264,14 +258,14 @@ const phoneSources = pictureSources(phoneSrc, 480);
     </div>
   </section>
 
-  <section class="station" id="history" data-station="history" style="--beats:2.2" aria-labelledby="st-history">
+  <section class="station" tabindex="-1" id="history" data-station="history" style="--lit:var(--history);--beats:2.2" aria-labelledby="st-history">
     <div class="station__layer">
       <article class="panel panel--low" data-cue="his.title">
         <p class="kicker mono" data-scramble>05 · {c.chapters.history}</p>
         <h2 id="st-history" data-words>{c.his.h2}</h2>
         <p class="body">{c.his.body}</p>
         <p class="links">
-          <a class="cta cta--quiet" href={route("history", locale)}>{c.his.more} <span aria-hidden="true">→</span></a>
+          <a class="cta" href={route("history", locale)}>{c.his.more} <Arrow /></a>
         </p>
       </article>
       <ol class="labels labels--steps exhibit" aria-label={c.his.labels}>
@@ -308,98 +302,13 @@ const phoneSources = pictureSources(phoneSrc, 480);
 </div>
 
 <style>
-  /* ── Frame ─────────────────────────────────────────────────────────── */
-  .site-head {
-    position: fixed;
-    inset: 0 0 auto;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    gap: 24px;
-    padding: calc(18px + env(safe-area-inset-top)) var(--gutter) 18px;
-    pointer-events: none;
-    transition:
-      opacity 0.4s ease,
-      visibility 0.4s;
-  }
-  /* The language link comes from a child component, so the scoped `a` above doesn't reach it. */
-  .site-head :is(a, nav),
-  .site-head :global(.lang-switch) {
-    pointer-events: auto;
-  }
-  .mark {
-    margin-right: auto;
-    font-size: 15px;
-    font-weight: 560;
-    letter-spacing: -0.02em;
-    text-decoration: none;
-    will-change: opacity, transform;
-  }
-  :global(.thread-on) .mark {
-    opacity: 0;
-  }
-  /* Once the page below the thread slides up under it, the header steps aside. */
-  :global(.thread-past) .site-head {
-    opacity: 0;
-    visibility: hidden;
-  }
-  .chapters ol {
-    display: flex;
-    gap: 22px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .chapters :is(a, span[data-chapter]) {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 7px;
-    color: var(--muted);
-    font-size: 13px;
-    letter-spacing: -0.005em;
-    text-decoration: none;
-    transition: color 0.4s ease;
-  }
-  .chapters a:hover,
-  .chapters [aria-current] {
-    color: var(--text);
-  }
-  .chapters .num {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.04em;
-  }
-  .chapters [aria-current] .num {
-    color: var(--zen);
-  }
-  .site-head :global(.head-lang) {
-    margin-left: 10px;
-    padding: 4px 0 4px 18px;
-    border-left: 1px solid var(--hair);
-  }
-
-  .progress {
-    position: fixed;
-    inset: 0 0 auto;
-    z-index: 11;
-    height: 1px;
-    background: var(--hair);
-    pointer-events: none;
-  }
-  .progress span {
-    display: block;
-    height: 100%;
-    background: linear-gradient(90deg, rgba(237, 235, 230, 0.2), var(--text));
-    transform-origin: 0 50%;
-    transform: scaleX(var(--p, 0));
-    box-shadow: 0 0 10px rgba(237, 235, 230, 0.6);
-  }
-
   /* ── Stations ──────────────────────────────────────────────────────── */
   .thread-page {
     position: relative;
     z-index: 1;
   }
+  /* The curtain follows the last full frame, including its contact links. */
+  :global(.thread-on) .thread-page { padding-bottom: 100lvh; }
   .station {
     position: relative;
     height: calc(var(--beats) * 100svh);
@@ -468,21 +377,27 @@ const phoneSources = pictureSources(phoneSrc, 480);
     text-align: center;
   }
   .intro__kicker {
-    margin: 0 0 26px;
+    margin: 0 0 clamp(22px, 3.6svh, 32px);
+    font-size: clamp(11px, 1.05vw, 15px);
+    letter-spacing: .12em;
+    color: #bfbbb6;
   }
   .intro__name {
     margin: 0;
-    font-size: clamp(44px, 9.2vw, 156px);
+    font-size: min(9.5vw, 156px);
     font-weight: 500;
     letter-spacing: -0.045em;
     line-height: 0.95;
     white-space: nowrap;
   }
+  /* The first WebGL frame has its own guide for the nib. Never stack two fonts. */
+  :global(.thread-ready) .intro__name { opacity: 0; }
   .intro__lede {
-    max-width: 34ch;
-    margin: 30px 0 0;
-    color: var(--text-2);
-    font-size: clamp(17px, 1.35vw, 20px);
+    max-width: 38ch;
+    margin: clamp(22px, 4.2svh, 38px) 0 0;
+    color: #d5d2cd;
+    letter-spacing: -.02em;
+    font-size: clamp(17px, 1.6vw, 23px);
     line-height: 1.5;
     text-wrap: balance;
   }
@@ -490,46 +405,6 @@ const phoneSources = pictureSources(phoneSrc, 480);
     opacity: var(--v, 1);
     transform: translate3d(0, calc((1 - var(--v, 1)) * -14px), 0);
   }
-  .hint {
-    position: absolute;
-    left: 50%;
-    bottom: calc(30px + env(safe-area-inset-bottom) + (100lvh - 100dvh));
-    display: grid;
-    justify-items: center;
-    gap: 12px;
-    margin: 0;
-    translate: -50% 0;
-    font-size: 10px;
-    opacity: var(--v, 1);
-  }
-  .hint::after {
-    content: "";
-    width: 1px;
-    height: 34px;
-    background: linear-gradient(var(--text), transparent);
-    transform-origin: top;
-    animation: hint 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-  }
-  @keyframes hint {
-    0% {
-      transform: scaleY(0);
-      opacity: 1;
-    }
-    60% {
-      transform: scaleY(1);
-      opacity: 1;
-    }
-    100% {
-      transform: scaleY(1);
-      opacity: 0;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .hint::after {
-      animation: none;
-    }
-  }
-
   /* ── Panels ────────────────────────────────────────────────────────── */
   .panel {
     max-width: 460px;
@@ -546,7 +421,7 @@ const phoneSources = pictureSources(phoneSrc, 480);
   }
   .kicker {
     margin: 0;
-    color: var(--text-2);
+    color: var(--lit, var(--text-2));
   }
   .panel h2,
   .end__title {
@@ -576,33 +451,93 @@ const phoneSources = pictureSources(phoneSrc, 480);
     gap: 10px 22px;
     margin: 26px 0 0;
   }
+  :global(.thread-on) .panel--feature {
+    top: 48.6%;
+    width: 34vw;
+    max-width: 580px;
+  }
+  .panel--feature .kicker {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: clamp(11px, 1vw, 14px);
+    letter-spacing: .075em;
+  }
+  .panel--feature .kicker::before, .fan-result::before {
+    content: "";
+    background: var(--lit);
+    width: 30px;
+    height: 1px;
+    flex: none;
+    box-shadow: 0 0 10px color-mix(in srgb, var(--lit) 45%, transparent);
+  }
+  .panel--feature h2 {
+    margin: clamp(16px, 2.6svh, 24px) 0;
+    font-size: min(5.85vw, 84px);
+    line-height: 1;
+    letter-spacing: -.06em;
+  }
+  [data-cue="undercurrent.graph"] h2, [data-cue="ps.title"] h2 {
+    font-size: min(5.05vw, 77px);
+  }
+  .panel--feature .body {
+    color: #d2cfca;
+    max-width: 38ch;
+    letter-spacing: -.015em;
+    font-size: clamp(16px, 1.6vw, 23px);
+    line-height: 1.47;
+  }
+  .panel--feature .links {
+    margin-top: clamp(18px, 3.8svh, 34px);
+    gap: 6px clamp(14px, 2vw, 30px);
+  }
+  .fan-result {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 22px 0 0;
+    font-size: clamp(13px, 1.12vw, 16px);
+    color: var(--text-2);
+    letter-spacing: -.01em;
+    text-wrap: pretty;
+  }
+  .fan-result::before { width: 7px; height: 7px; border-radius: 50%; }
+  .fan-result strong { white-space: nowrap; font-weight: 550; color: var(--lit); }
+  :global(.thread-on) .fan-result {
+    position: absolute;
+    top: calc(50% + 28lvh);
+    right: calc(100vw - 2 * var(--gutter) - 48vw);
+    width: 48vw;
+    margin: 0;
+  }
   .cta {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 11px 16px;
-    border: 1px solid rgba(237, 235, 230, 0.22);
+    gap: clamp(9px, 1.1vw, 16px);
+    padding: clamp(10px, 1vw, 14px) clamp(14px, 1.6vw, 23px);
+    min-height: 44px;
+    background: #f0eee9;
+    color: #111113;
     border-radius: 999px;
-    font-size: 14px;
-    font-weight: 500;
+    font-size: clamp(14px, 1.2vw, 17px);
+    font-weight: 530;
+    letter-spacing: -.02em;
     text-decoration: none;
-    transition:
-      background 0.3s ease,
-      border-color 0.3s ease;
+    transition: background .2s ease, color .2s ease;
   }
   .cta:hover {
-    background: rgba(237, 235, 230, 0.08);
-    border-color: rgba(237, 235, 230, 0.4);
+    background: var(--lit, white);
   }
   .cta--quiet {
     padding-inline: 0;
-    border-color: transparent;
-    color: var(--text-2);
+    background: transparent;
+    gap: 8px;
+    font-weight: 400;
+    color: var(--text);
   }
   .cta--quiet:hover {
     background: none;
-    border-color: transparent;
-    color: var(--text);
+    color: var(--lit, white);
   }
 
   /* Scroll-linked reveals: one --v per panel; the words stagger themselves. */
@@ -622,7 +557,7 @@ const phoneSources = pictureSources(phoneSrc, 480);
     transform: translate3d(0, calc((1 - var(--k)) * 112%), 0);
     opacity: calc(0.2 + var(--k) * 0.8);
   }
-  :global(.thread-on) .panel :is(.body, .links, .note) {
+  :global(.thread-on) .panel :is(.body, .links, .note, .fan-result) {
     opacity: clamp(0, calc(var(--v) * 2.2 - 0.9), 1);
     transform: translate3d(0, calc((1 - var(--v)) * 16px), 0);
   }
@@ -676,9 +611,9 @@ const phoneSources = pictureSources(phoneSrc, 480);
   }
   .label {
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: clamp(11px, .9vw, 13px);
     letter-spacing: 0.02em;
-    color: var(--text-2);
+    color: #dedbd6;
     white-space: nowrap;
     /* A soft halo of ink keeps labels legible over bright light. */
     text-shadow:
@@ -754,6 +689,9 @@ const phoneSources = pictureSources(phoneSrc, 480);
   }
 
   /* ── Station extras ────────────────────────────────────────────────── */
+  @media (max-width: 379px), (max-height: 640px) {
+    .label[data-anchor="undercurrent.n3"], .label[data-anchor="undercurrent.n1"] { display: none; }
+  }
   .label--node {
     color: var(--text);
   }
@@ -870,7 +808,7 @@ const phoneSources = pictureSources(phoneSrc, 480);
   }
   :global(.thread-on) .panel.panel--low {
     top: auto;
-    bottom: 12vh;
+    bottom: max(115px, 14svh);
     translate: none;
   }
   .links--center {
@@ -880,15 +818,6 @@ const phoneSources = pictureSources(phoneSrc, 480);
   /* ── Without the thread: an ordinary document ──────────────────────── */
   /* The intro looks exactly as it does when the thread runs (so nothing moves when it starts);
      every other station becomes a spread: the text on the left, its exhibit on the right. */
-  :global(html:not(.thread-on)) .site-head {
-    position: absolute;
-  }
-  :global(html:not(.thread-on)) .mark {
-    visibility: hidden;
-  }
-  :global(html:not(.thread-on)) .progress {
-    display: none;
-  }
   :global(html:not(.thread-on)) .station {
     height: auto;
   }
@@ -1084,17 +1013,80 @@ const phoneSources = pictureSources(phoneSrc, 480);
     text-align: center;
   }
 
+  /* The short side of landscape phones still needs room for both navigation bars. */
+  @media (max-height: 800px) and (min-aspect-ratio: 1/1) {
+    .panel--feature h2 { font-size: min(5vw, 8svh); margin: 13px 0; }
+    .panel--feature .body, .body { font-size: 16px; line-height: 1.4; }
+    .panel--feature .links, .links { margin-top: 16px; }
+    :global(.thread-on) .label--step span, :global(.thread-on) .panel .subscores { display: none; }
+    :global(.thread-on) .panel.panel--low { bottom: 100px; width: 66vw; max-width: 900px; }
+    :global(.thread-on) .fan-result { top: calc(50% + 26lvh); }
+  }
+  @media (max-height: 590px) and (min-aspect-ratio: 1/1) {
+    .intro__name { font-size: min(9.5vw, 18svh); }
+    :global(.thread-on) .caption { gap: 2px; }
+    .caption__line { font-size: 13px; }
+    .caption__line--main { font-size: 17px; }
+    .label--step { font-size: 10px; }
+    :global(.thread-on) .label.label--step.label--above { translate: -50% -100%; }
+    :global(.thread-on) .label.label--step.label--below { translate: -50% 0; }
+    .intro__kicker { margin-bottom: 12px; }
+    .intro__lede { margin-top: 16px; font-size: 15px; }
+    :global(.thread-on) .panel, :global(.thread-on) .panel--feature {
+      top: calc(50dvh - env(safe-area-inset-bottom) / 2);
+      width: 40vw;
+    }
+    .panel h2, .end__title { font-size: min(4vw, 6svh); margin: 7px 0; }
+    .panel--feature h2 { font-size: min(6vw, 10svh); }
+    .panel--feature .body, .body { font-size: 14px; }
+    .panel--feature .links, .links { gap: 4px 12px; margin-top: 9px; }
+    .cta { font-size: 13px; gap: 5px; }
+    .cta:not(.cta--quiet) { padding: 8px 12px; }
+    :global(.thread-on) .panel .note, :global(.thread-on) .label--wide { display: none; }
+    :global(.thread-on) .panel.panel--low, :global(.thread-on) .panel.panel--end {
+      top: auto;
+      bottom: calc(56px + env(safe-area-inset-bottom) + 100lvh - 100dvh);
+      width: 88vw;
+      max-width: none;
+    }
+    :global(.thread-on) .panel.panel--end { translate: 50% 0; }
+    :global(.thread-on) .fan-result {
+      font-size: 12px;
+      top: auto;
+      bottom: calc(50% - 50dvh + 58px + env(safe-area-inset-bottom) / 2);
+    }
+    :global(.thread-on) .score { font-size: 30px; }
+  }
+  /* In short landscape windows the timeline goes beside the story. */
+  @media (max-height: 405px) and (max-width: 800px) and (aspect-ratio > 1/1) {
+    :global(.thread-on) .panel.panel--low {
+      width: 40vw;
+      top: calc(50dvh - env(safe-area-inset-bottom) / 2);
+      bottom: auto;
+      translate: 0 -50%;
+    }
+    .panel h2 { font-size: min(3vw, 5.3svh); }
+    .panel--feature h2 { font-size: min(5.2vw, 9.5svh); }
+    .panel--feature .body, .body { font-size: 13px; line-height: 1.3; }
+    .panel--feature .links, .links { gap: 2px 9px; margin-top: 6px; }
+    .cta:not(.cta--quiet) { padding-inline: 10px; }
+    .cta--quiet :global(svg) { display: none; }
+    .fan-result { line-height: 1.3; }
+  }
   /* ── Phones ────────────────────────────────────────────────────────── */
-  @media (max-width: 760px), (max-aspect-ratio: 1/1) {
-    .chapters,
+  @media (max-aspect-ratio: 1/1) {
+    .intro__name { font-size: 12vw; }
+    .intro__lede { max-width: 32ch; margin-top: 26px; }
+    .intro__kicker { margin-bottom: 26px; }
     .label--wide,
     .label--step span,
     .subscores {
       display: none;
     }
-    :global(.thread-on) .panel {
+    :global(.thread-on) .panel, :global(.thread-on) .panel.panel--low, :global(.thread-on) .panel.panel--end {
       top: auto;
-      bottom: calc(26px + env(safe-area-inset-bottom) + (100lvh - 100dvh));
+      bottom: calc(clamp(96px, 14.45svh, 126px) + env(safe-area-inset-bottom) + (100lvh - 100dvh));
+      max-width: none;
       left: var(--gutter);
       right: var(--gutter);
       width: auto;
@@ -1111,11 +1103,43 @@ const phoneSources = pictureSources(phoneSrc, 480);
     .links {
       margin-top: 18px;
     }
-    .site-head :global(.head-lang) {
-      margin-left: 0;
-      padding-left: 0;
-      border-left: 0;
+    .panel--feature .kicker { gap: 10px; }
+    .panel--feature .kicker::before { width: 18px; }
+    .panel--feature h2 {
+      font-size: clamp(36px, 12.3vw, 62px);
+      margin: 12px 0 14px;
     }
+    .panel--feature .body { font-size: clamp(16px, 3vw, 20px); }
+    .panel--feature .links { margin-top: 24px; gap: 6px 22px; }
+    .cta { font-size: 15px; }
+    .cta:not(.cta--quiet) { padding: 11px 16px; }
+    :global(.thread-on) .fan-result {
+      top: auto;
+      bottom: calc(100% + 17px);
+      left: 0;
+      width: 100%;
+      gap: 8px;
+      font-size: clamp(12px, 2.2vw, 16px);
+    }
+    .fan-result::before { width: 5px; height: 5px; }
+  }
+  @media (max-aspect-ratio: 1/1) and (max-height: 745px), (max-width: 370px) {
+    :global(.thread-on) .panel.panel {
+      bottom: calc(76px + env(safe-area-inset-bottom) + (100lvh - 100dvh));
+    }
+    .panel--feature h2 { font-size: 36px; margin: 7px 0 9px; }
+    .panel--feature .body, .body { font-size: 14px; line-height: 1.36; }
+    .panel--feature .links, .links { margin-top: 12px; gap: 4px 12px; }
+    .cta { font-size: 14px; gap: 6px; }
+    .cta:not(.cta--quiet) { padding: 10px 12px; }
+    :global(.thread-on) .note { display: none; }
+    :global(.thread-on) .fan-result { bottom: calc(100% + 8px); }
+    :global(.thread-on) .score { font-size: 30px; }
+    :global(.thread-on) .caption { gap: 1px; }
+    .caption__line { font-size: 13px; }
+    .caption__line--main { font-size: 16px; }
+  }
+  @media (max-width: 760px), (max-aspect-ratio: 1/1) {
     /* Without the thread, phones read one column, exhibits after the text. */
     :global(html:not(.thread-on)) .station:not(.station--intro) .station__layer {
       grid-template-columns: minmax(0, 1fr);

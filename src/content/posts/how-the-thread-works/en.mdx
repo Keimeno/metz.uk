@@ -20,7 +20,7 @@ Everything runs off one number, `t`, measured in beats. A beat is one viewport h
 export const STATIONS: { id: StationId; beats: number }[] = [
   { id: "intro", beats: 1 },
   { id: "zenarios", beats: 3.8 },
-  { id: "signals", beats: 3.2 },
+  { id: "undercurrent", beats: 3.2 },
   { id: "paperscores", beats: 2.6 },
   { id: "origins", beats: 3.0 },
   { id: "history", beats: 2.2 },
@@ -61,7 +61,7 @@ A jump from a chapter link or a dragged scrollbar would fly through every statio
 
 ## One line, a fixed budget of points
 
-The thread is one polyline. Each figure has a point budget (1,536 for the name, 512 for Zenarios, 768 for Signals and so on) and each connector gets 640: 7,936 points at full detail, half on the low tier. The stations sit on a descending spiral, joined by cubic Béziers.
+The thread is one polyline. Each figure has a point budget (1,536 for the name, 512 for Zenarios, 768 for Undercurrent and so on) and each connector gets 640: 7,936 points at full detail, half on the low tier. The stations sit on a descending spiral, joined by cubic Béziers.
 
 Every figure is a single stroke. Where a pen would lift, the path carries on with its intensity (the `w` of each xyzw point) at zero and is drawn as faint travel. `resample()` spaces a figure's points evenly by length, counting travel at about a third, so the visible strokes get most of the points. Keyframes of one figure share a point count, so point i morphs into point i:
 
@@ -254,7 +254,7 @@ With the defaults, a run may stop after 300 trials, once the standard error of i
 
 The other stations, precisely:
 
-- **Signals.** The 45 subreddits and their groups are the real configuration of Undercurrent (formerly WGRA), the trend analyser behind Signals. The trend and its path from leaders to followers are a replay with a planted trend, which is how its lead–lag model is tested; the curve is generated in the browser from a seeded formula, and the panel says it's a replay. The voice waveform is synthetic.
+- **Undercurrent.** The 45 subreddits and their groups are the real configuration of Undercurrent (formerly WGRA). The trend and its path from leaders to followers are a replay with a planted trend, which is how its lead–lag model is tested; the curve is generated in the browser from a seeded formula, and the panel says it's a replay. The voice waveform is synthetic.
 - **PaperScores.** The gauge's arc is a real scorecard's overall score, 30 (computed by PaperScores' own scoring code from the sub-scores), and the six rings inside are those sub-scores. The paper, a narrative review that scores low on methods by design, isn't named, and the page the pen underlines is a schematic.
 - **Origins and History** are diagrams. Their labels carry the facts: the pull request's number and diff size, the steps of my [history](/history/).
 
@@ -281,4 +281,4 @@ At the time of writing, the boot script is 1.2 KB gzipped. The thread is one laz
 
 Per frame on the high tier: one 128 KB texture upload, six draw calls for the scene (dust, fan, secondary lines, thread, sparks and the pen's nib), seven for the bloom and one to composite.
 
-Each station's project has its own page: [Zenarios](/work/zenarios/), [Signals](/work/signals/), [PaperScores](/work/paperscores/) and [Origins](/work/origins/).
+Each station's project has its own page: [Zenarios](/work/zenarios/), [Undercurrent](/work/undercurrent/), [PaperScores](/work/paperscores/) and [Origins](/work/origins/).

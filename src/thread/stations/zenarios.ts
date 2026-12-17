@@ -47,9 +47,9 @@ export const PANELS = {
   "zen.title": at("zenarios", 0.6, 1.42),
   "zen.fan": at("zenarios", 1.6, 2.5),
   "zen.app": at("zenarios", 2.66, 3.38),
-  "zen.today": [CUES.forecast[0] + 0.02, stationStart("zenarios") + 2.5],
+  "zen.today": [CUES.forecast[0] + 0.02, stationStart("zenarios") + 1.53],
   "zen.studies": fromPen("ms_gift-to-family", 1.5),
-  "zen.retire": fromPen("ms_retirement-self", 2.5),
+  "zen.retire": fromPen("ms_retirement-self", 1.53),
   "zen.p90": at("zenarios", 1.85, 2.3),
   "zen.p10": at("zenarios", 1.85, 2.3),
   "zen.phone": at("zenarios", 2.48, 3.42),
@@ -120,14 +120,14 @@ export const zenarios: StationModule = {
       fan: { model: frame.matrix, size },
       holds(view) {
         const zs = stationStart("zenarios");
-        const f = figureFrame(view.aspect);
+        const f = view.figure ?? figureFrame(view.aspect);
         const a = view.aspect;
         const zw = W / 2;
         const zh = H / 2;
         // While only the forecast is drawn, frame the curve itself so it fills the space.
         const fCenter = toWorld(frame, 0, ((fMin + fMax) / 2 - 0.5) * H);
         const fh = Math.max(((fMax - fMin) / 2) * H * 1.25, zh * 0.45);
-        const wide = a >= 1;
+        const wide = !ctx.portrait;
         const appTarget = wide ? toWorld(frame, W * 0.3, 0, 0.6) : toWorld(frame, W / 2 + 1.4, 0.4, 0.8);
         const appW = wide ? W * 0.42 : 6.4;
         const appH = phoneH * (wide ? 0.56 : 0.6);

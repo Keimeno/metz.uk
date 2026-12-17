@@ -3,7 +3,7 @@
 
 import type { Locale } from "./routes";
 
-type StationKey = "zenarios" | "signals" | "paperscores" | "origins" | "history";
+type StationKey = "zenarios" | "undercurrent" | "paperscores" | "origins" | "history";
 
 export interface HomeCopy {
   title: string;
@@ -11,14 +11,15 @@ export interface HomeCopy {
   intro: { kicker: string; lede: string; hint: string };
   chapters: Record<StationKey, string>;
   caseStudy: string;
+  source: string;
   zen: {
     h2: string;
     body: string;
     /** "1,000" is a counter in front of this. */
     fanKicker: string;
     fanH2: string;
-    fanBody: (lasts: string, trials: string) => string;
-    fanNote: (engine: string) => string;
+    fanBody: (trials: string) => string;
+    result: [string, string, string];
     appKicker: string;
     appH2: string;
     appBody: string;
@@ -31,7 +32,7 @@ export interface HomeCopy {
     p90: string;
     p10: string;
   };
-  sig: {
+  undercurrent: {
     h2: string;
     body: string;
     graphKicker: string;
@@ -64,7 +65,6 @@ export interface HomeCopy {
   org: {
     h2: string;
     body: string;
-    oidcH2: string;
     oidcBody: string;
     ossKicker: string;
     ossH2: string;
@@ -88,33 +88,33 @@ export interface HomeCopy {
 const en: HomeCopy = {
   title: "Constantin Metz · Software engineer in Munich",
   description:
-    "Constantin Metz is a self-taught software engineer in Munich. Zenarios, Signals, PaperScores and more: products built end to end, from the engine to the launch.",
+    "Constantin Metz is a self-taught software engineer in Munich. Zenarios, Undercurrent, PaperScores and more: products built end to end, from the engine to the launch.",
   intro: {
     kicker: "Software engineer · Munich",
-    lede: "I build products end to end: the engine, the interface, and the film that launches them.",
+    lede: "I design and build software, from the engine to the launch film.",
     hint: "Scroll",
   },
   chapters: {
     zenarios: "Zenarios",
-    signals: "Signals",
+    undercurrent: "Undercurrent",
     paperscores: "PaperScores",
     origins: "Origins",
     history: "History",
   },
-  caseStudy: "Case study",
+  caseStudy: "Read case study",
+  source: "Source code",
   zen: {
-    h2: "A financial planner that forecasts a household's money, month by month, for life.",
-    body: "Built alone, from the simulation engine to the App Store listing: tax rules for 38 countries and a whole life in one forecast.",
-    fanKicker: "futures",
-    fanH2: "Then it throws a thousand different markets at the plan.",
-    fanBody: (lasts, trials) =>
-      `Fat-tailed returns and drifting inflation, drawn a thousand times, each draw seeded and reproducible. Each line is one future. In ${lasts} of these ${trials}, the money lasts.`,
-    fanNote: (engine) => `Real engine output · the app's example household · engine ${engine}`,
+    h2: "How far will your savings go?",
+    body: "Zenarios forecasts a lifetime of income, taxes and expenses month by month. I built the engine and the app, including tax rules for 38 countries.",
+    fanKicker: "Financial planning",
+    fanH2: "Zenarios",
+    fanBody: (trials) => `I built a financial planner that tests a household’s savings against ${trials} possible market futures.`,
+    result: ["The example household’s money lasts in ", " of ", " runs."],
     appKicker: "App Store · web",
     appH2: "Free on iPhone, Mac and the web, in seven languages.",
     appBody: "No account, no ads, and the plan never leaves the device.",
-    appCta: "View on the App Store",
-    appWebCta: "Open the web app",
+    appCta: "App Store",
+    appWebCta: "Open app",
     phoneAlt:
       "The Zenarios overview: net worth at retirement and the forecast with its range of market futures",
     today: (year) => `Today · ${year}`,
@@ -123,16 +123,15 @@ const en: HomeCopy = {
     p90: "Best 10 %",
     p10: "Worst 10 %",
   },
-  sig: {
-    h2: "It notices what Reddit starts talking about before it trends.",
+  undercurrent: {
+    h2: "Which words are suddenly everywhere?",
     body: "Every comment in 45 subreddits, counted like words: a log-odds score for what is rising today, Theil–Sen and Mann–Kendall for what grows over months.",
-    graphKicker: "Lead–lag",
-    graphH2: "And it learns which communities talk about things first.",
-    graphBody:
-      "Leader-to-follower edges between subreddits, tested for direction and turned into early warnings, then scored by replaying trends planted in the data.",
-    graphNote: "An illustration · drawn on the real configuration of 45 subreddits",
+    graphKicker: "Trend detection",
+    graphH2: "Undercurrent",
+    graphBody: "I track emerging topics across 45 subreddits and measure which communities pick them up first.",
+    graphNote: "Simulated trend · 45 real communities",
     liveKicker: "LiveTranslate",
-    liveH2: "And one that listens: a talk, captioned live in three languages.",
+    liveH2: "Live captions for talks in three languages.",
     liveBody:
       "The browser's microphone streams to Deepgram over a WebSocket, DeepL translates each finished line, and every line types itself out on screen.",
     onset: "Onset",
@@ -142,9 +141,9 @@ const en: HomeCopy = {
     spreadSource: "source",
   },
   ps: {
-    h2: "An AI reviewer that grades medical research before you trust it.",
-    body: "Papers scored 0–100 on six dimensions, with checklists aligned with CONSORT and related standards, and findings that point to the page they came from, where there is one.",
-    note: "A real scorecard: a narrative review, low on methods by design. The paper isn't named.",
+    h2: "Research appraisal",
+    body: "I built an AI reviewer that scores medical papers on six dimensions and links findings to pages in the PDF.",
+    note: "Narrative review · sample scorecard · CONSORT and other checklists vary by study design",
     subscores: {
       methodsRigour: "Methods",
       statisticalValidity: "Statistics",
@@ -161,9 +160,8 @@ const en: HomeCopy = {
   org: {
     h2: "It started with a Minecraft server network.",
     body: "At school I built its web services: a component library, key redemption, and the sign-in.",
-    oidcH2: "One sign-in for the forum, the website and the game.",
     oidcBody:
-      "A hand-rolled OpenID Connect provider on the forum's legacy XenForo accounts: consent screens, rate limits, a key pair per client and signed RS256 tokens.",
+      "I built an OpenID Connect provider so players could sign in to the forum, website and game with one account.",
     ossKicker: "Open source",
     ossH2: "Then Sequelize: on the maintainers team as it moved to TypeScript.",
     ossBody: "Reviews, typings, and #13710, which moved the library's errors to TypeScript: +731 −616 across 41 files.",
@@ -198,33 +196,33 @@ const en: HomeCopy = {
 const de: HomeCopy = {
   title: "Constantin Metz · Softwareentwickler in München",
   description:
-    "Constantin Metz ist autodidaktischer Softwareentwickler in München. Zenarios, Signals, PaperScores und mehr: Produkte von der Engine bis zum Launch.",
+    "Constantin Metz ist autodidaktischer Softwareentwickler in München. Zenarios, Undercurrent, PaperScores und mehr: Produkte von der Engine bis zum Launch.",
   intro: {
     kicker: "Softwareentwickler · München",
-    lede: "Ich baue Produkte von Anfang bis Ende: die Engine, die Oberfläche und den Film, mit dem sie starten.",
+    lede: "Ich entwerfe und entwickle Software, von der Engine bis zum Launchfilm.",
     hint: "Scrollen",
   },
   chapters: {
     zenarios: "Zenarios",
-    signals: "Signals",
+    undercurrent: "Undercurrent",
     paperscores: "PaperScores",
     origins: "Anfänge",
     history: "Werdegang",
   },
-  caseStudy: "Fallstudie",
+  caseStudy: "Fallstudie lesen",
+  source: "Quellcode",
   zen: {
-    h2: "Ein Finanzplaner, der das Geld eines Haushalts Monat für Monat vorausrechnet, ein Leben lang.",
-    body: "Allein gebaut, von der Simulations-Engine bis zum App-Store-Eintrag: Steuerregeln für 38 Länder und ein ganzes Leben in einer Prognose.",
-    fanKicker: "Zukünfte",
-    fanH2: "Dann lässt es tausend verschiedene Märkte auf den Plan los.",
-    fanBody: (lasts, trials) =>
-      `Renditen mit Fat Tails und schwankende Inflation, tausendmal gezogen, jeder Zug mit eigenem Seed und reproduzierbar. Jede Linie ist eine mögliche Zukunft. In ${lasts} von ${trials} reicht das Geld.`,
-    fanNote: (engine) => `Echte Engine-Ausgabe · der Beispielhaushalt der App · Engine ${engine}`,
+    h2: "Wie lange reichen die Ersparnisse?",
+    body: "Zenarios berechnet Einnahmen, Steuern und Ausgaben Monat für Monat. Ich habe die App und die Engine mit Steuerregeln für 38 Länder entwickelt.",
+    fanKicker: "Finanzplanung",
+    fanH2: "Zenarios",
+    fanBody: (trials) => `Mein Finanzplaner testet die Ersparnisse eines Haushalts in ${trials} möglichen Marktszenarien.`,
+    result: ["Das Geld reicht im Beispiel in ", " von ", " Fällen."],
     appKicker: "App Store · Web",
     appH2: "Kostenlos für iPhone, Mac und im Browser, in sieben Sprachen.",
     appBody: "Kein Konto, keine Werbung, und der Plan verlässt nie das Gerät.",
-    appCta: "Im App Store ansehen",
-    appWebCta: "Web-App öffnen",
+    appCta: "App Store",
+    appWebCta: "App öffnen",
     phoneAlt:
       "Die Zenarios-Übersicht: das Vermögen zum Renteneintritt und die Prognose mit der Bandbreite möglicher Marktverläufe",
     today: (year) => `Heute · ${year}`,
@@ -233,16 +231,15 @@ const de: HomeCopy = {
     p90: "Beste 10 %",
     p10: "Schlechteste 10 %",
   },
-  sig: {
-    h2: "Es merkt, worüber Reddit zu reden beginnt, bevor es zum Trend wird.",
+  undercurrent: {
+    h2: "Welche Wörter tauchen plötzlich überall auf?",
     body: "Jeder Kommentar in 45 Subreddits, Wort für Wort gezählt: ein Log-Odds-Score für das, was heute steigt, Theil–Sen und Mann–Kendall für das, was über Monate wächst.",
-    graphKicker: "Lead–Lag",
-    graphH2: "Und es lernt, welche Communitys zuerst über etwas sprechen.",
-    graphBody:
-      "Kanten von Vorreitern zu Nachzüglern zwischen Subreddits, auf ihre Richtung getestet, in Frühwarnungen übersetzt und an eingepflanzten Trends im Replay gemessen.",
-    graphNote: "Eine Illustration · gezeichnet auf der echten Konfiguration mit 45 Subreddits",
+    graphKicker: "Trenderkennung",
+    graphH2: "Undercurrent",
+    graphBody: "Ich verfolge neue Themen in 45 Subreddits und messe, welche Communitys sie zuerst aufgreifen.",
+    graphNote: "Simulierter Trend · 45 echte Communitys",
     liveKicker: "LiveTranslate",
-    liveH2: "Und eins, das zuhört: ein Vortrag, live untertitelt in drei Sprachen.",
+    liveH2: "Live-Untertitel für Vorträge in drei Sprachen.",
     liveBody:
       "Das Mikrofon im Browser streamt per WebSocket zu Deepgram, DeepL übersetzt jede fertige Zeile, und jede Zeile tippt sich auf dem Bildschirm aus.",
     onset: "Beginn",
@@ -252,9 +249,9 @@ const de: HomeCopy = {
     spreadSource: "Quelle",
   },
   ps: {
-    h2: "Ein KI-Gutachter, der medizinische Studien bewertet, bevor man ihnen vertraut.",
-    body: "Studien bekommen 0–100 Punkte in sechs Dimensionen, mit Checklisten nach CONSORT und verwandten Standards. Befunde nennen die Seite, von der sie stammen, wo es eine gibt.",
-    note: "Eine echte Bewertung: ein narratives Review, das methodisch naturgemäß schwach abschneidet. Die Studie bleibt ungenannt.",
+    h2: "Studienbewertung",
+    body: "Mein KI-Gutachter bewertet medizinische Studien in sechs Kategorien und verlinkt die Belege im PDF.",
+    note: "Beispielbewertung · narratives Review · je nach Studientyp kommen CONSORT oder andere Checklisten zum Einsatz",
     subscores: {
       methodsRigour: "Methodik",
       statisticalValidity: "Statistik",
@@ -271,9 +268,8 @@ const de: HomeCopy = {
   org: {
     h2: "Angefangen hat es mit einem Minecraft-Servernetzwerk.",
     body: "Noch in der Schule habe ich seine Webdienste gebaut: eine Komponentenbibliothek, das Einlösen von Keys und den Login.",
-    oidcH2: "Ein Login für Forum, Website und Spiel.",
     oidcBody:
-      "Ein selbst geschriebener OpenID-Connect-Provider auf den alten XenForo-Konten des Forums: Zustimmungsdialoge, Rate Limits, ein Schlüsselpaar pro Client und signierte RS256-Tokens.",
+      "Mit meinem OpenID-Connect-Provider konnten sich Spieler mit einem Konto im Forum, auf der Website und im Spiel anmelden.",
     ossKicker: "Open Source",
     ossH2: "Dann Sequelize: im Maintainer-Team, als das Projekt auf TypeScript umzog.",
     ossBody:

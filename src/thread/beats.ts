@@ -4,12 +4,12 @@
 
 import { range } from "./math";
 
-export type StationId = "intro" | "zenarios" | "signals" | "paperscores" | "origins" | "history" | "end";
+export type StationId = "intro" | "zenarios" | "undercurrent" | "paperscores" | "origins" | "history" | "end";
 
 export const STATIONS: { id: StationId; beats: number }[] = [
   { id: "intro", beats: 1 },
   { id: "zenarios", beats: 3.8 },
-  { id: "signals", beats: 3.2 },
+  { id: "undercurrent", beats: 3.2 },
   { id: "paperscores", beats: 2.6 },
   { id: "origins", beats: 3.0 },
   { id: "history", beats: 2.2 },

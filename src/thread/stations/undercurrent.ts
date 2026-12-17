@@ -1,4 +1,4 @@
-// Station 2: Signals. The trend analyzer (Undercurrent, formerly WGRA): the pen draws a word's
+// Station 2: Undercurrent. The trend analyzer (Undercurrent, formerly WGRA): the pen draws a word's
 // share of the conversation until an onset is detected; the camera pulls back to the 45
 // subreddits it reads, and the trend travels along the leader → follower edges its lead–lag model
 // learns. Then the line becomes a voice (LiveTranslate): a waveform, with captions in three
@@ -22,22 +22,22 @@ import {
 } from "./kit";
 
 export const CUES = {
-  arrive: at("signals", -0.55, 0.45),
-  trend: at("signals", 0.45, 1.0),
-  graph: at("signals", 1.1, 1.9),
-  wave: at("signals", 1.95, 2.35),
+  arrive: at("undercurrent", -0.55, 0.45),
+  trend: at("undercurrent", 0.45, 1.0),
+  graph: at("undercurrent", 1.1, 1.9),
+  wave: at("undercurrent", 1.95, 2.35),
 } as const satisfies Record<string, Cue>;
 
 export const PANELS = {
-  "sig.title": at("signals", 0.55, 1.15),
-  "sig.graph": at("signals", 1.25, 1.95),
-  "sig.live": at("signals", 2.1, 2.8),
-  "sig.onset": at("signals", 0.86, 1.95),
-  "sig.src": at("signals", 1.15, 1.95),
-  "sig.n1": at("signals", 1.4, 1.95),
-  "sig.n2": at("signals", 1.55, 1.95),
-  "sig.n3": at("signals", 1.7, 1.95),
-  "sig.caption": at("signals", 2.12, 2.8),
+  "undercurrent.title": at("undercurrent", 0.55, 1.15),
+  "undercurrent.graph": at("undercurrent", 1.25, 1.95),
+  "undercurrent.live": at("undercurrent", 2.1, 2.8),
+  "undercurrent.onset": at("undercurrent", 0.86, 1.95),
+  "undercurrent.src": at("undercurrent", 1.15, 1.95),
+  "undercurrent.n1": at("undercurrent", 1.4, 1.95),
+  "undercurrent.n2": at("undercurrent", 1.55, 1.95),
+  "undercurrent.n3": at("undercurrent", 1.7, 1.95),
+  "undercurrent.caption": at("undercurrent", 2.12, 2.8),
 } as const satisfies Record<string, Cue>;
 
 /** Undercurrent's tracked subreddits, by group (config.yaml). */
@@ -78,13 +78,13 @@ const EDGES: [string, string, number][] = [
 ];
 const LEVELS = 4;
 /** Labelled nodes: the source and a few followers. */
-export const NODE_LABELS = { "sig.src": "LocalLLaMA", "sig.n1": "MachineLearning", "sig.n2": "technology", "sig.n3": "de_EDV" };
+export const NODE_LABELS = { "undercurrent.src": "LocalLLaMA", "undercurrent.n1": "MachineLearning", "undercurrent.n2": "technology", "undercurrent.n3": "de_EDV" };
 
 const AMBER: Vec3 = [1.0, 0.74, 0.32];
 const DIM: Vec3 = [0.93, 0.9, 0.84];
 
-export const signals: StationModule = {
-  id: "signals",
+export const undercurrent: StationModule = {
+  id: "undercurrent",
   budget: 768,
   build(ctx, frame, budget) {
     const W = 14;
@@ -175,8 +175,8 @@ export const signals: StationModule = {
     }
 
     const anchors: Record<string, Vec3> = {
-      "sig.onset": toWorld(frame, onset[0], onset[1], onset[2]),
-      "sig.caption": toWorld(frame, 0, H * 0.62),
+      "undercurrent.onset": toWorld(frame, onset[0], onset[1], onset[2]),
+      "undercurrent.caption": toWorld(frame, 0, H * 0.62),
     };
     for (const [id, name] of Object.entries(NODE_LABELS)) {
       const p = node.get(name)!;
@@ -184,7 +184,7 @@ export const signals: StationModule = {
     }
 
     return {
-      id: "signals",
+      id: "undercurrent",
       frame,
       keyframes: [localToWorld(frame, trend), localToWorld(frame, wave)],
       color: AMBER,
@@ -211,7 +211,7 @@ export const signals: StationModule = {
         });
       },
       holds(view) {
-        const s = stationStart("signals");
+        const s = stationStart("undercurrent");
         const hh = H / 2;
         return [
           ...holdBetween(s + 0.5, s + 1.05, frame.origin, frame, [-0.1, -0.03], [-0.03, -0.05], W / 2, hh * 1.3, view),

@@ -64,12 +64,12 @@ const STATIC_CARDS: Record<Exclude<RouteKey, "home">, Record<Locale, CardCopy>> 
   work: {
     en: {
       eyebrow: "Work",
-      title: "Things I've built",
+      title: "Selected work",
       subtitle: "Designed and built, mostly alone, from the engine to the launch.",
     },
     de: {
       eyebrow: "Projekte",
-      title: "Was ich gebaut habe",
+      title: "Ausgewählte Projekte",
       subtitle: "Entworfen und gebaut, meist allein, von der Engine bis zum Launch.",
     },
   },

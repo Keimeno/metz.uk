@@ -16,14 +16,14 @@ const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/M
 // Where to hold the timeline, and which part of a 1440 × 900 view holds the figure.
 const STILLS = [
   { station: "zenarios", t: 2.85, clip: { x: 40, y: 150, width: 900, height: 563 } },
-  { station: "signals", t: 6.5, clip: { x: 30, y: 160, width: 900, height: 563 } },
+  { station: "undercurrent", t: 6.5, clip: { x: 30, y: 160, width: 900, height: 563 } },
   { station: "paperscores", t: 9.5, clip: { x: 40, y: 160, width: 900, height: 563 } },
   { station: "origins", t: 12.1, clip: { x: 20, y: 170, width: 900, height: 563 } },
 ];
 
 // Labels set their own visibility inline, so hide every descendant too: the stills are pure light,
 // with no words (they serve both languages).
-const HIDE_HTML = `.station__layer, .station__layer *, .site-head, .progress, .curtain { visibility: hidden !important; }`;
+const HIDE_HTML = `.station__layer, .station__layer *, .site-head, .chapters, .curtain { visibility: hidden !important; }`;
 
 const profile = mkdtempSync(join(tmpdir(), "metz-stills-"));
 const port = 9400 + Math.floor(Math.random() * 300);

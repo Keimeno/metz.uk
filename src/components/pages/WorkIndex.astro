@@ -1,6 +1,8 @@
 ---
 // All the work, in either language: the four projects on the thread, then the smaller ones.
 import Page from "../../layouts/Page.astro";
+import Arrow from "../ui/Arrow.astro";
+import { pictureSources } from "../../lib/picture";
 import { publicFileExists } from "../../lib/files";
 import { getProjects } from "../../lib/content";
 import { itemList } from "../../lib/seo";
@@ -16,11 +18,12 @@ const t = useT(locale);
 const projects = await getProjects();
 const featured = projects.filter((p) => p.def.station);
 const more = projects.filter((p) => !p.def.station);
+const years = featured.flatMap(({ def }) => def.years.split("–").map(Number));
 const title = locale === "de" ? "Projekte · Constantin Metz" : "Work · Constantin Metz";
 const description =
   locale === "de"
-    ? "Projekte von Constantin Metz: Zenarios, Signals, PaperScores, die Anfänge mit OpenID Connect und Sequelize, und kleinere Tools. Jeweils mit Fallstudie."
-    : "Projects by Constantin Metz: Zenarios, Signals, PaperScores, the OpenID Connect and Sequelize origins, and smaller tools. Each with a case study.";
+    ? "Projekte von Constantin Metz: Zenarios, Undercurrent, PaperScores, die Anfänge mit OpenID Connect und Sequelize, und kleinere Tools. Jeweils mit Fallstudie."
+    : "Projects by Constantin Metz: Zenarios, Undercurrent, PaperScores, the OpenID Connect and Sequelize origins, and smaller tools. Each with a case study.";
 const stillOf = (station?: string) => {
   const src = station ? `/media/thread/${station}.webp` : null;
   return src && publicFileExists(src) ? src : null;
@@ -40,43 +43,64 @@ const stillOf = (station?: string) => {
       projects.map((p) => ({ name: p[locale].data.title, path: projectPath(p.def.slug, locale) }))
     ),
   }}>
-  <div class="wrap">
-    <header class="page-head">
-      <p class="eyebrow">{t("work.title")}</p>
-      <h1>{locale === "de" ? "Was ich gebaut habe" : "Things I've built"}</h1>
-      <p class="lede">{t("work.lede")}</p>
+  <div class="wrap work">
+    <header class="work-head">
+      <h1>{locale === "de" ? "Ausgewählte Projekte" : "Selected work"}</h1>
+      <span class="mono">
+        {Math.min(...years)} – {Math.max(...years)}
+      </span>
     </header>
 
-    <section aria-labelledby="featured">
-      <h2 id="featured" class="eyebrow section-label">
-        {t("work.featured")}
-      </h2>
+    <section aria-label={t("work.featured")}>
       <ul class="cards">
         {featured.map((p, i) => {
           const entry = p[locale];
           const still = stillOf(p.def.station);
+          const phone = p.def.media?.find((m) => m.kind === "phone");
           return (
             <li class="card" style={`--tint:${p.def.tint}`}>
-              <a class="card__link" href={projectPath(p.def.slug, locale)}>
-                <span class="card__num">{String(i + 1).padStart(2, "0")}</span>
-                <span class="card__title">{entry.data.title}</span>
-              </a>
+              <div class="plate" aria-hidden="true">
+                {still && (
+                  <img
+                    class="graph"
+                    src={still}
+                    width="1800"
+                    height="1126"
+                    alt=""
+                    loading={i < 2 ? "eager" : "lazy"}
+                    decoding="async"
+                  />
+                )}
+                {phone && (
+                  <picture>
+                    {pictureSources(phone.src, phone.width).map((s) => (
+                      <source
+                        type={s.type}
+                        srcset={s.srcset}
+                        sizes="(max-width: 760px) 42vw, 270px"
+                      />
+                    ))}
+                    <img
+                      class="app"
+                      src={phone.src}
+                      width={phone.width}
+                      height={phone.height}
+                      alt=""
+                      decoding="async"
+                    />
+                  </picture>
+                )}
+              </div>
+              <h2>
+                <a class="card__link" href={projectPath(p.def.slug, locale)}>
+                  {entry.data.title}
+                  <Arrow />
+                </a>
+              </h2>
               <p class="card__line">{entry.data.headline}</p>
               <p class="card__meta">
-                <span>{p.def.years}</span>
-                <span>{entry.data.role}</span>
+                {p.def.years} &nbsp; / &nbsp; {entry.data.role}
               </p>
-              {still && (
-                <img
-                  class="card__still"
-                  src={still}
-                  width="1800"
-                  height="1126"
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-              )}
             </li>
           );
         })}
@@ -112,101 +136,141 @@ const stillOf = (station?: string) => {
   .section-label {
     margin: 0 0 22px;
   }
+  .work {
+    max-width: 1480px;
+  }
+  .work-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: clamp(32px, 6svh, 72px) 0 clamp(32px, 5.8svh, 54px);
+  }
+  .work-head h1 {
+    font-size: clamp(40px, 5.4vw, 78px);
+    letter-spacing: -0.055em;
+    font-weight: 500;
+    line-height: 1.1;
+    margin: 0;
+  }
+  .work-head .mono {
+    color: var(--text-2);
+    font-size: 14px;
+    letter-spacing: 0.08em;
+  }
   .cards {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--gutter);
-    margin: 0;
+    gap: clamp(30px, 3vw, 44px);
     padding: 0;
+    margin: 0;
     list-style: none;
   }
   .card {
     position: relative;
-    display: grid;
-    align-content: start;
-    gap: 14px;
-    min-height: 320px;
-    padding: 30px 30px 34px;
-    overflow: hidden;
-    border: 1px solid var(--hair);
-    border-radius: 22px;
-    background:
-      radial-gradient(
-        90% 70% at 100% 0%,
-        color-mix(in srgb, var(--tint) 14%, transparent),
-        transparent 70%
-      ),
-      var(--ink-2);
+    display: flex;
+    flex-direction: column;
+  }
+  .plate {
+    position: relative;
     isolation: isolate;
-    transition: border-color 0.35s ease;
+    display: grid;
+    justify-items: center;
+    aspect-ratio: 1.98;
+    border-radius: 15px;
+    overflow: hidden;
+    border: 1px solid #ffffff0f;
+    background: radial-gradient(
+      ellipse at 90% 110%,
+      color-mix(in srgb, var(--tint) 17%, var(--ink)),
+      color-mix(in srgb, var(--tint) 6%, var(--ink)) 80%
+    );
+    transition: border-color 0.25s ease;
   }
-  .card:hover,
-  .card:focus-within {
-    border-color: color-mix(in srgb, var(--tint) 45%, transparent);
+  .plate:has(picture) {
+    background: radial-gradient(ellipse at 50% 140%, #27624b, #142e27 47%, #0f1916);
   }
-  .card__still {
+  .graph {
     position: absolute;
-    inset: auto 0 0 auto;
-    z-index: -1;
-    width: 78%;
-    height: auto;
-    opacity: 0.55;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    scale: 1.14;
     mix-blend-mode: screen;
-    /* Crush the render's near-black to black, so no rectangle shows. */
-    filter: contrast(1.25);
-    -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
-    mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
-    transition: opacity 0.4s ease;
+    filter: contrast(1.15) brightness(1.18);
   }
-  .card:hover .card__still {
-    opacity: 0.8;
+  .plate:has(picture) .graph {
+    opacity: 0.38;
+    object-fit: cover;
+    scale: 1;
+  }
+  .plate picture {
+    position: absolute;
+    top: 10%;
+    width: 43%;
+  }
+  .app {
+    width: 100%;
+    height: auto;
+    border-radius: 14% / 6.6%;
+    box-shadow:
+      0 0 0 4px #0e0e0f,
+      0 0 0 6px #636862,
+      0 12px 50px #010201c2;
+  }
+  .card h2 {
+    margin: 23px 0 13px;
+    letter-spacing: -0.045em;
+    font-size: clamp(30px, 2.64vw, 38px);
+    line-height: 1.14;
+    font-weight: 500;
   }
   .card__link {
-    display: grid;
-    gap: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     text-decoration: none;
+  }
+  .card__link :global(svg) {
+    width: 0.84em;
+    height: 0.84em;
   }
   .card__link::after {
     content: "";
     position: absolute;
     inset: 0;
   }
-  .card__num {
-    color: var(--tint);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.06em;
+  .card:is(:hover, :focus-within) .plate {
+    border-color: var(--tint);
   }
-  .card__title {
-    font-size: clamp(32px, 3.4vw, 48px);
-    font-weight: 500;
-    letter-spacing: -0.04em;
-    line-height: 1;
+  .card:is(:hover, :focus-within) .card__link {
+    color: var(--tint);
   }
   .card__line {
-    max-width: 34ch;
-    margin: 0;
+    margin: 0 0 19px;
+    max-width: 45ch;
+    font-size: clamp(16px, 1.33vw, 19px);
+    line-height: 1.43;
     color: var(--text-2);
-    font-size: 17px;
+    letter-spacing: -0.01em;
     text-wrap: pretty;
   }
   .card__meta,
+  .row__meta {
+    margin: auto 0 0;
+    font: clamp(11px, 0.92vw, 13px)/1.6 var(--font-mono);
+    color: #aea9a3;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
   .row__meta {
     display: flex;
     flex-wrap: wrap;
     gap: 4px 14px;
     margin: 0;
-    color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
   }
-  .card__meta {
-    margin-top: auto;
-    padding-top: 30px;
-  }
-
   .more-section {
     margin-top: clamp(80px, 12vh, 140px);
   }
@@ -250,8 +314,8 @@ const stillOf = (station?: string) => {
     .cards {
       grid-template-columns: minmax(0, 1fr);
     }
-    .card {
-      min-height: 0;
+    .plate {
+      aspect-ratio: 1.75;
     }
     .row {
       grid-template-columns: minmax(0, 1fr);

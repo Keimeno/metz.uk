@@ -299,6 +299,7 @@ export class Renderer {
         .i("uFirst", 0)
         .i("uLast", scene.count - 1)
         .f("uHead", scene.head)
+        .f("uNameEnd", scene.figures[0].count)
         .f("uGhost", s.ghost)
         .f("uTrail", 90, 420)
         .f("uTrailMin", 1 - s.trailDim * 0.82)

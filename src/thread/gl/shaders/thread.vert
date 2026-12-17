@@ -6,6 +6,7 @@ uniform highp sampler2D uCol;
 uniform int uFirst;
 uniform int uLast;
 uniform float uHead;
+uniform float uNameEnd;
 uniform float uWidth;
 uniform float uHalo;
 uniform float uGain;
@@ -35,7 +36,9 @@ void main() {
   float tip = drawn * exp(-max(behind, 0.0) / 14.0);
   // Ahead of the pen the path is only a faint guide; far behind it the trail dims, so the eye
   // stays on what is being drawn.
-  float ahead = mix(1.0, uGhost, smoothstep(0.0, 1.5, -behind));
+  // Keep the unwritten letters legible in the exact strokes the pen will follow.
+  float guide = fi < uNameEnd ? 0.38 : uGhost;
+  float ahead = mix(1.0, guide, smoothstep(0.0, 1.5, -behind));
   float trail = mix(1.0, uTrailMin, smoothstep(uTrail.x, uTrail.y, behind));
   // Light travels along the drawn line towards the pen, so it never looks static.
   float pulse = pow(max(0.0, sin(fi * 0.011 - uTime * 2.4)), 80.0);
@@ -43,5 +46,6 @@ void main() {
   float glint = exp(-g * g);
   float intensity = p.w * uGain * (1.0 + 1.6 * tip) * ahead * trail * (1.0 + drawn * (0.8 * pulse + 2.4 * glint));
 
-  gl_Position = ribbon(pp.xyz, p.xyz, pn.xyz, side, uWidth * col.a, uHalo, vec4(col.rgb, intensity));
+  // Collapse the strip at pen lifts instead of twisting a full-width join between strokes.
+  gl_Position = ribbon(pp.xyz, p.xyz, pn.xyz, side * smoothstep(0.0, 0.1, p.w), uWidth * col.a, uHalo, vec4(col.rgb, intensity));
 }

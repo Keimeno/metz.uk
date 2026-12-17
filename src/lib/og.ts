@@ -17,7 +17,7 @@ export interface OgCard {
   /** The accent colour (a project's tint). */
   tint?: string;
   /** Draws this station's still behind the text. */
-  station?: Extract<StationId, "zenarios" | "signals" | "paperscores" | "origins">;
+  station?: Extract<StationId, "zenarios" | "undercurrent" | "paperscores" | "origins">;
   /** The home card: the name is the title, so the footer doesn't repeat it. */
   home?: boolean;
 }

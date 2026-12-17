@@ -1,0 +1,91 @@
+---
+interface Props {
+  above?: boolean;
+}
+const { above = false } = Astro.props;
+---
+
+<details class:list={["nav-menu", { "nav-menu--above": above }]}>
+  <summary>
+    <slot name="label" />
+  </summary>
+  <div class="nav-menu__list">
+    <slot />
+  </div>
+</details>
+
+<script>
+  // Native disclosures also work before the thread loads and without JavaScript.
+  const menus = document.querySelectorAll<HTMLDetailsElement>(".nav-menu");
+  const dismiss = (event: Event) => {
+    for (const menu of menus) {
+      if (!menu.open || !(event.target instanceof Element)) continue;
+      if (!menu.contains(event.target) || (event.type === "click" && event.target.closest("a"))) {
+        menu.open = false;
+      }
+    }
+  };
+  document.addEventListener("click", dismiss);
+  document.addEventListener("focusin", dismiss);
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    for (const menu of menus) {
+      if (!menu.open) continue;
+      menu.open = false;
+      menu.querySelector("summary")?.focus({ preventScroll: true });
+    }
+  });
+</script>
+
+<style>
+  .nav-menu {
+    position: relative;
+    pointer-events: auto;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    list-style: none;
+    cursor: pointer;
+    font-size: 15px;
+    color: var(--text);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .nav-menu__list {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: -12px;
+    display: grid;
+    width: min(224px, 68vw);
+    padding: 8px;
+    max-height: calc(100dvh - 124px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+    overflow: auto;
+    border-radius: 16px;
+    border: 1px solid var(--hair);
+    background: var(--ink-2);
+    box-shadow: 0 16px 70px #000b;
+  }
+  .nav-menu--above .nav-menu__list {
+    width: min(276px, 85vw);
+    top: auto;
+    bottom: calc(100% + 12px);
+  }
+  .nav-menu__list :global(a) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 8px 14px;
+    border-radius: 9px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 16px;
+  }
+  .nav-menu__list :global(a:is(:hover, :focus-visible, [aria-current])) {
+    background: #ffffff0d;
+  }
+</style>

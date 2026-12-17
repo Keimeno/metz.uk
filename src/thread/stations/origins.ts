@@ -35,7 +35,7 @@ const DIM: Vec3 = [0.93, 0.9, 0.84];
 export const origins: StationModule = {
   id: "origins",
   budget: 768,
-  build(ctx, frame, budget) {
+  build(_ctx, frame, budget) {
     // 1. The block: a cube's twelve edges in one stroke (the pen lifts where it must retrace).
     const s = 1.7;
     const corner = (x: number, y: number, z: number): Vec3 => {

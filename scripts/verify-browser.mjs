@@ -10,6 +10,7 @@
 // - A tap reaches what is under the finger on a phone: the home page's language switch, every link
 //   in the thread while its panel is showing (the scroll sections used to catch those taps), and
 //   a hit area of 44 × 44 px around each standalone header, footer and text link.
+// - Chapter links and bookmarks land on fully visible scenes with reachable links.
 // - With the thread running, the home page shows assistive technology the same headings as the
 //   document version (`?nothread`), find-in-page reaches the station text, and Tab reaches every
 //   link in the thread and brings its panel up.
@@ -384,7 +385,7 @@ for (const path of ["/", "/de/", "/about/", "/imprint/", "/de/impressum/", "/pri
 // that ignores pointer events except for its links; the thread's links sit in fixed layers beneath
 // the scroll sections, which used to catch their taps; and standalone links need a 44 px target.
 const PRESSABLE =
-  ".site-header__mark, .site-header__nav a, .lang-switch, .site-footer__cols a, .site-footer__legal a, .site-footer__email, .text-link, .more";
+  ".site-header__mark, .site-header__nav a, .nav-menu summary, .lang-switch, .site-footer__cols a, .site-footer__legal a, .site-footer__email, .text-link, .more";
 const PRESS_PAGES = ["/", "/de/", "/about/", "/work/", "/work/stet/", "/writing/", "/imprint/"];
 let pressed = 0;
 let sweeps = 0;
@@ -426,11 +427,14 @@ for (const home of HOMES) {
 }
 for (const path of PRESS_PAGES) {
   await open(path);
-  await threadReady().catch(() => {});
+  if (HOMES.includes(path)) await threadReady();
   const count = await evaluate(`document.querySelectorAll(${JSON.stringify(PRESSABLE)}).length`);
   for (let i = 0; i < count; i++) {
     const r = await evaluate(`(() => {
       const el = document.querySelectorAll(${JSON.stringify(PRESSABLE)})[${i}];
+      // Links inside closed details can still report a box. Test the actual open menu.
+      const menu = el.closest("details");
+      if (menu && el.matches("a")) menu.open = true;
       if (getComputedStyle(el).visibility === "hidden" || !el.getClientRects().length) return null;
       el.scrollIntoView({ block: "center" });
       const b = el.getBoundingClientRect();
@@ -442,11 +446,61 @@ for (const path of PRESS_PAGES) {
         const hit = document.elementFromPoint(x, y);
         if (!(hit && el.contains(hit))) miss.push(dx + "," + dy + ":" + hit?.tagName + "." + String(hit?.className).slice(0, 24));
       }
+      if (menu) menu.open = false;
       return { name: (el.textContent || el.getAttribute("aria-label") || el.className).trim().slice(0, 24), miss };
     })()`);
     if (!r) continue;
     pressed++;
     if (r.miss.length) fail(path, `"${r.name}" has no 44 px target (${r.miss.join(" ")})`);
+  }
+}
+
+// ── 2d. The desktop chapter bar, mobile picker and bookmarked scenes ───────────────────
+const scenes = {
+  zenarios: "zen.fan",
+  undercurrent: "undercurrent.graph",
+  paperscores: "ps.title",
+  origins: "org.oidc",
+  history: "his.title",
+};
+const settledScene = (id) =>
+  until(
+    `(() => {
+  const panel = document.querySelector('.panel[data-cue="${scenes[id]}"]');
+  const links = [...panel.querySelectorAll("a")];
+  const visible = links.length && links.every(a => {
+    const r = a.getBoundingClientRect();
+    return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight &&
+      a.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+  });
+  return visible && Number(getComputedStyle(panel).opacity) >= 0.99 &&
+    !!document.querySelector('[data-chapter="${id}"][aria-current="step"]') &&
+    !document.querySelector(".chapters details[open]");
+})()`,
+    4000
+  );
+
+for (const [view, home, bookmark] of [
+  [DESKTOP, "/", "zenarios"],
+  [PHONES[1], "/de/", "signals"],
+]) {
+  const mobile = view !== DESKTOP;
+  await viewport(view, mobile);
+  await open(home + "#" + bookmark);
+  await threadReady();
+  if (!(await settledScene(mobile ? "undercurrent" : "zenarios")))
+    fail(home + "#" + bookmark, "the bookmarked scene was not visible");
+  for (const id of Object.keys(scenes)) {
+    if (mobile) await evaluate('document.querySelector(".chapters summary").click()');
+    const clicked = await evaluate(`(() => {
+      const a = document.querySelector('.chapters ${mobile ? ".compact" : "ol"} [data-chapter="${id}"]');
+      const r = a.getBoundingClientRect();
+      if (!a.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) return false;
+      a.click();
+      return location.hash === "#${id}";
+    })()`);
+    if (!clicked || !(await settledScene(id)))
+      fail(home + "#" + id, "the chapter link did not open a fully visible, interactive scene");
   }
 }
 
@@ -584,8 +638,8 @@ for (const home of HOMES) {
       fail(where, `${after.length} headings, the document version has ${doc.length}`);
   };
 
-  const station = await loseAt(`document.querySelector('[data-chapter="signals"]').click()`);
-  await checkDocument(`${home} context lost at Signals`);
+  const station = await loseAt(`document.querySelector('[data-chapter="undercurrent"]').click()`);
+  await checkDocument(`${home} context lost at Undercurrent`);
   const onScreen = await evaluate(`(() => {
     const h = [...document.querySelectorAll(".panel h2")].find((h) => h.textContent.trim() === ${JSON.stringify(station.text)});
     if (!h) return false;
@@ -593,7 +647,7 @@ for (const home of HOMES) {
     return r.top >= 0 && r.top < innerHeight;
   })()`);
   if (!onScreen)
-    fail(`${home} context lost at Signals`, `the reader isn't at "${station.text}" any more`);
+    fail(`${home} context lost at Undercurrent`, `the reader isn't at "${station.text}" any more`);
 
   const below = await loseAt(
     `scrollTo({ top: document.querySelector("[data-curtain]").offsetTop + 400, behavior: "instant" })`
@@ -633,5 +687,6 @@ console.log(
 console.log(
   `✓ Taps reach their links on a phone: the language switch and every showing link of the thread at ${sweeps} scroll positions, and a 44 px target around ${pressed} header, footer and text links.`
 );
+console.log("✓ All five chapters open on desktop and mobile, including bookmarked scenes.");
 console.log("✓ No console errors, no CSP violations.");
 process.exit(0);

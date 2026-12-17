@@ -16,7 +16,9 @@ const en = {
   "nav.about": "About",
   "nav.history": "History",
   "nav.writing": "Writing",
-  "nav.chapters": "Chapters",
+  "nav.menu": "Menu",
+  "nav.email": "Email",
+  "home.explore": "Scroll to explore",
 
   "lang.label": "Language",
   "lang.other": "Deutsch",
@@ -32,7 +34,6 @@ const en = {
   "footer.note": "Built by hand in Munich. No cookies, no tracking.",
 
   "work.title": "Work",
-  "work.lede": "Designed and built, mostly alone, from the engine to the launch.",
   "work.featured": "Stations on the thread",
   "work.more": "More things I've built",
   "work.case": "Case study",
@@ -99,7 +100,9 @@ const de = {
   "nav.about": "Über mich",
   "nav.history": "Werdegang",
   "nav.writing": "Texte",
-  "nav.chapters": "Kapitel",
+  "nav.menu": "Menü",
+  "nav.email": "E-Mail",
+  "home.explore": "Weiter scrollen",
 
   "lang.label": "Sprache",
   "lang.other": "English",
@@ -115,7 +118,6 @@ const de = {
   "footer.note": "Von Hand gebaut in München. Keine Cookies, kein Tracking.",
 
   "work.title": "Projekte",
-  "work.lede": "Entworfen und gebaut, meist allein, von der Engine bis zum Launch.",
   "work.featured": "Stationen des Threads",
   "work.more": "Weitere Projekte",
   "work.case": "Fallstudie",

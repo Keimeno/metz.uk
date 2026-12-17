@@ -1,14 +1,14 @@
 ---
-title: "Signals"
-headline: "Zwei Werkzeuge, die zuhören: Trenderkennung für 45 Subreddits und Live-Untertitel für Vorträge in drei Sprachen."
-description: "Signals von Constantin Metz: Trenderkennung für Reddit mit Log-Odds, Mann–Kendall und Lead–Lag-Tests, dazu Live-Untertitel für Vorträge auf DE, EN und PT."
+title: "Undercurrent"
+headline: "Ein Trenddetektor für 45 Subreddits. Er erkennt, welche Themen aufkommen und welche Communitys zuerst darüber sprechen."
+description: "Undercurrent von Constantin Metz: Trenderkennung für Reddit mit Log-Odds, Mann–Kendall und Lead–Lag-Tests in 45 Subreddits."
 role: "Solo · Konzept und Statistik, gebaut mit Agent-Workflow"
-stack: ["Python 3.13", "ClickHouse", "Grafana", "NumPy", "ntfy", "Docker Compose", "Node.js · React", "Deepgram · DeepL"]
+stack: ["Python 3.13", "ClickHouse", "Grafana", "NumPy", "ntfy", "Docker Compose"]
 facts:
   - { value: "45", label: "beobachtete Subreddits" }
   - { value: "2 Mio.", label: "getestete Begriffe pro Langzeitlauf", note: "Benchmark in Produktionsgröße, synthetische Daten" }
   - { value: "262 s", label: "für ein Jahr Verlauf im Großformat", note: "1,03 Milliarden Zeilen mit Tageswerten, ein synthetisches Jahr, 4 CPUs" }
-  - { value: "3", label: "Sprachen live untertitelt" }
+  - { value: "15 min", label: "zwischen zwei Prüfungen auf kurzfristige Trends" }
 ---
 
 ## Das Problem
@@ -17,8 +17,6 @@ Welche Wörter gewinnen in einer Community an Anteil am Gespräch, gemessen an d
 
 Entdecken heißt: jeden Begriff in jeder Community bei jedem Lauf bewerten und dann entscheiden, welche von Tausenden Zahlen echt sind. Das ist zuerst ein Statistikproblem und erst danach ein Speicherproblem.
 
-Das zweite Werkzeug ist einfacher: Wer bei einem Vortrag im Publikum sitzt, soll in der eigenen Sprache mitlesen können.
-
 ## Was ich gebaut habe
 
 **Undercurrent**, die zweite Version von WGRA ([Code](https://github.com/Keimeno/word-growth-rate-analyzer)), ist ein Python-Dienst für einen einzigen Rechner. Ein Ingester fragt 45 Subreddits, eingeteilt in sieben Gruppen, als Multireddit-Feeds mit je bis zu 25 Subreddits ab, dazu eine Stichprobe aus r/all als Hintergrundvokabular, und bleibt dabei deutlich innerhalb des kostenlosen API-Kontingents von Reddit. Jeder Kommentar und jeder Post wird zu einer Zeile pro Begriff (Wörter, Phrasen aus zwei oder drei Wörtern, verlinkte Domains, erwähnte Subreddits) in einer ClickHouse-Tabelle mit `Null`-Engine. Materialized Views fassen sie zu stündlichen und täglichen Zählungen zusammen, mit einem HyperLogLog-Sketch der verschiedenen Autoren. Autoren landen nur als Keyed Hash in der Datenbank, Rohtext wird nach 48 Stunden gelöscht.
@@ -26,8 +24,6 @@ Das zweite Werkzeug ist einfacher: Wer bei einem Vortrag im Publikum sitzt, soll
 Alle 15 Minuten bewertet ein Analyzer kurzfristige Ausschläge: die letzten 24 Stunden gegen die 28 Tage davor, die letzten 6 Stunden gegen dieselben Uhrzeiten der Vortage. Einmal am Tag sucht er nach stetigen Trends über 13, 26 und 52 Wochen und lernt, welche Subreddits Begriffe früher aufgreifen als andere. Die Ergebnisse landen in Grafana-Dashboards, die aus Code erzeugt werden; die stärksten schickt ntfy auf mein Handy.
 
 Entworfen und gesteuert habe ich das am 10. und 11. Oktober 2026 mit einem Agent-Workflow. Das [Architekturdokument](https://github.com/Keimeno/word-growth-rate-analyzer/blob/HEAD/docs/ARCHITECTURE.md) hält jede Entscheidung und jede Messung fest.
-
-**LiveTranslate** ([Repository](https://github.com/Keimeno/livetranslate)) ist ein Untertitel-Bildschirm im 16:9-Format für Vorträge. Der Browser nimmt das Mikrofon in Stücken von einer Sekunde als WebM auf und streamt sie per WebSocket an einen kleinen Node-Server, der eine Live-Verbindung zu Deepgram hält. Jede fertige Zeile übersetzt DeepL in die beiden anderen Sprachen aus Deutsch, Englisch und Portugiesisch.
 
 ## Die schwierigen Teile
 
@@ -61,8 +57,16 @@ Die Lösung war ein zweiter Test. Unter den Ereignissen, bei denen beide die Sch
 
 **Was das Replay zeigt und was nicht.** Im End-to-End-Test führt ein synthetisches Subreddit ein anderes bei 18 eingebauten Begriffen um drei Tage. Ein tägliches Replay liegt bei 13 von 15 Prognosen richtig (87 % Präzision), bei 23 % Recall und einem Brier-Score von 0,099 gegenüber 0,330 für die reine Basisrate. Im größeren Benchmark, in dem die eingebauten Follower nur in rund 40 % der Fälle folgen, liegt die Präzision bei 43 %, kalibriert (Brier 0,249 gegenüber 0,276). Beides sind Replays auf Daten mit eingebauten Mustern: Sie zeigen, dass die Methode vorhandene Struktur findet, und noch nichts über Reddit.
 
-**Untertitel, die mithalten.** Eine Zeile endet nach 300 ms Stille. Auf den Bildschirm kommen nur fertige Zeilen, Zeichen für Zeichen getippt, und nur sie gehen an DeepLs latenzoptimiertes Modell; Deepgrams Zwischenergebnisse bleiben unsichtbar.
-
 ## Stand
 
-Undercurrent sammelt seit dem 1. November 2026 auf meinem Rechner, auf einer frischen Datenbank. Warnungen brauchen drei Tage Verlauf, die Kurzfristerkennung vier Wochen für ihren vollen Referenzzeitraum, Lead–Lag-Kanten vier bis sechs Wochen (die ersten sind zwischen Ende November und Mitte Dezember fällig), Langzeittrends 13 vollständige Wochen (die ersten am 1. Februar 2027). Erklärungen der Trends per LLM sind entworfen, aber nicht gebaut. LiveTranslate besteht aus einem einzigen Commit vom Juli 2026 und braucht Schlüssel für Deepgram und DeepL.
+Undercurrent sammelt seit dem 1. November 2026 auf meinem Rechner, auf einer frischen Datenbank. Warnungen brauchen drei Tage Verlauf, die Kurzfristerkennung vier Wochen für ihren vollen Referenzzeitraum, Lead–Lag-Kanten vier bis sechs Wochen (die ersten sind zwischen Ende November und Mitte Dezember fällig), Langzeittrends 13 vollständige Wochen (die ersten am 1. Februar 2027). Erklärungen der Trends per LLM sind entworfen, aber nicht gebaut.
+
+## LiveTranslate
+
+Für Live-Untertitel bei Vorträgen habe ich ein eigenes Werkzeug gebaut. Mit LiveTranslate kann das Publikum in der eigenen Sprache mitlesen.
+
+**LiveTranslate** ([Repository](https://github.com/Keimeno/livetranslate)) ist ein Untertitel-Bildschirm im 16:9-Format für Vorträge. Der Browser nimmt das Mikrofon in Stücken von einer Sekunde als WebM auf und streamt sie per WebSocket an einen kleinen Node-Server, der eine Live-Verbindung zu Deepgram hält. Jede fertige Zeile übersetzt DeepL in die beiden anderen Sprachen aus Deutsch, Englisch und Portugiesisch.
+
+**Untertitel, die mithalten.** Eine Zeile endet nach 300 ms Stille. Auf den Bildschirm kommen nur fertige Zeilen, Zeichen für Zeichen getippt, und nur sie gehen an DeepLs latenzoptimiertes Modell; Deepgrams Zwischenergebnisse bleiben unsichtbar.
+
+LiveTranslate besteht aus einem einzigen Commit vom Juli 2026 und braucht Schlüssel für Deepgram und DeepL. Technisch basiert es auf Node.js und React.

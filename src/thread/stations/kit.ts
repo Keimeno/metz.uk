@@ -64,6 +64,7 @@ export interface ViewInfo {
   aspect: number;
   /** Where the real headline is (the intro frames the drawn name over it). */
   nameRect?: Rect;
+  figure?: Rect;
 }
 
 export interface BuildContext {
@@ -240,7 +241,7 @@ export function holdBetween(
   halfH: number,
   view: ViewInfo,
   fovDeg = 34,
-  frame: Rect = figureFrame(view.aspect)
+  frame: Rect = view.figure ?? figureFrame(view.aspect)
 ): CameraKey[] {
   return [
     { t: t0, pose: holdPose(target, viewDir(f, ...from), fovDeg, halfW, halfH, frame, view.aspect), hold: true },

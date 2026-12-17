@@ -30,6 +30,8 @@ interface AnchorEl {
   y: number;
   v: number;
   left: boolean;
+  width: number;
+  minY: number;
 }
 
 interface PlaneEl {
@@ -123,7 +125,7 @@ export class DomSync {
       if (el.dataset.anchor) {
         if (el.hasAttribute("data-words")) splitWords(el);
         el.querySelectorAll<HTMLElement>("[data-words]").forEach(splitWords);
-        this.anchors.push({ el, id: el.dataset.anchor, cue: id, x: NaN, y: NaN, v: -1, left: false });
+        this.anchors.push({ el, id: el.dataset.anchor, cue: id, x: NaN, y: NaN, v: -1, left: false, width: 0, minY: 0 });
       } else if (el.dataset.plane) {
         this.planes.push({ el, id: el.dataset.plane, cue: id, v: -1, w: 1, h: 1, primed: false });
       } else {
@@ -195,8 +197,13 @@ export class DomSync {
     }
   }
 
-  /** Element sizes for the planes; call on resize. */
+  /** Keep labels clear of the header and the right column. Measure only on resize. */
   measure() {
+    const header = document.querySelector(".site-head")!.getBoundingClientRect().bottom;
+    for (const a of this.anchors) {
+      a.width = a.el.offsetWidth;
+      if (a.id === "undercurrent.caption") a.minY = header + a.el.offsetHeight + 6;
+    }
     for (const p of this.planes) {
       p.w = p.el.offsetWidth || 1;
       p.h = p.el.offsetHeight || 1;
@@ -233,14 +240,15 @@ export class DomSync {
       v = Math.round(v * 100) / 100;
       if (v > 0) {
         const x = Math.round(((c[0] / c[3]) * 0.5 + 0.5) * width * 2) / 2;
-        const y = Math.round((1 - ((c[1] / c[3]) * 0.5 + 0.5)) * height * 2) / 2;
+        const y = Math.max(a.minY, Math.round((1 - ((c[1] / c[3]) * 0.5 + 0.5)) * height * 2) / 2);
         if (x !== a.x || y !== a.y) {
           a.x = x;
           a.y = y;
           a.el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
         }
-        // Near the right edge the text goes to the left of its dot, so it never runs off screen.
-        const left = x > width * 0.68 && !a.el.dataset.fixedSide;
+        // Prefer the outside of the figure, unless that would cover text or leave the screen.
+        const limit = width <= height ? width - 12 : width * (height <= 590 ? 0.53 : 0.6);
+        const left = x + a.width + 16 > limit && !a.el.dataset.fixedSide;
         if (left !== a.left) {
           a.left = left;
           a.el.classList.toggle("label--left", left);

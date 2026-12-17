@@ -6,7 +6,7 @@
 import { add, lookAt, mat4, multiply, normalize, perspective, scale, sub, type Mat4, type Vec3 } from "./math";
 import type { Scene } from "./scene";
 import { SPIRAL_AXIS, holdPose, type CameraKey, type Pose, type Rect } from "./stations/kit";
-import { stationStart } from "./timeline";
+import { stationStart, type StationId } from "./timeline";
 
 export type { Rect };
 
@@ -15,6 +15,7 @@ export interface Viewport {
   height: number;
   /** Where the real headline is, so the drawn name lands on it. */
   nameRect?: Rect;
+  figures?: Partial<Record<StationId, Rect>>;
 }
 
 const DEG = Math.PI / 180;
@@ -48,7 +49,9 @@ export class CameraRig {
   build(vp: Viewport) {
     const s = this.scene;
     const aspect = vp.width / vp.height;
-    const keys: CameraKey[] = [...s.holds({ aspect, nameRect: vp.nameRect })];
+    const keys: CameraKey[] = s.builds.flatMap((b) =>
+      b.holds({ aspect, nameRect: vp.nameRect, figure: vp.figures?.[b.id] })
+    );
 
     // Riding behind the pen along each connector: outside the spiral, a little above, looking
     // ahead of the tip.

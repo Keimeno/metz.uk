@@ -3,7 +3,7 @@
 
 import { at, cue, type Cue } from "../beats";
 import { nameFigure } from "../figures/name";
-import { resample } from "../geometry/path";
+import { resampleStrokes } from "../geometry/path";
 import type { Vec3 } from "../math";
 import { holdPose, localToWorld, type StationModule } from "./kit";
 
@@ -13,7 +13,6 @@ export const CUES = {
 
 export const PANELS = {
   "intro.lede": [-1, 0.32],
-  "intro.hint": [-1, 0.12],
 } as const satisfies Record<string, Cue>;
 
 const WARM: Vec3 = [1.0, 0.95, 0.88];
@@ -27,7 +26,7 @@ export const intro: StationModule = {
     for (let i = 0; i < fig.points.length; i += 4) fig.points[i] *= stretch;
     const width = fig.width * stretch;
 
-    const lettering = resample(fig.points, budget);
+    const lettering = resampleStrokes(fig.points, budget);
     const end = [lettering[(budget - 1) * 4], lettering[(budget - 1) * 4 + 1]];
     const taut = new Float32Array(budget * 4);
     for (let i = 0; i < budget; i++) {
@@ -40,7 +39,7 @@ export const intro: StationModule = {
       frame,
       keyframes: [localToWorld(frame, lettering), localToWorld(frame, taut)],
       color: WARM,
-      width: 1,
+      width: ctx.portrait ? 1.28 : 0.76,
       arrive: [0, 0],
       pose: (t) => ({ from: 0, to: 1, mix: cue(t, CUES.unspool), stagger: 0.6, brighten: true }),
       // The write-on runs on the clock; the scene supplies it.

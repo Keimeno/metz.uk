@@ -20,7 +20,7 @@ Alles hängt an einer Zahl, `t`, gemessen in Beats. Ein Beat ist eine Viewport-H
 export const STATIONS: { id: StationId; beats: number }[] = [
   { id: "intro", beats: 1 },
   { id: "zenarios", beats: 3.8 },
-  { id: "signals", beats: 3.2 },
+  { id: "undercurrent", beats: 3.2 },
   { id: "paperscores", beats: 2.6 },
   { id: "origins", beats: 3.0 },
   { id: "history", beats: 2.2 },
@@ -61,7 +61,7 @@ Ein Sprung über einen Kapitel-Link oder die gezogene Scrollbar würde durch jed
 
 ## Eine Linie, ein festes Punktbudget
 
-Der Thread ist eine einzige Polylinie. Jede Figur hat ein Punktbudget (1.536 für den Namen, 512 für Zenarios, 768 für Signals und so weiter), jede Verbindung zwischen zwei Stationen bekommt 640: 7.936 Punkte bei voller Detailstufe, auf der niedrigsten die Hälfte. Die Stationen liegen auf einer absteigenden Spirale, verbunden durch kubische Bézierkurven.
+Der Thread ist eine einzige Polylinie. Jede Figur hat ein Punktbudget (1.536 für den Namen, 512 für Zenarios, 768 für Undercurrent und so weiter), jede Verbindung zwischen zwei Stationen bekommt 640: 7.936 Punkte bei voller Detailstufe, auf der niedrigsten die Hälfte. Die Stationen liegen auf einer absteigenden Spirale, verbunden durch kubische Bézierkurven.
 
 Jede Figur ist ein einziger Strich. Wo ein Stift absetzen würde, läuft der Pfad mit Intensität null weiter (das `w` jedes xyzw-Punkts) und erscheint als schwache Spur. `resample()` verteilt die Punkte einer Figur gleichmäßig über ihre Länge, wobei diese Spuren nur etwa ein Drittel zählen; so bekommen die sichtbaren Striche die meisten Punkte. Alle Keyframes einer Figur haben gleich viele Punkte, also wird Punkt i zu Punkt i:
 
@@ -254,7 +254,7 @@ Mit den Standardwerten darf ein Lauf schon nach 300 Durchläufen enden, sobald d
 
 Die anderen Stationen, genau genommen:
 
-- **Signals.** Die 45 Subreddits und ihre Gruppen sind die echte Konfiguration von Undercurrent (früher WGRA), dem Trend-Analyzer hinter Signals. Der Trend und sein Weg von den Vorreitern zu den Nachzüglern sind ein Replay mit eingepflanztem Trend, so wie das Lead-Lag-Modell getestet wird. Die Kurve selbst entsteht im Browser aus einer Formel mit festem Seed, und das Panel weist sie als Replay aus. Die Wellenform der Stimme ist synthetisch.
+- **Undercurrent.** Die 45 Subreddits und ihre Gruppen sind die echte Konfiguration von Undercurrent (früher WGRA). Der Trend und sein Weg von den Vorreitern zu den Nachzüglern sind ein Replay mit eingepflanztem Trend, so wie das Lead-Lag-Modell getestet wird. Die Kurve selbst entsteht im Browser aus einer Formel mit festem Seed, und das Panel weist sie als Replay aus. Die Wellenform der Stimme ist synthetisch.
 - **PaperScores.** Der Bogen der Anzeige ist der Gesamtscore einer echten Bewertung, 30 (berechnet vom Scoring-Code von PaperScores aus den Teilscores), die sechs Ringe darin sind diese Teilscores. Das Paper, ein narratives Review, das bei der Methodik konstruktionsbedingt schlecht abschneidet, bleibt ungenannt, und die Seite, die der Stift unterstreicht, ist eine Skizze.
 - **Origins und History** sind Diagramme. Die Fakten stehen in ihren Labels: Nummer und Diff-Größe des Pull Requests, die Stationen aus meinem [Werdegang](/de/werdegang/).
 
@@ -281,4 +281,4 @@ Stand heute ist das Boot-Skript mit gzip 1,2 KB groß. Der Thread ist ein einzig
 
 Pro Frame auf der hohen Stufe: ein Textur-Upload von 128 KB, sechs Draw Calls für die Szene (Staub, Fächer, Nebenlinien, Thread, Funken und die Stiftspitze), sieben für den Bloom und einer fürs Compositing.
 
-Jedes Projekt hinter den Stationen hat eine eigene Seite: [Zenarios](/de/projekte/zenarios/), [Signals](/de/projekte/signals/), [PaperScores](/de/projekte/paperscores/) und [Origins](/de/projekte/origins/).
+Jedes Projekt hinter den Stationen hat eine eigene Seite: [Zenarios](/de/projekte/zenarios/), [Undercurrent](/de/projekte/undercurrent/), [PaperScores](/de/projekte/paperscores/) und [Origins](/de/projekte/origins/).

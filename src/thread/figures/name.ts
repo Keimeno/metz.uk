@@ -2,7 +2,7 @@
 // Glyphs are drawn on a grid where the cap height is 0.72 and the x-height 0.52 (close to Geist's
 // proportions), then centred and scaled so the cap height is 1 world unit.
 
-import { PathBuilder, bounds, roundCorners, transform2D } from "../geometry/path";
+import { PathBuilder, bounds, transform2D } from "../geometry/path";
 
 const XH = 0.52;
 const CAP = 0.72;
@@ -81,7 +81,7 @@ export function nameFigure(text = NAME): NameFigure {
     if (!glyph) throw new Error(`No glyph for "${ch}"`);
     x += glyph(p, x);
   }
-  const points = roundCorners(p.build());
+  const points = p.build();
   const b = bounds(points);
   const s = 1 / CAP;
   transform2D(points, -(b.minX + b.width / 2), -CAP / 2, s);

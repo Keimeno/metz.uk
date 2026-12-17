@@ -17,7 +17,6 @@ import {
   type BuildContext,
   type Plane,
   type StationBuild,
-  type ViewInfo,
 } from "./stations/kit";
 import { STATION_MODULES } from "./timeline";
 
@@ -218,11 +217,6 @@ export class Scene {
       if (i >= start) return this.builds[k].color;
     }
     return this.builds[0].color;
-  }
-
-  /** Camera holds of every station. */
-  holds(view: ViewInfo) {
-    return this.builds.flatMap((b) => b.holds(view));
   }
 
   get zen() {

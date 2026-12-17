@@ -83,8 +83,7 @@ export const history: StationModule = {
         const st = stationStart("history");
         const target = toWorld(frame, 0, lineY(0));
         // Across the full width, above the panel: the labels need the room.
-        const wide = view.aspect >= 1;
-        const f = wide ? { x0: -0.9, x1: 0.9, y0: -0.12, y1: 0.78 } : { x0: -0.9, x1: 0.9, y0: -0.25, y1: 0.8 };
+        const f = view.figure ?? { x0: -0.9, x1: 0.9, y0: 0.03, y1: 0.8 };
         return [
           ...holdBetween(st + 0.5, st + 1.2, target, frame, [-0.12, -0.03], [-0.05, -0.04], 10.4, 2.8, view, 34, f),
           ...holdBetween(st + 1.45, st + 1.9, target, frame, [0.0, -0.05], [0.06, -0.06], 10.4, 2.8, view, 34, f),

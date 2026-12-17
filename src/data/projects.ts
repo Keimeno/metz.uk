@@ -40,7 +40,7 @@ export interface ProjectDef {
   slug: string;
   years: string;
   /** The project's station on the home page's thread, if it has one. */
-  station?: Extract<StationId, "zenarios" | "signals" | "paperscores" | "origins">;
+  station?: Extract<StationId, "zenarios" | "undercurrent" | "paperscores" | "origins">;
   /** The station's colour; the case study's accent. */
   tint: string;
   links: ProjectLink[];
@@ -71,9 +71,9 @@ export const PROJECTS = [
     },
   },
   {
-    slug: "signals",
+    slug: "undercurrent",
     years: "2026",
-    station: "signals",
+    station: "undercurrent",
     tint: "#ffbd52",
     links: [
       {

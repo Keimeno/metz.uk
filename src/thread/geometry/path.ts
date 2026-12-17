@@ -125,41 +125,44 @@ export function transform2D(src: Float32Array, dx: number, dy: number, s: number
 }
 
 /**
- * Rounds sharp corners of the visible strokes (the joints of M and z) with a short curve, so the
- * glow bends round them instead of spiking. Straight runs and pen travel are left alone.
+ * Sample the strokes of a pen drawing independently, retaining their endpoints even
+ * at low detail. At sharp turns (the M and z), restart the strip at the same point.
+ * Otherwise the ribbon folds back on itself and leaves a bright spike.
  */
-export function roundCorners(src: Float32Array, radius = 0.035, minTurn = 0.5): Float32Array {
-  const n = src.length / 4;
-  const out: number[] = [];
-  const at = (i: number) => [src[i * 4], src[i * 4 + 1], src[i * 4 + 2], src[i * 4 + 3]];
-  for (let i = 0; i < n; i++) {
-    const p = at(i);
-    if (i === 0 || i === n - 1 || p[3] < 0.5) {
-      out.push(...p);
-      continue;
+export function resampleStrokes(points: Float32Array, budget: number): Float32Array {
+  const runs: Float32Array[] = [];
+  let start = 0;
+  for (let i = 4; i < points.length - 4; i += 4) {
+    const ink = points[i + 3];
+    const lift = ink !== points[i + 7];
+    const dx = points[i] - points[i - 4];
+    const dy = points[i + 1] - points[i - 3];
+    const sharp =
+      ink > 0 && dx * (points[i + 4] - points[i]) + dy * (points[i + 5] - points[i + 1]) < 0;
+    if (!lift && !sharp) continue;
+    runs.push(points.slice(start, i + 4));
+    if (sharp && !lift) {
+      // Collapse the ribbon between the two differently oriented stroke ends.
+      const turn = points.slice(i, i + 4);
+      turn[3] = PEN_UP;
+      runs.push(new Float32Array([...turn, ...turn]));
     }
-    const a = at(i - 1);
-    const b = at(i + 1);
-    const d1 = [p[0] - a[0], p[1] - a[1]];
-    const d2 = [b[0] - p[0], b[1] - p[1]];
-    const l1 = Math.hypot(d1[0], d1[1]);
-    const l2 = Math.hypot(d2[0], d2[1]);
-    const turn = l1 > 0 && l2 > 0 ? (d1[0] * d2[0] + d1[1] * d2[1]) / (l1 * l2) : 1;
-    if (turn > minTurn || a[3] < 0.5 || b[3] < 0.5) {
-      out.push(...p);
-      continue;
-    }
-    // A quadratic curve from just before the corner to just after it.
-    const r1 = Math.min(radius, l1 * 0.9);
-    const r2 = Math.min(radius, l2 * 0.9);
-    const s0 = [p[0] - (d1[0] / l1) * r1, p[1] - (d1[1] / l1) * r1];
-    const s1 = [p[0] + (d2[0] / l2) * r2, p[1] + (d2[1] / l2) * r2];
-    for (let k = 0; k <= 6; k++) {
-      const t = k / 6;
-      const x = (1 - t) ** 2 * s0[0] + 2 * (1 - t) * t * p[0] + t * t * s1[0];
-      const y = (1 - t) ** 2 * s0[1] + 2 * (1 - t) * t * p[1] + t * t * s1[1];
-      out.push(x, y, p[2], p[3]);
-    }
+    start = i;
   }
-  return new Float32Array(out);
+  runs.push(points.slice(start));
+
+  // Two endpoints per run. Distribute the rest in proportion to the input sample counts.
+  const length = runs.reduce((n, run) => n + run.length, 0);
+  const result = new Float32Array(budget * 4);
+  let offset = 0;
+  let used = 0;
+  for (const [i, run] of runs.entries()) {
+    // The first point belongs to both runs. Its intensity here is the outgoing stroke's.
+    run[3] = run[7];
+    used += run.length;
+    const end = 2 * (i + 1) + Math.round((used / length) * (budget - 2 * runs.length));
+    result.set(resample(run, end - offset), offset * 4);
+    offset = end;
+  }
+  return result;
 }
