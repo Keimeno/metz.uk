@@ -6,7 +6,7 @@ import { render } from "astro:content";
 
 import Page from "../../layouts/Page.astro";
 import { ephemeronOf } from "../../lib/ephemera";
-import { publicFileExists } from "../../lib/files";
+import { publicFileExists, versioned } from "../../lib/files";
 import { pictureSources } from "../../lib/picture";
 import type { Project } from "../../lib/content";
 import { projectId, projectNode } from "../../lib/seo";
@@ -46,7 +46,7 @@ const heroSources = phone ? pictureSources(phone.src, phone.width) : [];
 const hero = phone
   ? { ...phone, kind: "phone" as const }
   : still && publicFileExists(still)
-    ? { kind: "still" as const, src: still, width: 1800, height: 1126 }
+    ? { kind: "still" as const, src: versioned(still), width: 1800, height: 1126 }
     : null;
 // Without a phone or a still: the project's paper, if it has one.
 const paper = hero ? null : ephemeronOf(def.slug, locale);

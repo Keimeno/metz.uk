@@ -87,6 +87,11 @@ export class Renderer {
   private mips: Target[] = [];
   /** `?skip=dust,fan,thread,sparks,nib` leaves layers out, for debugging. */
   private skip = new Set((new URLSearchParams(location.search).get("skip") ?? "").split(","));
+  /**
+   * `?solo=paperscores` draws the thread from that station's way in, leaving out the stations before
+   * it: still renders (scripts/gen/stills.mjs) that frame a station loosely would show them far off.
+   */
+  private solo = new URLSearchParams(location.search).get("solo");
 
   constructor(
     caps: GLCaps,
@@ -288,6 +293,8 @@ export class Renderer {
 
     // The thread, all of it: ahead of the pen as a faint guide.
     if (!this.skip.has("thread")) {
+      const k = this.solo ? scene.builds.findIndex((b) => b.id === this.solo) : -1;
+      const first = k > 0 ? scene.connectors[k - 1].start : 0;
       const p = this.thread.use();
       ribbonUniforms(p);
       gl.activeTexture(gl.TEXTURE0);
@@ -296,7 +303,7 @@ export class Renderer {
       gl.bindTexture(gl.TEXTURE_2D, this.colTex);
       p.i("uPos", 0)
         .i("uCol", 1)
-        .i("uFirst", 0)
+        .i("uFirst", first)
         .i("uLast", scene.count - 1)
         .f("uHead", scene.head)
         .f("uNameEnd", scene.figures[0].count)
@@ -311,7 +318,7 @@ export class Renderer {
         .f("uCoreGain", 1.1)
         .f("uHaloGain", 0.22);
       gl.bindVertexArray(this.emptyVao);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, scene.count * 2);
+      gl.drawArrays(gl.TRIANGLE_STRIP, first * 2, (scene.count - first) * 2);
     }
 
     // Sparks off the pen.

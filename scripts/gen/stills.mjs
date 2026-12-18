@@ -18,8 +18,10 @@ const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/M
 const STILLS = [
   { station: "zenarios", t: 2.85, clip: { x: 40, y: 150, width: 900, height: 563 } },
   { station: "undercurrent", t: 6.5, clip: { x: 30, y: 160, width: 900, height: 563 } },
-  // The fanned sheets run taller than 563 px here, so take a larger area and scale it down.
-  { station: "paperscores", t: 9.6, clip: { x: 0, y: 140, width: 992, height: 620 }, scale: 900 / 992 },
+  // A diagonal figure (squares bottom left, the scan frame top right): rendered centred and smaller
+  // (`still`, see src/thread/main.ts), the whole view, so the pages' soft edge doesn't fade its ends;
+  // `solo` leaves out the stations before it, which that wider view would show in the distance.
+  { station: "paperscores", t: 9.6, query: "&still=0.56&solo=paperscores", clip: { x: 0.6, y: 0, width: 1438.8, height: 900 }, scale: 1800 / 2 / 1438.8 },
   { station: "origins", t: 12.1, clip: { x: 20, y: 170, width: 900, height: 563 } },
 ];
 
@@ -65,7 +67,7 @@ try {
   mkdirSync(OUT, { recursive: true });
 
   for (const s of STILLS.filter((x) => !process.env.ONLY || x.station === process.env.ONLY)) {
-    await send("Page.navigate", { url: `${BASE}?hold=${s.t}&freeze&tier=high` });
+    await send("Page.navigate", { url: `${BASE}?hold=${s.t}&freeze&tier=high${s.query ?? ""}` });
     await sleep(Number(process.env.WAIT ?? 4000));
     await send("Runtime.evaluate", {
       expression: `document.head.insertAdjacentHTML("beforeend", ${JSON.stringify(`<style>${HIDE_HTML}</style>`)})`,

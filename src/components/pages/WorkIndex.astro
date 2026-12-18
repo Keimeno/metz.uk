@@ -4,7 +4,7 @@ import Page from "../../layouts/Page.astro";
 import Arrow from "../ui/Arrow.astro";
 import { ephemeronOf } from "../../lib/ephemera";
 import { pictureSources } from "../../lib/picture";
-import { publicFileExists } from "../../lib/files";
+import { publicFileExists, versioned } from "../../lib/files";
 import { getProjects } from "../../lib/content";
 import { itemList } from "../../lib/seo";
 import { alternatesOf, projectPath, route, type Locale } from "../../i18n/routes";
@@ -27,7 +27,7 @@ const description =
     : "Projects by Constantin Metz: Zenarios, Undercurrent, PaperScores, the OpenID Connect and Sequelize origins, and smaller tools. Each with a case study.";
 const stillOf = (station?: string) => {
   const src = station ? `/media/thread/${station}.webp` : null;
-  return src && publicFileExists(src) ? src : null;
+  return src && publicFileExists(src) ? versioned(src) : null;
 };
 ---
 

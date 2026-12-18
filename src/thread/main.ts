@@ -19,6 +19,7 @@ import { Sparks } from "./sparks";
 import { Scene } from "./scene";
 import { fanState } from "./stations/zenarios";
 import { DomSync } from "./sync";
+import { STATIONS } from "./beats";
 import { CUES, PANELS, cue, chapterTime, type PanelId, type StationId } from "./timeline";
 
 const WRITE_DELAY = 350;
@@ -196,6 +197,12 @@ export async function startThread(): Promise<ThreadHandle | null> {
         if (w <= 800 && h <= 405) figures.history = figures.origins;
       }
     }
+    // Still renders (scripts/gen/stills.mjs, `?still=0.58`): the figure centred in the view at that
+    // share of it, so the soft edge the case study and Work pages fade a still with misses it.
+    const still = Number(params.get("still"));
+    if (still > 0)
+      for (const { id } of STATIONS)
+        figures[id] = { x0: -still, x1: still, y0: -still, y1: still };
     camera.build({ width: w, height: h, nameRect: name.rect, figures });
   };
   resize(true);
