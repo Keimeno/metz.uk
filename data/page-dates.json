@@ -1,6 +1,6 @@
 {
   "about": "First and last commit of each file, for builds without the git history (src/lib/dates.ts). Written by `npm run gen:dates`; don't edit by hand.",
-  "commit": "5516c758b346910f564eb42ea3762e628a15af17",
+  "commit": "5002c20e91527d5d23b932bc7c914f3fa9c3ff98",
   "files": {
     ".gitignore": {
       "created": "2026-07-17T18:42:18.000Z",
@@ -24,8 +24,8 @@
     },
     "README.md": {
       "created": "2026-07-17T18:42:18.000Z",
-      "modified": "2026-12-18T12:49:27.000Z",
-      "blob": "26f575d5849573cea4803b9cfd38a9d66958988b"
+      "modified": "2026-12-18T13:21:53.000Z",
+      "blob": "6a8d9955bd24ade72aa4dc57523555ec8cacdd61"
     },
     "SEO-GEO-PLAN.md": {
       "created": "2026-10-16T20:58:53.000Z",
@@ -97,10 +97,15 @@
       "modified": "2026-12-18T11:04:15.000Z",
       "blob": "ea0f36f0a91e480b4d8848f125a7ad041a3bee00"
     },
+    "data/sources/paperscores/check.json": {
+      "created": "2026-12-18T13:21:53.000Z",
+      "modified": "2026-12-18T13:21:53.000Z",
+      "blob": "c7cae7c184bfdd6b6feb280999f9119dc94d5bb0"
+    },
     "data/sources/paperscores/scorecard.json": {
       "created": "2026-08-30T12:33:05.000Z",
-      "modified": "2026-08-30T12:33:05.000Z",
-      "blob": "7aaea97741b0aa9fce78cc7af0eb47198e035952"
+      "modified": "2026-12-18T13:21:53.000Z",
+      "blob": null
     },
     "package-lock.json": {
       "created": "2026-07-17T18:42:18.000Z",
@@ -334,8 +339,8 @@
     },
     "public/media/thread/paperscores.webp": {
       "created": "2026-10-04T14:56:14.000Z",
-      "modified": "2026-10-04T14:56:14.000Z",
-      "blob": "092a4a25df026b20a49be1cae578533bad9d1565"
+      "modified": "2026-12-18T13:21:53.000Z",
+      "blob": "7c379337cd36af8371533bf4b8e698bfc0ce1630"
     },
     "public/media/thread/signals.webp": {
       "created": "2026-10-12T19:13:27.000Z",
@@ -539,8 +544,8 @@
     },
     "scripts/gen/stills.mjs": {
       "created": "2026-10-04T14:56:14.000Z",
-      "modified": "2026-12-17T10:58:56.000Z",
-      "blob": "f96a6f5b5aa8e6787b5df083cd77dc6d99df0b95"
+      "modified": "2026-12-18T13:21:53.000Z",
+      "blob": "ccca833b5255e8922afa90a68ae3caf6a967d912"
     },
     "scripts/gen/undercurrent-shots.mjs": {
       "created": "2026-12-18T12:49:27.000Z",
@@ -569,8 +574,8 @@
     },
     "scripts/verify-browser.mjs": {
       "created": "2026-10-15T21:31:02.000Z",
-      "modified": "2026-12-18T10:31:26.000Z",
-      "blob": "c5287e046ae163c378934237d1f350e345a4d1bc"
+      "modified": "2026-12-18T13:21:53.000Z",
+      "blob": "515a9d857c56c8bc324ad82233698fbe8a7e8d1f"
     },
     "scripts/verify-dist.mjs": {
       "created": "2026-10-08T18:49:15.000Z",
@@ -629,8 +634,8 @@
     },
     "src/components/home/Thread.astro": {
       "created": "2026-10-03T13:47:21.000Z",
-      "modified": "2026-12-18T10:31:26.000Z",
-      "blob": "c26ab8e4a9307d42cf2510bda7efaacf9d64e017"
+      "modified": "2026-12-18T13:21:53.000Z",
+      "blob": "8f5829b478f1962b06671246a38359fccf27acf2"
     },
     "src/components/layout/LangSwitch.astro": {
       "created": "2026-09-19T09:14:52.000Z",
@@ -704,13 +709,13 @@
     },
     "src/content/posts/how-the-thread-works/de.mdx": {
       "created": "2026-10-13T17:26:14.000Z",
-      "modified": "2026-12-18T10:31:26.000Z",
-      "blob": "9a836e438434a7568e941cd83cd278c151aaf603"
+      "modified": "2026-12-18T13:21:53.000Z",
+      "blob": "1b470fa9bdfacdc7207f5b9f9e6ba3a20cc59a8a"
     },
     "src/content/posts/how-the-thread-works/en.mdx": {
       "created": "2026-10-13T17:26:14.000Z",
-      "modified": "2026-12-18T10:31:26.000Z",
-      "blob": "3832cff3ff15d80e71355574060015415946a299"
+      "modified": "2026-12-18T13:21:53.000Z",
+      "blob": "e00562f2b5d153c85677b5c120ad49931530a000"
     },
     "src/content/posts/oidc-at-18/de.mdx": {
       "created": "2026-09-26T14:13:49.000Z",
@@ -774,13 +779,13 @@
     },
     "src/content/projects/paperscores/de.mdx": {
       "created": "2026-09-05T09:52:18.000Z",
-      "modified": "2026-10-15T20:51:13.000Z",
-      "blob": "f41749b57d2123d60ac87531c64c428859583b86"
+      "modified": "2026-12-18T13:21:53.000Z",
+      "blob": "58d528961212e07469f0a01242c065d8ee615f3a"
     },
     "src/content/projects/paperscores/en.mdx": {
       "created": "2026-09-05T09:52:18.000Z",
-      "modified": "2026-10-15T20:51:13.000Z",
-      "blob": "fa9446073a732d1d6ec22e29926823a7efd22bb6"
+      "modified": "2026-12-18T13:21:53.000Z",
+      "blob": "39980cd67dc9b425a660549e822ec6e9c479506a"
     },
     "src/content/projects/segno/de.mdx": {
       "created": "2026-08-01T13:31:20.000Z",
@@ -854,8 +859,8 @@
     },
     "src/data/about.ts": {
       "created": "2026-10-18T23:00:13.000Z",
-      "modified": "2026-12-17T10:58:56.000Z",
-      "blob": "8a813a07c333030baaaaea52973e58b8133789a4"
+      "modified": "2026-12-18T13:21:53.000Z",
+      "blob": "11b6373af9e92b7d4a441f06e1cda01ea2c20714"
     },
     "src/data/history.ts": {
       "created": "2026-09-12T13:38:12.000Z",
@@ -874,8 +879,8 @@
     },
     "src/data/projects.ts": {
       "created": "2026-08-01T13:31:20.000Z",
-      "modified": "2026-12-17T10:58:56.000Z",
-      "blob": "f909128563a046dd757ba484d8092f9de88dcdb9"
+      "modified": "2026-12-18T13:21:53.000Z",
+      "blob": "147fefcc67e212d38298f434d1c14041fd5f0563"
     },
     "src/generated/ephemera.json": {
       "created": "2026-12-18T11:04:15.000Z",
@@ -894,8 +899,8 @@
     },
     "src/i18n/home.ts": {
       "created": "2026-09-27T15:52:10.000Z",
-      "modified": "2026-12-18T10:45:08.000Z",
-      "blob": "6dd02a811a485a7fb864c6d2875fdc0a1c47c82b"
+      "modified": "2026-12-18T13:23:19.000Z",
+      "blob": "190762305ca1f69cac94bed98ec85f348519a0e1"
     },
     "src/i18n/routes.ts": {
       "created": "2026-07-30T18:51:42.000Z",
@@ -944,8 +949,8 @@
     },
     "src/lib/og-render.ts": {
       "created": "2026-10-01T18:36:02.000Z",
-      "modified": "2026-12-18T11:04:15.000Z",
-      "blob": "d151c0d6782e1ae711a25872b4d4e179ca80b201"
+      "modified": "2026-12-18T13:21:53.000Z",
+      "blob": "d4738137db316610b98e9dac0ec9400c663099a3"
     },
     "src/lib/og.ts": {
       "created": "2026-09-13T11:02:57.000Z",
@@ -1119,8 +1124,8 @@
     },
     "src/styles/global.css": {
       "created": "2026-07-18T09:23:07.000Z",
-      "modified": "2026-12-18T12:49:27.000Z",
-      "blob": "e84d9d598b4a3e6f412d6e96577b63cfc0c90651"
+      "modified": "2026-12-18T13:21:53.000Z",
+      "blob": "cab609d40c2d16ae39284452de013daf08dc7a79"
     },
     "src/thread/beats.ts": {
       "created": "2026-07-25T09:41:29.000Z",
@@ -1204,8 +1209,8 @@
     },
     "src/thread/main.ts": {
       "created": "2026-08-29T10:06:33.000Z",
-      "modified": "2026-12-18T10:31:26.000Z",
-      "blob": "d8ccf9e155cdbf0fe60d6d1c1b13aee497f9bfe4"
+      "modified": "2026-12-18T13:21:53.000Z",
+      "blob": "3abcedd1dd8245f02c68595a10f032f50ec5360c"
     },
     "src/thread/math.ts": {
       "created": "2026-07-18T13:04:40.000Z",
@@ -1259,8 +1264,8 @@
     },
     "src/thread/stations/paperscores.ts": {
       "created": "2026-09-02T19:16:40.000Z",
-      "modified": "2026-09-02T19:16:40.000Z",
-      "blob": "e52b6610264710aca2f6afde1c1c71d56bc84761"
+      "modified": "2026-12-18T13:21:53.000Z",
+      "blob": "da6e625c90cd20ddc4d5b71433a6020640003387"
     },
     "src/thread/stations/signals.ts": {
       "created": "2026-10-11T14:31:42.000Z",
