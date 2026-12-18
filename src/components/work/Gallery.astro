@@ -1,0 +1,44 @@
+---
+import { selection, isSelected } from "../../data/selection";
+import type { Project } from "../../lib/content";
+import { projectPath, type Locale } from "../../i18n/routes";
+import Arrow from "../ui/Arrow.astro";
+import Cover from "./Cover.astro";
+import Film from "./Film.astro";
+
+interface Props { locale: Locale; projects: Project[]; index?: boolean; }
+const { locale, projects, index = false } = Astro.props;
+const Heading = index ? "h2" : "h3";
+---
+<ul class="gallery">
+  {projects.map(({def,...entries},i)=>{
+    const {slug} = def;
+    if(!isSelected(slug)) return null;
+    return (
+      <li id={slug}>
+        <a class="piece" href={projectPath(slug,locale)}>
+          <Cover slug={slug} locale={locale} eager={index && i<2} />
+          <div class="caption">
+            <Heading>{entries[locale].data.title}</Heading>
+            <p>{selection[slug][locale]}</p>
+            <span class="open"><Arrow direction="out" /></span>
+          </div>
+        </a>
+        {slug==="zenarios" && <div class="film-overlay"><Film locale={locale} /></div>}
+      </li>
+    )
+  })}
+</ul>
+<style>
+  .gallery { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(44px,5.25vw,90px) clamp(24px,2.4vw,36px); }
+  li {position:relative; scroll-margin-top:36px;}
+  .piece { display:block; text-decoration:none; }
+  .film-overlay { position:absolute; inset:0 0 auto; aspect-ratio:1.43; pointer-events:none; }
+  .film-overlay :global(a), .film-overlay :global(dialog) {pointer-events:auto;}
+  .caption { display:grid; align-items:start; grid-template-columns:1fr auto; gap:10px 24px; padding-top:clamp(18px,1.8vw,28px); }
+  .caption :is(h2,h3) { margin:0; font-size:clamp(30px,2.7vw,44px); font-weight:550; letter-spacing:-.055em; line-height:1.12; }
+  p { margin:0; max-width:42ch; color:var(--text-2); font-size:clamp(16px,1.3vw,20px); letter-spacing:-.018em; line-height:1.42; text-wrap:pretty; }
+  .open { grid-area:1/2/3/3; display:grid; place-items:center; width:clamp(40px,3.55vw,56px); aspect-ratio:1; border-radius:50%; border:1px solid var(--hair-strong); font-size:1.15em; transition:background .3s,color .3s, border-color .3s; }
+  .piece:is(:hover,:focus-visible) .open { color:var(--ink); background:var(--text); border-color:var(--text); }
+  @media(max-width:760px){.gallery{grid-template-columns:1fr;} .caption {gap:8px 10px;} p {grid-column:1/-1;} .open {grid-row:1;} }
+</style>

@@ -7,7 +7,7 @@ updated: 2026-11-01
 draft: false
 ---
 
-The forecast in [Zenarios](/work/zenarios/) is a single line: the plan's own assumptions, compounded month by month. Markets don't return 5 % every year, though, so the Markets screen runs the same plan through up to 1,000 simulated futures and reports how often the money lasts and how wide the spread gets. The fan of lines on this site's home page is that simulation for the app's built-in example household: 1,000 futures of 645 months each, computed by the app's own engine and committed to this site as data.
+The forecast in [Zenarios](/work/zenarios/) is a single line: the plan's own assumptions, compounded month by month. Markets don't return 5 % every year, though, so the Markets screen runs the same plan through up to 1,000 simulated futures and reports how often the money lasts and how wide the spread gets. The fan of lines in [The Thread](/thread/#zenarios) is that simulation for the app's built-in example household: 1,000 futures of 645 months each, computed by the app's own engine and committed to this site as data.
 
 ## Why pure TypeScript
 
@@ -168,7 +168,7 @@ This site doesn't stop early at all. Its generator, `scripts/gen/zenarios-entry.
 
 This part isn't in the app, and it's easy to blur. The engine runs its trials in index order. Every trial is an independent draw, so any prefix of a run is already an unbiased random sample, which is all early stopping needs.
 
-The home page has a different problem. Depending on the device it draws 1,000, 512 or 256 of the lines, and a random 256 can miss the extremes by chance, which would make the fan look narrower on a phone than on a desktop. So the site's generator, `scripts/gen/zenarios.mjs`, sorts the futures by their final net worth and stores them in bit-reversed rank order:
+The Thread has a different problem. Depending on the device it draws 1,000, 512 or 256 of the lines, and a random 256 can miss the extremes by chance, which would make the fan look narrower on a phone than on a desktop. So the site's generator, `scripts/gen/zenarios.mjs`, sorts the futures by their final net worth and stores them in bit-reversed rank order:
 
 ```js
 const finals = Array.from({ length: trials.count }, (_, t) => ({

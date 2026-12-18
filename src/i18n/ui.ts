@@ -34,7 +34,7 @@ const en = {
   "footer.note": "Built by hand in Munich. No cookies, no tracking.",
 
   "work.title": "Work",
-  "work.featured": "Stations on the thread",
+  "work.featured": "Selected work",
   "work.more": "More things I've built",
   "work.case": "Case study",
   "work.all": "All work",
@@ -118,7 +118,7 @@ const de = {
   "footer.note": "Von Hand gebaut in München. Keine Cookies, kein Tracking.",
 
   "work.title": "Projekte",
-  "work.featured": "Stationen des Threads",
+  "work.featured": "Ausgewählte Projekte",
   "work.more": "Weitere Projekte",
   "work.case": "Fallstudie",
   "work.all": "Alle Projekte",

@@ -1,0 +1,189 @@
+---
+import { PERSON } from "../../data/person";
+import type { Locale } from "../../i18n/routes";
+import Arrow from "../ui/Arrow.astro";
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const de = locale === "de";
+---
+
+<section class="summit" aria-labelledby="name">
+  <div class="landscape" aria-hidden="true">
+    <picture>
+      <source media="(max-aspect-ratio: 1/1)" srcset="/media/alpine/summit-portrait.webp" />
+      <img src="/media/alpine/summit.webp" width="1859" height="846" alt="" fetchpriority="high" />
+    </picture>
+    <canvas class="swifts"></canvas>
+  </div>
+  <div class="intro">
+    <h1 id="name" data-name><span>{PERSON.givenName}</span>{" "}<span>{PERSON.familyName}</span></h1>
+    <p>
+      {PERSON.jobTitle[locale]}
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+        <path d="M12 0v24M0 12h24M3.515 3.515l16.97 16.97M20.485 3.515l-16.97 16.97" />
+      </svg>
+      {PERSON.city[locale]}{!de && ", Germany"}
+    </p>
+  </div>
+  <div class="controls">
+    <a class="explore" href="#work">
+      <span class="arrow"><Arrow direction="down" /></span>
+      {de ? "Projekte entdecken" : "Explore work"}
+    </a>
+    <button class="audio" aria-pressed="false" aria-label={de ? "Bergklänge" : "Mountain soundscape"} hidden>
+      <span class="wave" aria-hidden="true">{[5,12,19,10,16,8,4].map((h,i) => <i style={`--h:${h}px; --delay:-${i * .27}s`}></i>)}</span>
+      <span class="off">{de ? "Ton aus" : "Sound off"}</span>
+      <span class="on">{de ? "Ton an" : "Sound on"}</span>
+    </button>
+  </div>
+</section>
+<script>
+  import { initSummit } from "./summit";
+  initSummit();
+</script>
+<style>
+  .summit {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    height: min(100svh, max(1000px, 95vw));
+    min-height: 480px;
+    background: var(--ink);
+  }
+  .landscape {
+    position:absolute;
+    inset:auto 0 0;
+    height: 75%;
+    pointer-events:none;
+    user-select:none;
+    transform-origin: 50% 70%;
+  }
+  picture, img { display:block; width:100%; height:100%; }
+  img { mask-image: linear-gradient(transparent, black 14%); }
+  .swifts {
+    position:absolute;
+    width:100%; height:24%;
+    top:16%; left:0;
+  }
+  .intro {
+    position:absolute;
+    top:30.5%;
+    left:0; right:0;
+    translate: 0 -50%;
+    text-align:center;
+    color: #191816;
+  }
+  h1 {
+    margin:0;
+    font-size: min(11.15vw, 21svh);
+    font-weight: 580;
+    line-height: 1;
+    letter-spacing:-.059em;
+    padding-right:.059em;
+    word-spacing:-.02em;
+    hyphens:none;
+  }
+  p {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap: .8em;
+    margin: clamp(16px, 2.5svh, 42px) 0 0;
+    font-size:clamp(17px, 1.65vw, 33px);
+    line-height:1.2;
+    font-weight: 450;
+    letter-spacing:-.038em;
+  }
+  p svg { color:var(--accent); width: .84em; height:.84em; }
+  .controls {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    position:absolute;
+    inset:auto 0 0;
+    padding: clamp(60px,10svh,120px) var(--edge) calc(env(safe-area-inset-bottom) + clamp(24px, 4.5svh, 64px));
+    background:linear-gradient(to bottom,transparent,#110f0d48 48%,#110f0dba);
+    color:white;
+    font-size:clamp(15px,1.12vw,20px);
+    font-weight:500;
+    letter-spacing:-.018em;
+    pointer-events:none;
+  }
+  .controls :is(a,button) {
+    display:inline-flex;
+    align-items:center;
+    gap: 14px;
+    pointer-events:auto;
+    min-height:44px;
+    text-decoration:none;
+    color:inherit;
+    cursor:pointer;
+  }
+  .arrow {
+    display:grid;
+    place-items:center;
+    border:1px solid #fff9;
+    width:clamp(44px, 3.4vw, 60px);
+    aspect-ratio:1;
+    border-radius:50%;
+    transition:background .3s,color .3s;
+  }
+  .arrow :global(svg) { width:1.32em; height:1.32em; }
+  .explore:hover .arrow { background:var(--ink); color:var(--text); }
+  .audio {
+    background:none;
+    border: none;
+    padding:0;
+    font:inherit;
+    letter-spacing:inherit;
+  }
+  .controls .audio[hidden], [aria-pressed=false] .on, [aria-pressed=true] .off { display:none; }
+  .wave { display:flex; gap:3px; align-items:center; }
+  i { width:2px; height:var(--h); background:currentColor; border-radius:2px; }
+  .audio[aria-pressed=true] i { background:#ff683a; }
+  @media(prefers-reduced-motion:no-preference) {
+    .audio[aria-pressed=true] i,.audio:hover i { animation:sound .85s ease-in-out var(--delay) infinite alternate; }
+    .intro span { display:inline-block; animation:arrive 1s cubic-bezier(.16,.84,.21,1) backwards; }
+    .intro span:last-child { animation-delay:.065s; }
+    .intro p { animation:arrive 1s .13s cubic-bezier(.16,.84,.21,1) backwards; }
+    .intro p svg { animation:turn 1.4s cubic-bezier(.2,.8,.2,1); }
+    .explore:hover :global(svg) { animation:peek .6s ease; }
+  }
+  @keyframes sound { from { transform:scaleY(.4); } to { transform:scaleY(1.35); } }
+  @keyframes arrive { from { transform:translateY(24px); opacity:0; } }
+  @keyframes turn { from { transform:rotate(-135deg); } }
+  @keyframes peek { 35% { transform:translateY(4px); } }
+  @media(min-aspect-ratio: 1/1) and (max-aspect-ratio: 4/3) {
+    .landscape { width:115%; left:-7.5%; }
+  }
+  @media(max-aspect-ratio: 1/1) {
+    .landscape { height:76%; }
+    img { mask-image:linear-gradient(transparent, black 24%); }
+    .intro { top:30%; }
+    .swifts { top:12%; }
+    h1 { font-size:12vw; }
+    p { font-size:clamp(16px,2.4vw,22px); }
+  }
+  @media(max-aspect-ratio: 3/4) {
+    .intro { top:28%; }
+    h1 { font-size: min(18.15vw, 11svh); line-height:.93; }
+    .intro h1 span { display:block; }
+    .landscape { height:73%; width:max(100%, min(53svh, 128vw)); left:50%; translate:-50% 0; }
+  }
+  @media(max-width: 650px) {
+    .controls { font-size:14px; padding-bottom:calc(22px + env(safe-area-inset-bottom)); }
+    .controls :is(a,button) { gap:9px; }
+    .arrow { width:38px; }
+    .wave { gap:2px; }
+    p { gap:.64em; font-size:clamp(14px,4.05vw,18px); }
+  }
+  @media(max-height: 600px) and (min-aspect-ratio: 1/1) {
+    .summit { min-height:340px; }
+    .intro { top:34%; }
+    h1 { font-size:min(10vw,18svh); }
+    p { font-size:15px; margin-top:10px; }
+    .controls { padding-bottom:12px; }
+    .landscape { height:68%; }
+  }
+</style>

@@ -67,7 +67,7 @@ const { above = false } = Astro.props;
     border-radius: 16px;
     border: 1px solid var(--hair);
     background: var(--ink-2);
-    box-shadow: 0 16px 70px #000b;
+    box-shadow: 0 16px 70px #0002;
   }
   .nav-menu--above .nav-menu__list {
     width: min(276px, 85vw);
@@ -86,6 +86,6 @@ const { above = false } = Astro.props;
     font-size: 16px;
   }
   .nav-menu__list :global(a:is(:hover, :focus-visible, [aria-current])) {
-    background: #ffffff0d;
+    background: var(--hair);
   }
 </style>

@@ -52,6 +52,7 @@ const t = useT(locale);
 const site = Astro.site!;
 const abs = (path: string) => new URL(path, site).href;
 const path = alternates ? alternates[locale] : null;
+const archive = path === route("thread", locale);
 const canonical = path ? abs(path) : null;
 // Every page has its own card; the 404 borrows the home page's.
 const ogImage = abs(ogImagePath(path ?? route("home", locale)));
@@ -69,7 +70,7 @@ if (import.meta.env.DEV && alternates) {
 ---
 
 <!doctype html>
-<html lang={locale} dir="ltr">
+<html lang={locale} dir="ltr" class={archive ? "archive" : "portfolio"}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -117,8 +118,8 @@ if (import.meta.env.DEV && alternates) {
     <script is:inline type="application/ld+json" set:html={serializeLd(graph)} />
     <link rel="preload" href={fontSans} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={fontMono} as="font" type="font/woff2" crossorigin />
-    <meta name="theme-color" content="#0B0B0C" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content={archive ? "#0B0B0C" : "#fbf6ef"} />
+    <meta name="color-scheme" content={archive ? "dark" : "light"} />
     <link rel="icon" href={versioned("/favicon.ico")} sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href={versioned("/favicon.svg")} />
     <link rel="apple-touch-icon" href={versioned("/apple-touch-icon.png")} />
@@ -149,7 +150,7 @@ if (import.meta.env.DEV && alternates) {
     </script>
     <slot name="head" />
   </head>
-  <body>
+  <body id="top">
     <a class="skip-link" href="#main">
       {t("skip")}
     </a>

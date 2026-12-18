@@ -11,7 +11,7 @@
 //   in the thread while its panel is showing (the scroll sections used to catch those taps), and
 //   a hit area of 44 × 44 px around each standalone header, footer and text link.
 // - Chapter links and bookmarks land on fully visible scenes with reachable links.
-// - With the thread running, the home page shows assistive technology the same headings as the
+// - With the thread running, the archive shows assistive technology the same headings as the
 //   document version (`?nothread`), find-in-page reaches the station text, and Tab reaches every
 //   link in the thread and brings its panel up.
 // - The phone screenshot doesn't load with the page, and the loop slows down when nothing moves
@@ -44,6 +44,7 @@ const DESKTOP = { width: 1440, height: 900, deviceScaleFactor: 1 };
 /** Google's smartphone renderer, before it grows the viewport to the page. */
 const GOOGLEBOT = { width: 412, height: 732, deviceScaleFactor: 1 };
 const HOMES = ["/", "/de/"];
+const ARCHIVES = ["/thread/", "/de/thread/"];
 
 const problems = [];
 const fail = (where, msg) => problems.push(`${where}: ${msg}`);
@@ -62,6 +63,7 @@ const TYPES = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".webp": "image/webp",
+  ".mp4": "video/mp4",
   ".avif": "image/avif",
   ".ico": "image/x-icon",
   ".woff2": "font/woff2",
@@ -318,9 +320,9 @@ const OVERFLOW = `(() => {
 let overflowChecks = 0;
 for (const phone of PHONES) {
   await viewport(phone, true);
-  for (const path of [...pagePaths, ...HOMES.map((h) => `${h}?nothread`)]) {
+  for (const path of [...pagePaths, ...ARCHIVES.map((h) => `${h}?nothread`)]) {
     await open(path);
-    if (HOMES.includes(path)) await threadReady();
+    if (ARCHIVES.includes(path)) await threadReady();
     const o = await evaluate(OVERFLOW);
     overflowChecks++;
     if (o)
@@ -335,7 +337,7 @@ for (const phone of PHONES) {
 // Google's renderer loads a page at phone size, then grows the viewport once to the page's height
 // (up to about 12,000 px) and screenshots the top. The name has to stay on the first screen.
 const tallViewport = [];
-for (const home of HOMES) {
+for (const home of [...HOMES, ...ARCHIVES]) {
   await viewport(GOOGLEBOT, true);
   await open(home);
   const grown = Math.min(await evaluate("document.documentElement.scrollHeight"), 12140);
@@ -347,6 +349,39 @@ for (const home of HOMES) {
   if (bottom > GOOGLEBOT.height)
     fail(`${home} @412×${grown}`, `the name ends ${bottom} px down, below the first screen`);
   else tallViewport.push(`${home} ${grown} px`);
+}
+
+// The new home page and project gallery work without WebGL. The launch film is opt-in.
+for (const [i,home] of HOMES.entries()) {
+  await viewport(i === 0 ? DESKTOP : PHONES[0], i === 1);
+  await open(home);
+  if (!await evaluate(`document.querySelector(".summit img")?.naturalWidth > 0 &&
+    document.querySelectorAll("#work .piece").length===4 &&
+    document.querySelector("a.explore").hash==="#work"`)) fail(home, "missing panorama, project links or work jump");
+  if(requests.some(url=>url.includes(".mp4"))) fail(home, "loaded film before playback");
+  const pt = await evaluate(`(() => {
+    const link = document.querySelector("[data-film]");
+    link.scrollIntoView({block:"center", behavior:"instant"});
+    const r=link.getBoundingClientRect();
+    return { x:r.left+r.width/2, y:r.top+r.height/2 };
+  })()`);
+  for (const type of ["mousePressed","mouseReleased"])
+    await send("Input.dispatchMouseEvent", { type, ...pt, button:"left", clickCount:1 });
+  if(!await until(`document.querySelector("dialog[open] video")?.currentTime > 0`))
+    fail(home,"the project film didn't load: "+await evaluate("document.querySelector('video')?.error?.message || 'no playback'"));
+  await key("Escape","Escape",27);
+  if(!await until(`!document.querySelector("dialog[open]") && !document.querySelector("video").hasAttribute("src")`))
+    fail(home,"the film didn't close");
+  await open(i === 0 ? "/work/" : "/de/projekte/");
+  const views = await evaluate(`(() => {
+    const index = document.querySelector("#index"), gallery = document.querySelector("#gallery");
+    const links = el => [...el.querySelectorAll('a[href]:not([data-film])')].map(a=>a.href).sort().join();
+    document.querySelector('[aria-controls=index]').click();
+    const switched = gallery.hidden && !index.hidden && index.children.length === 9 && links(gallery)===links(index);
+    document.querySelector('[aria-controls=gallery]').click();
+    return switched && !gallery.hidden && index.hidden;
+  })()`);
+  if(!views) fail(here,"gallery and chronological index do not match");
 }
 
 // Pause startup at the idle callback so even a fast machine sees the first paint.
@@ -362,7 +397,7 @@ const guideBox = () =>
 })()`);
 for (const view of [DESKTOP, PHONES[0]]) {
   await viewport(view, view !== DESKTOP);
-  await open(view === DESKTOP ? "/" : "/de/");
+  await open(view === DESKTOP ? ARCHIVES[0] : ARCHIVES[1]);
   const before = await guideBox();
   if (!before || before.opacity !== "1" || before.box[2] < view.width / 2)
     fail(here, "name missing before the animation loads");
@@ -385,7 +420,7 @@ for (const path of ["/", "/de/", "/about/", "/imprint/", "/de/impressum/", "/pri
   const mobile = path.startsWith("/de/");
   await viewport(mobile ? PHONES[0] : DESKTOP, mobile);
   await open(path);
-  if (HOMES.includes(path)) await threadReady();
+  if (ARCHIVES.includes(path)) await threadReady();
 
   // Capture the detached link before the OS can open a mail app. Ordinary links still work.
   const links = await evaluate(`(() => {
@@ -442,11 +477,11 @@ for (const path of ["/", "/de/", "/about/", "/imprint/", "/de/impressum/", "/pri
 // the scroll sections, which used to catch their taps; and standalone links need a 44 px target.
 const PRESSABLE =
   ".site-header__mark, .site-header__nav a, .nav-menu summary, .lang-switch, .site-footer__cols a, .site-footer__legal a, .site-footer__email, .text-link, .more";
-const PRESS_PAGES = ["/", "/de/", "/about/", "/work/", "/work/stet/", "/writing/", "/imprint/"];
+const PRESS_PAGES = [...ARCHIVES, "/", "/de/", "/about/", "/work/", "/work/stet/", "/writing/", "/imprint/"];
 let pressed = 0;
 let sweeps = 0;
 await viewport(PHONES[0], true);
-for (const home of HOMES) {
+for (const home of ARCHIVES) {
   await open(home);
   await threadReady();
   const height = await evaluate("document.documentElement.scrollHeight");
@@ -483,7 +518,7 @@ for (const home of HOMES) {
 }
 for (const path of PRESS_PAGES) {
   await open(path);
-  if (HOMES.includes(path)) await threadReady();
+  if (ARCHIVES.includes(path)) await threadReady();
   const count = await evaluate(`document.querySelectorAll(${JSON.stringify(PRESSABLE)}).length`);
   for (let i = 0; i < count; i++) {
     const r = await evaluate(`(() => {
@@ -492,7 +527,7 @@ for (const path of PRESS_PAGES) {
       const menu = el.closest("details");
       if (menu && el.matches("a")) menu.open = true;
       if (getComputedStyle(el).visibility === "hidden" || !el.getClientRects().length) return null;
-      el.scrollIntoView({ block: "center" });
+      el.scrollIntoView({ block: "center", behavior: "instant" });
       const b = el.getBoundingClientRect();
       const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
       const miss = [];
@@ -537,8 +572,8 @@ const settledScene = (id) =>
   );
 
 for (const [view, home, bookmark] of [
-  [DESKTOP, "/", "zenarios"],
-  [PHONES[1], "/de/", "signals"],
+  [DESKTOP, ARCHIVES[0], "zenarios"],
+  [PHONES[1], ARCHIVES[1], "signals"],
 ]) {
   const mobile = view !== DESKTOP;
   await viewport(view, mobile);
@@ -563,7 +598,7 @@ for (const [view, home, bookmark] of [
 // ── 3. The thread, for assistive technology, the keyboard and find-in-page ─────────────────
 await viewport(DESKTOP, false);
 const summary = [];
-for (const home of HOMES) {
+for (const home of ARCHIVES) {
   await open(`${home}?nothread`);
   const doc = await headings();
   const docHeight = await evaluate("document.documentElement.scrollHeight");
@@ -744,5 +779,6 @@ console.log(
   `✓ Taps reach their links on a phone: the language switch and every showing link of the thread at ${sweeps} scroll positions, and a 44 px target around ${pressed} header, footer and text links.`
 );
 console.log("✓ All five chapters open on desktop and mobile, including bookmarked scenes.");
+console.log("✓ Both galleries match their project indexes. Launch film starts on request and closes on Escape.");
 console.log("✓ No console errors, no CSP violations.");
 process.exit(0);

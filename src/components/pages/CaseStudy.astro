@@ -1,13 +1,13 @@
 ---
-// A case study, in either language. The header takes the project's station look: its colour, and
-// the thread's figure (a still render) or the app itself; a smaller project shows its ephemeron,
-// a piece of paper from its own world (src/lib/ephemera.ts).
+// Featured projects share their illustrated covers with the gallery.
+import { isSelected } from "../../data/selection";
+import Cover from "../work/Cover.astro";
+import Film from "../work/Film.astro";
 import { render } from "astro:content";
 
 import Page from "../../layouts/Page.astro";
+import { versioned } from "../../lib/files";
 import { ephemeronOf } from "../../lib/ephemera";
-import { publicFileExists, versioned } from "../../lib/files";
-import { pictureSources } from "../../lib/picture";
 import type { Project } from "../../lib/content";
 import { projectId, projectNode } from "../../lib/seo";
 import { projectAlternates, projectPath, route, type Locale } from "../../i18n/routes";
@@ -39,25 +39,7 @@ const linkLabel: Record<LinkKind, UiKey> = {
   pr: "link.pr",
 };
 
-// The header picture: the app (Zenarios), else the thread's still of this station, if rendered.
-const still = def.station ? `/media/thread/${def.station}.webp` : null;
-const phone = def.media?.find((m) => m.kind === "phone");
-const heroSources = phone ? pictureSources(phone.src, phone.width) : [];
-const hero = phone
-  ? { ...phone, kind: "phone" as const }
-  : still && publicFileExists(still)
-    ? { kind: "still" as const, src: versioned(still), width: 1800, height: 1126 }
-    : null;
-// Without a phone or a still: the project's paper, if it has one.
-const paper = hero ? null : ephemeronOf(def.slug, locale);
-const heroAlt =
-  locale === "de"
-    ? hero?.kind === "phone"
-      ? `${entry.data.title} auf dem iPhone`
-      : `Die Station „${entry.data.title}“ des Threads auf metz.uk`
-    : hero?.kind === "phone"
-      ? `${entry.data.title} on iPhone`
-      : `The ${entry.data.title} station of the thread on metz.uk`;
+const paper = isSelected(def.slug) ? null : ephemeronOf(def.slug,locale);
 ---
 
 <Page
@@ -81,7 +63,7 @@ const heroAlt =
     <header
       class:list={[
         "case__head wrap",
-        hero && `case__head--${hero.kind}`,
+        !paper && "case__head--feature",
         paper && `case__head--paper-${paper.shape}`,
       ]}>
       <div class="case__intro">
@@ -119,22 +101,11 @@ const heroAlt =
           )}
         </dl>
       </div>
-      {hero ? (
-        <figure class:list={["case__hero", `case__hero--${hero.kind}`]}>
-          <picture>
-            {heroSources.map((s) => (
-              <source type={s.type} srcset={s.srcset} sizes="(max-width: 860px) 240px, 300px" />
-            ))}
-            <img
-              src={hero.src}
-              width={hero.width}
-              height={hero.height}
-              alt={heroAlt}
-              decoding="async"
-              fetchpriority="high"
-            />
-          </picture>
-        </figure>
+      {isSelected(def.slug) ? (
+        <div class="featured">
+          <Cover slug={def.slug} locale={locale} eager detail />
+          {def.slug==="zenarios" && <Film locale={locale}/>}
+        </div>
       ) : paper ? (
         <figure
           class:list={["case__paper", `case__paper--${paper.shape}`]}
@@ -158,25 +129,9 @@ const heroAlt =
           </picture>
         </figure>
       ) : (
-        <div class="case__glow" aria-hidden="true">
-          <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet">
-            <defs>
-              <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-                <stop offset="0" stop-color="currentColor" stop-opacity="0.35" />
-                <stop offset="1" stop-color="currentColor" stop-opacity="0" />
-              </radialGradient>
-            </defs>
-            <circle cx="200" cy="200" r="190" fill="url(#glow)" />
-            <path
-              d="M30 250 C 110 250, 120 130, 200 130 S 290 270, 370 150"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-            />
-            <circle cx="370" cy="150" r="4" fill="currentColor" />
-          </svg>
-        </div>
+        <figure class="early">
+          <img width="1800" height="1126" src={versioned("/media/thread/origins.webp")} alt="" />
+        </figure>
       )}
     </header>
 
@@ -223,7 +178,7 @@ const heroAlt =
     padding-top: clamp(40px, 9vh, 110px);
     padding-bottom: clamp(48px, 8vh, 96px);
   }
-  .case__head--still {
+  .case__head--feature {
     grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
   }
   .eyebrow a {
@@ -235,7 +190,7 @@ const heroAlt =
   }
   h1 {
     margin: 18px 0 0;
-    font-size: clamp(48px, 7.4vw, 112px);
+    font-size: clamp(42px, 6.35vw, 98px);
     font-weight: 500;
     letter-spacing: -0.05em;
     line-height: 0.95;
@@ -248,7 +203,7 @@ const heroAlt =
     margin-top: 28px;
     border-radius: 2px;
     background: var(--tint);
-    box-shadow: 0 0 18px var(--tint);
+
   }
   .case__headline {
     max-width: 30ch;
@@ -279,6 +234,7 @@ const heroAlt =
     font-size: 15px;
     line-height: 1.5;
   }
+  .case__links a { overflow-wrap:anywhere; }
   .case__links {
     display: flex;
     flex-wrap: wrap;
@@ -294,32 +250,9 @@ const heroAlt =
     text-decoration-color: var(--tint);
   }
 
-  .case__hero {
-    margin: 0;
-  }
-  .case__hero img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  .case__hero--phone {
-    justify-self: center;
-    width: min(300px, 100%);
-  }
-  .case__hero--phone img {
-    border-radius: 13.5% / 6.4%;
-    box-shadow:
-      0 0 0 1px rgba(237, 235, 230, 0.08),
-      0 40px 120px -20px color-mix(in srgb, var(--tint) 40%, transparent);
-  }
-  /* The still is light on near-black: screen it onto the page so only the light shows. */
-  .case__hero--still img {
-    mix-blend-mode: screen;
-    /* Crush the render's near-black to black, so no rectangle shows. */
-    filter: contrast(1.25);
-    -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
-    mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
-  }
+  .featured { position:relative; }
+  .early { margin:0; }
+  .early img { display:block; width:100%; height:auto; border-radius:12px; }
   /* A smaller project's paper: tilted, lit from below by the project's colour, and squared up
      under a moving pointer (data-pointing, src/layouts/Base.astro). The figure stays still and
      takes the pointer; only the paper inside moves, so the hovered area never shifts under it. */
@@ -390,18 +323,6 @@ const heroAlt =
       transition: none;
     }
   }
-  .case__glow {
-    justify-self: center;
-    width: min(380px, 100%);
-    color: var(--tint);
-  }
-  .case__glow svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    filter: drop-shadow(0 0 10px var(--tint));
-  }
-
   .facts {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -480,7 +401,7 @@ const heroAlt =
     transition: color 0.3s ease;
   }
   .case__next-link:hover .case__next-title {
-    color: var(--tint);
+    color: #b9370d;
   }
   .case__next-line {
     color: var(--text-2);
@@ -488,15 +409,9 @@ const heroAlt =
 
   @media (max-width: 860px) {
     .case__head,
-    .case__head--still,
+    .case__head--feature,
     .case__head--paper-landscape {
       grid-template-columns: minmax(0, 1fr);
-    }
-    .case__hero--phone {
-      width: min(240px, 70%);
-    }
-    .case__glow {
-      display: none;
     }
     .case__paper {
       width: min(var(--w), 86vw);
@@ -505,8 +420,11 @@ const heroAlt =
     .case__paper--portrait {
       width: min(var(--w), 74vw);
     }
-    .case__meta {
-      grid-template-columns: minmax(0, 1fr);
-    }
+    .case__head { gap:0; padding-top:clamp(28px,5vh,48px); }
+    .case__intro { display:contents; }
+    .case__headline { max-width:42ch; margin-bottom:30px; }
+    .case__meta { grid-template-columns:minmax(0,1fr); order:1; margin-top:32px; }
+    .case__meta > div { display:grid; grid-template-columns:minmax(72px,20%) 1fr; gap:14px; align-items:baseline; }
+    .case__meta dd {margin:0; overflow-wrap:anywhere;}
   }
 </style>

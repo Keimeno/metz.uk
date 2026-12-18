@@ -1,5 +1,4 @@
-/* metz.uk — light in the dark. Warm white on ink, one luminous thread, colour only from the
-   projects themselves. */
+/* The WebGL archive keeps its original dark palette. */
 
 :root {
   color-scheme: dark;
@@ -27,6 +26,61 @@
   --gutter: max(clamp(20px, 5vw, 72px), env(safe-area-inset-left), env(safe-area-inset-right));
   --page-max: 1360px;
   --prose-max: 680px;
+}
+
+.portfolio {
+  color-scheme: light;
+  --ink: #fbf6ef;
+  --ink-2: #f2ece4;
+  --ink-3: #eae4dc;
+  --text: #1b1a18;
+  --text-2: #44413d;
+  --muted: #6a655f;
+  --hair: #241e1830;
+  --hair-strong: #241e1860;
+  --accent: #ee481a;
+  --tint: #b9370d;
+  --edge: max(clamp(22px, 4.15vw, 100px), env(safe-area-inset-left), env(safe-area-inset-right));
+  --page-max: 1480px;
+}
+.portfolio :is(.page-head h1, .post__head h1, .case__intro h1) {
+  letter-spacing: -.065em;
+  font-weight: 565;
+  overflow-wrap: anywhere;
+}
+.portfolio .eyebrow {
+  display:flex;
+  align-items:center;
+  gap: .75em;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.portfolio .eyebrow::before {
+  content: "";
+  background: var(--accent);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+.portfolio .prose pre {
+  background: #171718 !important;
+}
+.portfolio .more {
+  border-bottom: 1px solid currentColor;
+  padding-block: 10px;
+  min-height:44px;
+}
+.portfolio .more:hover { color: #b9370d; }
+.portfolio :is(a, button, summary):focus-visible {
+  outline: 3px solid var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  html.portfolio:has(.summit) { scroll-behavior:smooth; }
+  ::view-transition-group(*) { animation-duration:.48s; animation-timing-function:cubic-bezier(.22,.75,.22,1); }
+  ::view-transition-old(root) { animation-duration: .19s; }
+  ::view-transition-new(root) { animation-duration: .32s; }
 }
 
 *,
@@ -71,7 +125,7 @@ a {
 }
 
 ::selection {
-  background: rgba(52, 208, 127, 0.35);
+  background: rgba(255, 88, 30, 0.32);
 }
 
 img {

@@ -1,0 +1,54 @@
+---
+import type {Locale} from "../../i18n/routes";
+interface Props {locale:Locale}
+const { locale } = Astro.props;
+const de = locale==="de";
+const label = de ? "Zenarios Launchfilm" : "Zenarios launch film";
+const src = "/media/zenarios-film.mp4";
+---
+<a class="play" href={src} data-film aria-label={label}>
+  <svg aria-hidden="true" viewBox="0 0 12 14" width="11" height="13" fill="currentColor"><path d="M1 1 11 7 1 13z" /></svg>
+  {de ? "Film ansehen" : "Play film"} <span>0:30</span>
+</a>
+<dialog aria-label={label}>
+  <div class="film-title">
+    {label}
+    <button aria-label={de ? "Schließen" : "Close"}>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4 20 20M4 20 20 4"/></svg>
+    </button>
+  </div>
+  <video controls playsinline preload="none" aria-label={label}></video>
+</dialog>
+<script>
+  const trigger = document.querySelector<HTMLAnchorElement>("[data-film]")!;
+  const modal = trigger.nextElementSibling as HTMLDialogElement;
+  const film = modal.querySelector("video")!;
+  const notify = () => document.dispatchEvent(new Event("filmchange"));
+  trigger.addEventListener("click", e=>{
+    if(!modal.showModal || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    modal.showModal();
+    film.preload = 'metadata';
+    notify();
+    film.src=trigger.href;
+    void film.play().catch(()=>{ /* Native controls are available for manual playback. */ });
+  });
+  modal.querySelector("button")!.addEventListener("click",()=>modal.close());
+  modal.addEventListener("click",e=>{ if(e.target===modal) modal.close(); });
+  modal.addEventListener("close",()=>{
+    film.pause(); film.removeAttribute("src"); film.load();
+    notify();
+  });
+</script>
+<style>
+  .play { position:absolute; left: 18px; bottom:18px; display:inline-flex; align-items:center; gap:10px; padding:0 16px; height:44px; font-size:14px; letter-spacing:-.02em; font-weight:510; color:white; border:1px solid #fff4; border-radius:30px; background:#141411bf; backdrop-filter:blur(15px); text-decoration:none; transition:background .3s; }
+  .play:hover { background:#121110; }
+  .play span { font:11px var(--font-mono); color:#fffd; }
+  dialog { width:min(92vw,1350px, calc((100dvh - 90px) * 1.7778)); max-width:none; padding:0; border:none; color:white; background:none; }
+  dialog::backdrop { background:#0b0a09ec; backdrop-filter:blur(12px); }
+  .film-title { display:flex; align-items:center; justify-content:space-between; padding-bottom:12px; }
+  button { display:grid; place-items:center; background:none; border:1px solid #ffffff80; color:white; width:44px; height:44px; border-radius:50%; cursor:pointer; }
+  video { display:block; background:black; width:100%; aspect-ratio:16/9; }
+  :global(html:has(dialog[open])) { overflow:hidden; }
+  @media(max-width:550px) { .play { left:10px; bottom:10px; font-size:13px; padding:0 13px; gap:6px; } .play span{ display:none; } }
+</style>

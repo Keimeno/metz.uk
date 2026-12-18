@@ -1,10 +1,10 @@
 ---
-// All the work, in either language: the four projects on the thread, then the smaller ones.
+// The same projects can be browsed as a gallery or a compact chronological index.
 import Page from "../../layouts/Page.astro";
-import Arrow from "../ui/Arrow.astro";
+import Gallery from "../work/Gallery.astro";
+import { isSelected } from "../../data/selection";
+import { versioned } from "../../lib/files";
 import { ephemeronOf } from "../../lib/ephemera";
-import { pictureSources } from "../../lib/picture";
-import { publicFileExists, versioned } from "../../lib/files";
 import { getProjects } from "../../lib/content";
 import { itemList } from "../../lib/seo";
 import { alternatesOf, projectPath, route, type Locale } from "../../i18n/routes";
@@ -17,18 +17,14 @@ interface Props {
 const { locale } = Astro.props;
 const t = useT(locale);
 const projects = await getProjects();
-const featured = projects.filter((p) => p.def.station);
-const more = projects.filter((p) => !p.def.station);
-const years = featured.flatMap(({ def }) => def.years.split("–").map(Number));
+const more = projects.filter(p=>!isSelected(p.def.slug));
+const sorted = [...projects].sort((a,b)=>b.def.years.slice(-4).localeCompare(a.def.years.slice(-4)));
+const de = locale==="de";
 const title = locale === "de" ? "Projekte · Constantin Metz" : "Work · Constantin Metz";
 const description =
   locale === "de"
     ? "Projekte von Constantin Metz: Zenarios, Undercurrent, PaperScores, die Anfänge mit OpenID Connect und Sequelize, und kleinere Tools. Jeweils mit Fallstudie."
     : "Projects by Constantin Metz: Zenarios, Undercurrent, PaperScores, the OpenID Connect and Sequelize origins, and smaller tools. Each with a case study.";
-const stillOf = (station?: string) => {
-  const src = station ? `/media/thread/${station}.webp` : null;
-  return src && publicFileExists(src) ? versioned(src) : null;
-};
 ---
 
 <Page
@@ -46,66 +42,21 @@ const stillOf = (station?: string) => {
   }}>
   <div class="wrap work">
     <header class="work-head">
-      <h1>{locale === "de" ? "Ausgewählte Projekte" : "Selected work"}</h1>
-      <span class="mono">
-        {Math.min(...years)} – {Math.max(...years)}
-      </span>
+      <h1>{t("work.all")}<sup>({projects.length})</sup></h1>
+      <div class="modes" role="group" aria-label={de?"Ansicht":"View"} hidden>
+        <button aria-pressed="true" aria-controls="gallery" type="button">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M1 1h6v6H1zm8 0h6v6H9zM1 9h6v6H1zm8 0h6v6H9z"/></svg>
+          {de?"Galerie":"Gallery"}
+        </button>
+        <button aria-pressed="false" aria-controls="index" type="button">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M0 3h16M0 8h16M0 13h16"/></svg>
+          Index
+        </button>
+      </div>
     </header>
-
+    <div id="gallery">
     <section aria-label={t("work.featured")}>
-      <ul class="cards">
-        {featured.map((p, i) => {
-          const entry = p[locale];
-          const still = stillOf(p.def.station);
-          const phone = p.def.media?.find((m) => m.kind === "phone");
-          return (
-            <li class="card" style={`--tint:${p.def.tint}`}>
-              <div class="plate" aria-hidden="true">
-                {still && (
-                  <img
-                    class="graph"
-                    src={still}
-                    width="1800"
-                    height="1126"
-                    alt=""
-                    loading={i < 2 ? "eager" : "lazy"}
-                    decoding="async"
-                  />
-                )}
-                {phone && (
-                  <picture>
-                    {pictureSources(phone.src, phone.width).map((s) => (
-                      <source
-                        type={s.type}
-                        srcset={s.srcset}
-                        sizes="(max-width: 760px) 42vw, 270px"
-                      />
-                    ))}
-                    <img
-                      class="app"
-                      src={phone.src}
-                      width={phone.width}
-                      height={phone.height}
-                      alt=""
-                      decoding="async"
-                    />
-                  </picture>
-                )}
-              </div>
-              <h2>
-                <a class="card__link" href={projectPath(p.def.slug, locale)}>
-                  {entry.data.title}
-                  <Arrow />
-                </a>
-              </h2>
-              <p class="card__line">{entry.data.headline}</p>
-              <p class="card__meta">
-                {p.def.years} &nbsp; / &nbsp; {entry.data.role}
-              </p>
-            </li>
-          );
-        })}
-      </ul>
+      <Gallery locale={locale} projects={projects} index />
     </section>
 
     <section class="more-section" aria-labelledby="more">
@@ -137,6 +88,7 @@ const stillOf = (station?: string) => {
                   </picture>
                 </div>
               )}
+              {p.def.slug==="origins" && <div class="row__plate"><img class="origin" src={versioned("/media/thread/origins.webp")} alt="" width="1800" height="1126" loading="lazy" decoding="async" /></div>}
               <a class="row__link" href={projectPath(p.def.slug, locale)}>
                 <span class="row__title">{entry.data.title}</span>
               </a>
@@ -150,8 +102,36 @@ const stillOf = (station?: string) => {
         })}
       </ul>
     </section>
+    </div>
+    <ol id="index" hidden>
+      {sorted.map(p=><li><a href={projectPath(p.def.slug,locale)}>
+        <span class="year">{p.def.years}</span>
+        <strong>{p[locale].data.title}</strong>
+        <span class="info">{p[locale].data.headline}</span>
+        <span aria-hidden="true">↗</span>
+      </a></li>)}
+    </ol>
   </div>
 </Page>
+<script>
+  const modes = document.querySelector<HTMLElement>(".modes")!;
+  const buttons = modes.querySelectorAll("button");
+  const select = (index:boolean)=>{
+    for (const button of buttons){
+      const id = button.getAttribute("aria-controls")!;
+      const pressed = (id==="index")===index;
+      button.setAttribute("aria-pressed",String(pressed));
+      document.getElementById(id)!.hidden = !pressed;
+    }
+  };
+  modes.hidden = false;
+  select(location.hash==="#index");
+  for (const button of buttons) button.addEventListener("click",()=>{
+    const index = button.getAttribute("aria-controls")==="index";
+    select(index);
+    history.replaceState(null,"",location.pathname+location.search+(index?"#index":""));
+  });
+</script>
 
 <style>
   .section-label {
@@ -162,7 +142,7 @@ const stillOf = (station?: string) => {
   }
   .work-head {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 16px;
@@ -170,122 +150,28 @@ const stillOf = (station?: string) => {
   }
   .work-head h1 {
     font-size: clamp(40px, 5.4vw, 78px);
-    letter-spacing: -0.055em;
-    font-weight: 500;
+    letter-spacing: -0.065em;
+    font-weight: 560;
     line-height: 1.1;
     margin: 0;
   }
-  .work-head .mono {
-    color: var(--text-2);
-    font-size: 14px;
-    letter-spacing: 0.08em;
+  sup { margin-left:.55em; font:500 .28em var(--font-mono); color:var(--tint); vertical-align:top; letter-spacing:0; }
+  .modes:not([hidden]) { display:flex; gap:4px; background:var(--ink-3); padding:4px; border-radius:30px; }
+  button { border:0; background:none; color:var(--text); font:500 15px var(--font-sans); display:flex; align-items:center; gap:9px; min-height:44px; padding:0 18px; border-radius:30px; cursor:pointer; }
+  button[aria-pressed=true] { background:var(--text);color:var(--ink); }
+  #index { scroll-margin-top:320px;list-style:none; padding:0; margin:0; border-top:1px solid var(--hair); }
+  #index a { display:grid; grid-template-columns: minmax(100px,1fr) minmax(0,3fr) minmax(0,4fr) auto; gap:28px; align-items:center; color:var(--text); font-size:clamp(23px,2.25vw,36px); letter-spacing:-.04em; line-height:1.15; padding:32px 0; border-bottom:1px solid var(--hair); text-decoration:none; }
+  #index a:hover { color:var(--tint); }
+  #index strong { font-weight:520; overflow-wrap:anywhere; }
+  .year {font:13px var(--font-mono);letter-spacing:0;color:var(--muted);}
+  .info {font-size:17px; letter-spacing:-.015em; line-height:1.45; color:var(--text-2);}
+  @media(max-width:760px){
+    #index a { grid-template-columns:1fr auto; gap:12px; }
+    .year, .info { grid-column:1/-1; }
+    #index a span:last-child{grid-area:2/2;}
   }
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(30px, 3vw, 44px);
-    padding: 0;
-    margin: 0;
-    list-style: none;
-  }
-  .card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-  }
-  .plate {
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    justify-items: center;
-    aspect-ratio: 1.98;
-    border-radius: 15px;
-    overflow: hidden;
-    border: 1px solid #ffffff0f;
-    background: radial-gradient(
-      ellipse at 90% 110%,
-      color-mix(in srgb, var(--tint) 17%, var(--ink)),
-      color-mix(in srgb, var(--tint) 6%, var(--ink)) 80%
-    );
-    transition: border-color 0.25s ease;
-  }
-  .plate:has(picture) {
-    background: radial-gradient(ellipse at 50% 140%, #27624b, #142e27 47%, #0f1916);
-  }
-  .graph {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    scale: 1.14;
-    mix-blend-mode: screen;
-    filter: contrast(1.15) brightness(1.18);
-  }
-  .plate:has(picture) .graph {
-    opacity: 0.38;
-    object-fit: cover;
-    scale: 1;
-  }
-  .plate picture {
-    position: absolute;
-    top: 10%;
-    width: 43%;
-  }
-  .app {
-    width: 100%;
-    height: auto;
-    border-radius: 14% / 6.6%;
-    box-shadow:
-      0 0 0 4px #0e0e0f,
-      0 0 0 6px #636862,
-      0 12px 50px #010201c2;
-  }
-  .card h2 {
-    margin: 23px 0 13px;
-    letter-spacing: -0.045em;
-    font-size: clamp(30px, 2.64vw, 38px);
-    line-height: 1.14;
-    font-weight: 500;
-  }
-  .card__link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    text-decoration: none;
-  }
-  .card__link :global(svg) {
-    width: 0.84em;
-    height: 0.84em;
-  }
-  .card__link::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-  }
-  .card:is(:hover, :focus-within) .plate {
-    border-color: var(--tint);
-  }
-  .card:is(:hover, :focus-within) .card__link {
-    color: var(--tint);
-  }
-  .card__line {
-    margin: 0 0 19px;
-    max-width: 45ch;
-    font-size: clamp(16px, 1.33vw, 19px);
-    line-height: 1.43;
-    color: var(--text-2);
-    letter-spacing: -0.01em;
-    text-wrap: pretty;
-  }
-  .card__meta,
-  .row__meta {
-    margin: auto 0 0;
-    font: clamp(11px, 0.92vw, 13px)/1.6 var(--font-mono);
-    color: #aea9a3;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-  }
+  .origin{width:100%;height:100%;object-fit:cover;display:block;}
+  .row__meta {color:var(--muted); font:clamp(11px,.92vw,13px)/1.6 var(--font-mono); text-transform:uppercase; letter-spacing:.03em;}
   .row__meta {
     display: flex;
     flex-wrap: wrap;
@@ -372,25 +258,20 @@ const stillOf = (station?: string) => {
     inset: 0;
   }
   .row__title {
+    overflow-wrap:anywhere;
     font-size: clamp(22px, 2vw, 28px);
     font-weight: 500;
     letter-spacing: -0.025em;
     transition: color 0.3s ease;
   }
   .row:hover .row__title {
-    color: var(--tint);
+    color: #b9370d;
   }
-  .row__line {
+  .row__line {overflow-wrap:anywhere;
     margin: 0;
     color: var(--text-2);
   }
   @media (max-width: 860px) {
-    .cards {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .plate {
-      aspect-ratio: 1.75;
-    }
     .row {
       grid-template-columns: 112px minmax(0, 1fr);
       align-items: start;

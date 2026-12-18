@@ -1,0 +1,99 @@
+---
+import score from "../../../data/sources/paperscores/check.json";
+import { selection, type Selection } from "../../data/selection";
+import type { Locale } from "../../i18n/routes";
+import { HOME } from "../../i18n/home";
+interface Props {
+  slug: Selection;
+  locale: Locale;
+  eager?: boolean;
+  detail?: boolean;
+}
+const { slug, locale, eager = false,detail = false } = Astro.props;
+const bg = "/media/alpine/" + selection[slug].art;
+const isZen = slug === "zenarios";
+const loading = eager ? "eager" : "lazy";
+const labels = HOME[locale].ps.parts;
+const scores = (Object.keys(score.parts) as (keyof typeof labels)[]).map(k=>({label:labels[k],value:score.parts[k].score}));
+const artAlt = {
+  zenarios: HOME[locale].zen.phoneAlt,
+  undercurrent: locale === "de" ? "Das Dashboard von Undercurrent mit aktuellen Trends" : "Undercurrent dashboard showing trending terms",
+  paperscores: locale === "de" ? "Beispielbewertung der PREDIMED-Olivenölkohorte, 79 von 100 Punkten" : "Example assessment of the PREDIMED olive oil study, scored 79 out of 100",
+  apnoe: locale === "de" ? "Apnoe beim Training mit Timer und Herzfrequenz" : "Apnoe training timer and live heart rate"
+};
+---
+<div class:list={["cover",slug]} style={`view-transition-name:project-${slug}`} aria-hidden={detail ? undefined : "true"}>
+  <img class="art" src={bg+"-680.webp"} srcset={`${bg}-680.webp 680w, ${bg}-1280.webp 1280w`} sizes="(max-width: 760px) 96vw, (max-width: 1500px) 45vw, 680px" width="1280" height="853" alt="" loading={loading} decoding="async" />
+  {slug==="zenarios" || slug==="apnoe" ? (
+    <div class="device">
+      <img src={isZen?"/media/zenarios-overview.webp":"/media/apnoe-hold.webp"} width={isZen?480:552} height={isZen?1020:1200} alt={artAlt[slug]} loading={loading} decoding="async" />
+    </div>
+  ) : slug==="undercurrent" ? (
+    <div class="screen">
+      <div class="chrome"><i></i><i></i><i></i></div>
+      <img src="/media/undercurrent/trending.webp" width="1280" height="800" alt={artAlt[slug]} loading={loading} decoding="async" />
+    </div>
+  ) : (
+    <div class="report" role="img" aria-label={artAlt[slug]}>
+      <div class="sheet">
+        <div class="mast"><b>PaperScores</b><span>BMC MEDICINE · {score.paper.year}</span></div>
+        <div class="score">
+          <div class="number">{score.score}<small> / 100</small></div>
+          <div>PREDIMED · {score.checklist}</div>
+        </div>
+        {scores.map(({label,value})=><div class="measure"><span>{label}</span><div><i style={`width:${value}%`}></i></div><b>{value}</b></div>)}
+      </div>
+    </div>
+  )}
+</div>
+<style>
+  .cover {
+    aspect-ratio: 1.43;
+    position:relative;
+    display:grid;
+    place-items:center;
+    overflow:hidden;
+    border-radius: 12px;
+    background:var(--ink-3);
+    container-type:inline-size;
+    isolation:isolate;
+  }
+  .art { position:absolute; inset:0; height:100%; width:100%; object-fit:cover; z-index:-1; }
+  .device, .screen { position:relative; }
+  .device {
+    width:26.8%;
+    padding: .8%;
+    background:#101011;
+    border-radius: 16% / 7.6%;
+    box-shadow:0 0 0 .18cqw #958f81,0 0 0 .38cqw #35332f, 0 2cqw 4cqw -.8cqw #0009, 0 4cqw 8cqw #0a110c47;
+  }
+  .device img, .screen img { width:100%; display:block; height:auto; }
+  .device img { border-radius:14% / 6.8%; }
+  .zenarios .device::after { content:""; position:absolute; top:3%; width:27%; left:36.5%; background:#090909; height:3.35%; border-radius:2cqw; }
+  .screen { width:84%; background:#202628; border-radius:1.55cqw; overflow:hidden; box-shadow: 0 0 0 .15cqw #18141152,0 4cqw 5cqw -1cqw #250c09ad; }
+  .chrome { display:flex; gap:.68cqw; padding: 1.1cqw 1.6cqw; }
+  .chrome i { height:1cqw; width:1cqw; background:#777f7c; border-radius:50%; }
+  .report { position:relative; width:55%; color:#202139; rotate:-5deg; }
+  .sheet,.report::before,.report::after { background:#fffdf9; box-shadow:0 .2cqw .4cqw #2b153d25, 0 1.5cqw 5cqw #22112f47; }
+  .report::before,.report::after { content:""; position:absolute; inset:0; rotate:10deg; }
+  .report::after { rotate:5deg; }
+  .sheet { position:relative; z-index:1; padding:3cqw 4cqw 4cqw; font-size:2cqw; line-height:1.4; }
+  .mast,.score,.measure { display:flex; justify-content:space-between;align-items:center; }
+  .mast { color:white; background:#212128; padding:2cqw 4cqw; margin:-3cqw -4cqw 0; }
+  .mast b { font: bold 3.8cqw Georgia,serif;letter-spacing:-.05em; }
+  .mast span { font:1.4cqw var(--font-mono); }
+  .score { margin:1cqw 0 2cqw; }
+  .number { color:#ce3922; font-size:7.6cqw; font-weight:550; letter-spacing:-.07em; }
+  small { font-size:2.4cqw; letter-spacing:0; color:#676474; }
+  .measure { display:grid; grid-template-columns: 1fr 1fr 2.5cqw; gap:1.4cqw; padding:.78cqw 0; border-top:1px solid #dedbe4; font-weight:500; }
+  .measure div { background:#e9e5ed; height:1.1cqw; }
+  .measure i { display:block; height:100%; background:#27272c; transform-origin:left; }
+  .measure b { font-size:1.75cqw; font-family:var(--font-mono); }
+  @media(prefers-reduced-motion:no-preference) {
+    .art,.device,.screen,.report,.report::after,.report::before { transition:transform .85s cubic-bezier(.2,.8,.2,1); }
+    :global(html[data-pointing] a:hover) .art { transform:scale(1.05); }
+    :global(html[data-pointing] a:hover) :is(.device,.screen,.report) { transform: scale(1.045) translateY(-1.3%); }
+    :global(html[data-pointing] a:hover) .report::before { transform:rotate(6deg); }
+    :global(html[data-pointing] a:hover) .report::after { transform:rotate(3deg); }
+  }
+</style>

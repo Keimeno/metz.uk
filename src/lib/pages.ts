@@ -44,7 +44,8 @@ export interface SitePage {
 
 /** The files each fixed page's words come from (folders end in "/"). */
 const STATIC_SOURCES: Record<RouteKey, string[]> = {
-  home: [
+  home: ["src/components/home/Home.astro", "src/content/projects/", "src/content/posts/"],
+  thread: [
     "src/components/home/",
     "src/i18n/home.ts",
     "src/generated/",
@@ -66,6 +67,10 @@ type CardCopy = Pick<OgCard, "eyebrow" | "title" | "subtitle">;
 
 /** What the cards of the fixed pages say. Short on purpose: a card is read at a glance. */
 const STATIC_CARDS: Record<Exclude<RouteKey, "home">, Record<Locale, CardCopy>> = {
+  thread: {
+    en: { eyebrow: "Interactive archive", title: "The Thread", subtitle: "Four projects drawn in light with WebGL." },
+    de: { eyebrow: "Interaktives Archiv", title: "Der Thread", subtitle: "Vier Projekte, mit WebGL in Licht gezeichnet." },
+  },
   work: {
     en: {
       eyebrow: "Work",

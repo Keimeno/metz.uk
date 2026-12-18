@@ -2,7 +2,7 @@
 // protocol, the timeline held at a moment, the HTML hidden) into public/media/thread/<station>.webp.
 // The case studies and the work page use them as pictures.
 //
-// Needs a running dev server: BASE=http://localhost:4321/ node scripts/gen/stills.mjs
+// Needs a running dev server: BASE=http://localhost:4321/thread/ node scripts/gen/stills.mjs
 // ONLY=paperscores renders one station; WAIT=<ms> waits longer for the thread to start.
 
 import { spawn } from "node:child_process";
@@ -10,7 +10,7 @@ import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const BASE = process.env.BASE ?? "http://localhost:4321/";
+const BASE = process.env.BASE ?? "http://localhost:4321/thread/";
 const OUT = new URL("../../public/media/thread/", import.meta.url);
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 

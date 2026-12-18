@@ -59,7 +59,7 @@ if (mobile === "1") {
 }
 for (const t of times) {
   const extra = process.env.EXTRA ?? "";
-  const url = t.startsWith("live") ? `${process.env.BASE ?? "http://localhost:4322/"}?x=${t}` : `${process.env.BASE ?? "http://localhost:4322/"}?hold=${t}&freeze${extra}`;
+  const url = t.startsWith("live") ? `${process.env.BASE ?? "http://localhost:4322/thread/"}?x=${t}` : `${process.env.BASE ?? "http://localhost:4322/thread/"}?hold=${t}&freeze${extra}`;
   await send("Page.navigate", { url });
   await sleep(Number(process.env.WAIT ?? 3500));
   const shot = await send("Page.captureScreenshot", { format: "png" });

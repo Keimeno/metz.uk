@@ -7,7 +7,7 @@ updated: 2026-11-01
 draft: false
 ---
 
-Die Prognose in [Zenarios](/de/projekte/zenarios/) ist eine einzige Linie: die Annahmen des Plans, Monat für Monat verzinst. Nur bringen Märkte nicht jedes Jahr 5 %. Deshalb rechnet der Markt-Screen denselben Plan in bis zu 1.000 simulierten Marktszenarien durch und zeigt, wie oft das Geld reicht und wie weit die Ergebnisse auseinanderliegen. Der Fächer aus Linien auf der Startseite dieser Website ist genau diese Simulation, für den eingebauten Beispielhaushalt der App: 1.000 Szenarien mit je 645 Monaten, gerechnet von der Engine der App selbst und als Daten in diese Website eingecheckt.
+Die Prognose in [Zenarios](/de/projekte/zenarios/) ist eine einzige Linie: die Annahmen des Plans, Monat für Monat verzinst. Nur bringen Märkte nicht jedes Jahr 5 %. Deshalb rechnet der Markt-Screen denselben Plan in bis zu 1.000 simulierten Marktszenarien durch und zeigt, wie oft das Geld reicht und wie weit die Ergebnisse auseinanderliegen. Der Fächer aus Linien im [Thread](/de/thread/#zenarios) ist genau diese Simulation, für den eingebauten Beispielhaushalt der App: 1.000 Szenarien mit je 645 Monaten, gerechnet von der Engine der App selbst und als Daten in diese Website eingecheckt.
 
 ## Warum reines TypeScript
 
@@ -168,7 +168,7 @@ Diese Website hört gar nicht früher auf. Ihr Generator, `scripts/gen/zenarios-
 
 Dieser Teil steckt nicht in der App, und das verwischt leicht. Die Engine rechnet ihre Trials in der Reihenfolge ihrer Indizes. Jeder Trial ist ein unabhängiger Zug, also ist jedes Anfangsstück eines Laufs bereits eine unverzerrte Zufallsstichprobe, und mehr braucht das frühe Aufhören nicht.
 
-Die Startseite hat ein anderes Problem. Je nach Gerät zeichnet sie 1.000, 512 oder 256 der Linien, und 256 zufällige können die Extreme verfehlen. Dann wirkt der Fächer auf dem Handy schmaler als am Desktop. Deshalb sortiert der Generator dieser Website, `scripts/gen/zenarios.mjs`, die Szenarien nach ihrem Endvermögen und speichert sie in bitumgekehrter Rangfolge:
+Der Thread hat ein anderes Problem. Je nach Gerät zeichnet sie 1.000, 512 oder 256 der Linien, und 256 zufällige können die Extreme verfehlen. Dann wirkt der Fächer auf dem Handy schmaler als am Desktop. Deshalb sortiert der Generator dieser Website, `scripts/gen/zenarios.mjs`, die Szenarien nach ihrem Endvermögen und speichert sie in bitumgekehrter Rangfolge:
 
 ```js
 const finals = Array.from({ length: trials.count }, (_, t) => ({

@@ -25,7 +25,7 @@ const { section, tint, ...base } = Astro.props;
 
 <Base {...base}>
   <slot name="head" slot="head" />
-  <div class="page" style={tint ? `--tint:${tint}` : undefined}>
+  <div class="page" style={tint ? `--tint:color-mix(in srgb, ${tint} 50%, #151412)` : undefined}>
     <SiteHeader locale={base.locale} alternates={base.alternates} current={section} />
     <main id="main">
       <slot />

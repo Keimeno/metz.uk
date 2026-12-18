@@ -1,0 +1,192 @@
+---
+import { route, type Alternates, type Locale, type RouteKey } from "../../i18n/routes";
+import { useT } from "../../i18n/ui";
+import Arrow from "../ui/Arrow.astro";
+import Email from "../ui/Email.astro";
+import LangSwitch from "../layout/LangSwitch.astro";
+import NavMenu from "../layout/NavMenu.astro";
+
+interface Props {
+  locale: Locale;
+  alternates: Alternates | null;
+  current?: RouteKey;
+}
+const { locale, alternates, current } = Astro.props;
+const t = useT(locale);
+const home = current === "home";
+---
+
+<header class:list={["site-header", { "site-head": home }]}>
+  <a
+    class="site-header__mark"
+    href={route("home", locale)}
+    aria-label={t("site.name")}>
+    <svg
+      aria-hidden="true"
+      width="27"
+      height="27"
+      viewBox="-12 -10 130 134"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="9"
+      stroke-linecap="round">
+      <path d="M0 100V0L52.8 94.4 105.6 0v100" />
+      <circle cx="105.6" cy="100" r="10" stroke="none" fill="currentColor" />
+    </svg>
+    <span data-dock={home}>{t("site.name")}</span>
+  </a>
+  <nav class="site-header__nav" aria-label={t("nav.label")}>
+    <a href={route("work", locale)} aria-current={current === "work" ? "page" : undefined}>
+      {t("nav.work")}
+    </a>
+    <div class="desktop">
+      {(["about", "writing"] as const).map((key) => (
+        <a href={route(key, locale)} aria-current={current === key ? "page" : undefined}>
+          {t(`nav.${key}`)}
+        </a>
+      ))}
+      <Email class="contact" locale={locale}>
+        {t("nav.email")} <Arrow direction="out" />
+      </Email>
+    </div>
+    <div class="mobile">
+      <NavMenu>
+        <Fragment slot="label">
+          {t("nav.menu")}
+          <svg
+            width="17"
+            height="17"
+            aria-hidden="true"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6">
+            <path d="M1 7h18M1 13h18" />
+          </svg>
+        </Fragment>
+        {(["about", "history", "writing"] as const).map((key) => (
+          <a href={route(key, locale)} aria-current={current === key ? "page" : undefined}>
+            {t(`nav.${key}`)}
+          </a>
+        ))}
+        <Email class="contact" locale={locale}>
+          {t("nav.email")} <Arrow direction="out" />
+        </Email>
+      </NavMenu>
+    </div>
+  </nav>
+  <LangSwitch locale={locale} alternates={alternates} class="site-header__lang" />
+</header>
+
+<style>
+  .site-header {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: clamp(20px, 2.4vw, 34px);
+    min-height: clamp(74px, 11svh, 100px);
+    padding: env(safe-area-inset-top) var(--gutter) 0;
+    font-size: clamp(15px, 1.2vw, 17px);
+    letter-spacing: -0.018em;
+  }
+  .site-head {
+    position: absolute;
+    inset: 0 0 auto;
+    pointer-events: none;
+    transition:
+      opacity 0.3s ease,
+      visibility 0.3s;
+  }
+  :global(.thread-on) .site-head {
+    position: fixed;
+  }
+  :global(.thread-past) .site-head {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .site-header__mark,
+  .site-header__nav > a,
+  .desktop :global(a),
+  .site-header :global(.site-header__lang) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    pointer-events: auto;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .site-header .site-header__mark {
+    margin-right: auto;
+    gap: 14px;
+    font-size: 19px;
+    font-weight: 510;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+  .site-header__mark svg {
+    filter: drop-shadow(0 0 8px #fff3);
+  }
+  .site-head [data-dock] {
+    opacity: 0;
+  }
+  .site-header__nav,
+  .desktop {
+    display: flex;
+    align-items: center;
+    gap: inherit;
+  }
+  .site-header__nav > a,
+  .desktop a {
+    color: #d8d6d1;
+  }
+  .site-header__nav a:is(:hover, [aria-current]) {
+    color: white;
+    text-decoration: underline;
+    text-underline-offset: 8px;
+    text-decoration-color: var(--hair-strong);
+  }
+  .site-header :global(.contact .email__addr) {
+    display: none;
+  }
+  .site-header :global(.site-header__lang) {
+    color: var(--text-2);
+    font: 14px var(--font-mono);
+  }
+  .site-header :global(.site-header__lang)::before {
+    content: "";
+    width: 1px;
+    height: 24px;
+    background: var(--hair-strong);
+    margin-right: 18px;
+  }
+  .mobile {
+    display: none;
+  }
+  @media (max-width: 930px) {
+    .site-header {
+      min-height: calc(74px + env(safe-area-inset-top));
+      gap: 20px;
+    }
+    .site-header__mark svg {
+      width: 23px;
+      height: 23px;
+    }
+    .desktop,
+    .site-header__mark span {
+      display: none;
+    }
+    .mobile {
+      display: block;
+    }
+    .site-header :global(.site-header__lang)::before {
+      margin-right: 9px;
+    }
+  }
+  @media (max-height: 590px) {
+    .site-header {
+      min-height: calc(54px + env(safe-area-inset-top));
+    }
+  }
+</style>

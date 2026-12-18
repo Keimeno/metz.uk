@@ -1,158 +1,126 @@
 ---
-// The footer on every page: how to reach him, where else he is, the rest of the site.
 import { PERSON } from "../../data/person";
 import { route, rssPath, type Alternates, type Locale } from "../../i18n/routes";
 import { useT } from "../../i18n/ui";
 import LangSwitch from "./LangSwitch.astro";
 import Email from "../ui/Email.astro";
+import Arrow from "../ui/Arrow.astro";
+import Mark from "../ui/Mark.astro";
 
-interface Props {
-  locale: Locale;
-  alternates: Alternates | null;
-}
-
+interface Props { locale: Locale; alternates: Alternates | null }
 const { locale, alternates } = Astro.props;
 const t = useT(locale);
+const de = locale==="de";
 const year = new Date().getFullYear();
 ---
-
 <footer class="site-footer">
-  <div class="site-footer__inner">
-    <div class="site-footer__contact">
-      <p class="site-footer__name">Constantin Metz</p>
-      <p class="site-footer__role">{t("site.role")}</p>
-      <Email class="site-footer__email" locale={locale} />
+  <div class="wrap">
+    <div class="site-footer__inner">
+      <div class="reach">
+        <p>{de ? "Kontakt":"Get in touch"}</p>
+        <div class="address">
+          <Email class="site-footer__email" locale={locale} />
+          <button class="copy" aria-label={de?"E-Mail-Adresse kopieren":"Copy email address"} hidden>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+              <rect x="8" y="8" width="12" height="13" rx="2" />
+              <path d="M5 16H4a1 1 0 0 1-1-1V5q0-2 2-2h10a1 1 0 0 1 1 1v1" />
+            </svg>
+            <span role="status" data-copied={de?"Kopiert":"Copied"} data-failed={de?"Kopieren fehlgeschlagen":"Copy failed"}></span>
+          </button>
+        </div>
+      </div>
+      <a href="#top" class="back" aria-label={t("home.toTop")} title={t("home.toTop")}><Arrow direction="down"/></a>
     </div>
     <nav class="site-footer__cols" aria-label={t("footer.site")}>
-      <div>
-        <p class="eyebrow">{t("footer.elsewhere")}</p>
-        <ul>
-          {
-            PERSON.profiles.map((p) => (
-              <li>
-                <a href={p.href} rel="me noopener">
-                  {p.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
+      <a class="wordmark" href={route("home",locale)}><Mark />{PERSON.name}</a>
+      <div class="social">
+        {PERSON.profiles.map((profile)=><a href={profile.href} rel="me noopener">{profile.label}<Arrow direction="out"/></a>)}
       </div>
-      <div>
-        <p class="eyebrow">{t("footer.site")}</p>
-        <ul>
-          <li><a href={route("work", locale)}>{t("nav.work")}</a></li>
-          <li><a href={route("about", locale)}>{t("nav.about")}</a></li>
-          <li><a href={route("history", locale)}>{t("nav.history")}</a></li>
-          <li><a href={route("writing", locale)}>{t("nav.writing")}</a></li>
-        </ul>
+      <div class="sections">
+        {(["work","about","history","writing"] as const).map(key=><a href={route(key,locale)}>{t(`nav.${key}`)}</a>)}
+        <a href={route("thread",locale)}>{de?"Der Thread":"The Thread"}</a>
       </div>
     </nav>
-  </div>
-  <div class="site-footer__base">
-    <span>© {year} Constantin Metz</span>
-    <span class="site-footer__legal">
-      <a href={route("imprint", locale)}>{t("footer.imprint")}</a>
-      <a href={route("privacy", locale)}>{t("footer.privacy")}</a>
-      <a href={rssPath(locale)}>{t("footer.rss")}</a>
-      <LangSwitch locale={locale} alternates={alternates} size="long" />
-    </span>
+    <div class="site-footer__base">
+      <span>© {year} {PERSON.name}</span>
+      <span class="site-footer__legal">
+        <a href={route("imprint", locale)}>{t("footer.imprint")}</a>
+        <a href={route("privacy", locale)}>{t("footer.privacy")}</a>
+        <a href={rssPath(locale)}>{t("footer.rss")}</a>
+        <LangSwitch locale={locale} alternates={alternates} size="long" />
+      </span>
+    </div>
   </div>
 </footer>
-
+<script>
+  const copy = document.querySelector<HTMLButtonElement>(".copy")!;
+  if (navigator.clipboard) {
+    copy.hidden = false;
+    const message = copy.querySelector("span")!;
+    let clear: number;
+    copy.addEventListener("click", async e=>{
+      if(!e.isTrusted) return;
+      const addr = document.querySelector<HTMLElement>(".site-footer [data-u]")!;
+      const reverse = (s:string)=>[...s].reverse().join("");
+      const {u,h} = addr.dataset;
+      if(!u||!h) return;
+      try {
+        await navigator.clipboard.writeText(reverse(u)+"@"+reverse(h));
+        message.textContent = message.dataset.copied!;
+      } catch {
+        message.textContent = message.dataset.failed!;
+      }
+      clearTimeout(clear);
+      clear = window.setTimeout(()=>message.textContent="",2200);
+    });
+  }
+</script>
 <style>
   .site-footer {
-    position: relative;
-    width: 100%;
-    max-width: var(--page-max);
-    margin: 0 auto;
-    padding: 0 var(--gutter) calc(28px + env(safe-area-inset-bottom));
+    --paper:#fbf6ef;
+    --faint:#b7b2aa;
+    --rule:#faf5eb35;
+    background:#191816;
+    color:var(--paper);
+    position:relative;
+    padding:clamp(60px,7vw,98px) 0 calc(32px + env(safe-area-inset-bottom));
   }
-  .site-footer__inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    gap: 48px var(--gutter);
-    padding: 72px 0 64px;
-    border-top: 1px solid var(--hair);
+  .site-footer__inner,.site-footer__cols,.site-footer__base,.site-footer__legal,.sections,.social,.address { display:flex; align-items:center; gap:16px 28px; }
+  .site-footer__inner,.site-footer__cols,.site-footer__base {justify-content:space-between;}
+  .site-footer__inner {align-items:end; margin-bottom:clamp(55px,7vw,100px);}
+  .address {gap:clamp(10px,2.1vw,36px);}
+  .reach p { margin:0 0 18px; font-size:clamp(18px,1.65vw,25px); letter-spacing:-.02em; }
+  .site-footer__email {font-size:clamp(36px,6.45vw,98px); line-height:1.04; letter-spacing:-.064em; font-weight:500; text-decoration:none;}
+  button, .back { border:1px solid #fff6; border-radius:50%; color:var(--paper); cursor:pointer; padding:0; background:none; display:grid; place-items:center; transition:background .3s,color .3s; }
+  .copy {height:44px; width:44px; position:relative;}
+  .copy[hidden] {display:none;}
+  .copy span {position:absolute; top:110%; right:0; white-space:nowrap; font:14px var(--font-sans); color:var(--paper);}
+  .back {width:clamp(55px,6.45vw,98px); aspect-ratio:1; font-size:clamp(20px,2.5vw,36px); transform:rotate(180deg); color:var(--paper);}
+  .back:hover,button:hover {background:var(--paper); color:#191816;}
+  .site-footer__cols {padding:28px 0; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); flex-wrap:wrap; font-size:16px;}
+  .site-footer__cols a {display:inline-flex; align-items:center; gap:6px; letter-spacing:-.018em; min-height:44px;}
+  .social a :global(svg) {width:.9em;}
+  .site-footer__cols .wordmark {gap:12px; font-size:20px; letter-spacing:-.04em; font-weight:510;}
+  .wordmark :global(svg) {width:36px;}
+  .sections,.social,.site-footer__base,.site-footer__legal {flex-wrap:wrap;}
+  .site-footer__base {margin-top:24px;color:var(--faint);font-size:14px;}
+  .site-footer__legal {gap:12px 24px;}
+  .site-footer :global(.lang-switch) {color:inherit;}
+  .site-footer :global(a:not(.back)) {text-decoration:none;transition:color .25s;}
+  .site-footer :global(a:not(.back):hover) {color:#ff7345;}
+  @media(max-width:1100px){
+    .site-footer__cols{display:grid; grid-template-columns:repeat(2,auto); align-items:start;}
+    .wordmark{grid-column:1/-1;}
+    .sections,.social {align-items:start;gap:4px 24px;}
   }
-  .site-footer__name {
-    margin: 0;
-    font-size: clamp(28px, 3vw, 40px);
-    font-weight: 500;
-    letter-spacing: -0.035em;
-    line-height: 1.05;
-  }
-  .site-footer__role {
-    margin: 8px 0 28px;
-    color: var(--muted);
-  }
-  .site-footer__email {
-    font-size: clamp(17px, 1.5vw, 20px);
-    text-decoration: underline;
-    text-decoration-color: var(--hair-strong);
-    text-underline-offset: 6px;
-    transition: text-decoration-color 0.25s ease;
-  }
-  .site-footer__email:hover {
-    text-decoration-color: var(--text);
-  }
-  .site-footer__cols {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px;
-  }
-  .site-footer__cols ul {
-    display: grid;
-    gap: 10px;
-    margin: 14px 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  .site-footer__cols a {
-    color: var(--text-2);
-    text-decoration: none;
-    transition: color 0.25s ease;
-  }
-  .site-footer__cols a:hover {
-    color: var(--text);
-  }
-  .site-footer__base {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 12px 24px;
-    padding-top: 22px;
-    border-top: 1px solid var(--hair);
-    color: var(--muted);
-    font-size: 13px;
-  }
-  .site-footer__legal {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 20px;
-  }
-  .site-footer__legal a {
-    color: var(--muted);
-    text-decoration: none;
-    transition: color 0.25s ease;
-  }
-  .site-footer__legal a:hover {
-    color: var(--text);
-  }
-  @media (max-width: 720px) {
-    .site-footer__inner {
-      grid-template-columns: 1fr;
-      padding: 56px 0 48px;
-    }
-  }
-
-  /* Touch: stacked links sit 44 px apart, so each one's hit area is its own. */
-  @media (pointer: coarse), (max-width: 760px) {
-    .site-footer__cols ul {
-      gap: 22px;
-    }
-    .site-footer__legal {
-      gap: 14px 20px;
-    }
+  @media(max-width:760px){
+    .site-footer__inner {position:relative;}
+    .back {position:absolute;right:0;top:-8px;width:44px;}
+    .reach p {margin-bottom:28px;}
+    .site-footer__email {font-size:7.8vw;}
+    .site-footer__cols {grid-template-columns:1fr 1fr;gap:12px;}
+    .sections,.social {flex-direction:column;}
+    .site-footer__legal {gap:16px 22px;}
+    .site-footer__base {font-size:13px;gap:26px;}
   }
 </style>

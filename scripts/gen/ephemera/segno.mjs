@@ -3,7 +3,7 @@
 // the v1.1.0 release on 30 August 2020. Typed in IBM Plex Mono with a little typewriter
 // unevenness, stamped in violet.
 
-import { grain, INK_EDGE, page } from "./common.mjs";
+import { grain, INK_EDGE, page, random } from "./common.mjs";
 
 const VALIDATORS =
   `isAfter isAlpha isAlphanumeric isAscii isBIC isBase32 isBase64 isBefore isBoolean isBtcAddress

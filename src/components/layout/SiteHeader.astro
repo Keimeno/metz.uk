@@ -1,9 +1,9 @@
 ---
-import { MARK } from "../../assets/mark.mjs";
 import { route, type Alternates, type Locale, type RouteKey } from "../../i18n/routes";
 import { useT } from "../../i18n/ui";
 import Arrow from "../ui/Arrow.astro";
 import Email from "../ui/Email.astro";
+import Mark from "../ui/Mark.astro";
 import LangSwitch from "./LangSwitch.astro";
 import NavMenu from "./NavMenu.astro";
 
@@ -15,55 +15,38 @@ interface Props {
 const { locale, alternates, current } = Astro.props;
 const t = useT(locale);
 const home = current === "home";
+const contact = locale === "de" ? "Kontakt" : "Get in touch";
+const links = (["work","about","writing"] as const).map(key=>({
+  key, href: home && key === "work" ? "#work" : route(key, locale), label: t(`nav.${key}`)
+}));
 ---
 
-<header class:list={["site-header", { "site-head": home }]}>
-  <a
-    class="site-header__mark"
-    href={home ? "#main" : route("home", locale)}
-    aria-label={t("site.name")}>
-    <svg aria-hidden="true" width="45" height="30" viewBox="0 0 54 36" fill="currentColor">
-      <path d={MARK} />
-    </svg>
-    <span data-dock={home}>{t("site.name")}</span>
+<header class:list={["site-header", { "site-header--home":home }]}>
+  <a class="site-header__mark" href={route("home", locale)} aria-label={t("site.name")}>
+    <Mark />
   </a>
   <nav class="site-header__nav" aria-label={t("nav.label")}>
-    <a href={route("work", locale)} aria-current={current === "work" ? "page" : undefined}>
-      {t("nav.work")}
-    </a>
     <div class="desktop">
-      {(["about", "writing"] as const).map((key) => (
-        <a href={route(key, locale)} aria-current={current === key ? "page" : undefined}>
-          {t(`nav.${key}`)}
-        </a>
-      ))}
-      <Email class="contact" locale={locale}>
-        {t("nav.email")} <Arrow direction="out" />
-      </Email>
+      <div class="links">
+        {links.map(({key,href,label}) => (
+          <a href={href} aria-current={current === key ? "page" : undefined}>{label}</a>
+        ))}
+      </div>
+      <Email class="contact" locale={locale}>{contact} <Arrow direction="out" /></Email>
     </div>
     <div class="mobile">
       <NavMenu>
         <Fragment slot="label">
           {t("nav.menu")}
-          <svg
-            width="17"
-            height="17"
-            aria-hidden="true"
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6">
-            <path d="M1 7h18M1 13h18" />
+          <svg width="22" height="20" aria-hidden="true" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M1 7h20M1 13h20"/>
           </svg>
         </Fragment>
-        {(["about", "history", "writing"] as const).map((key) => (
-          <a href={route(key, locale)} aria-current={current === key ? "page" : undefined}>
-            {t(`nav.${key}`)}
-          </a>
+        {links.map(({key,href,label}) => (
+          <a href={href} aria-current={current === key ? "page" : undefined}>{label}</a>
         ))}
-        <Email class="contact" locale={locale}>
-          {t("nav.email")} <Arrow direction="out" />
-        </Email>
+        <a href={route("history", locale)}>{t("nav.history")}</a>
+        <Email class="contact" locale={locale}>{contact} <Arrow direction="out" /></Email>
       </NavMenu>
     </div>
   </nav>
@@ -76,109 +59,70 @@ const home = current === "home";
     z-index: 10;
     display: flex;
     align-items: center;
-    gap: clamp(20px, 2.4vw, 34px);
-    min-height: clamp(74px, 11svh, 100px);
-    padding: env(safe-area-inset-top) var(--gutter) 0;
-    font-size: clamp(15px, 1.2vw, 17px);
-    letter-spacing: -0.018em;
+    gap: clamp(20px, 2.2vw, 40px);
+    padding: calc(env(safe-area-inset-top) + clamp(18px, 3.65svh, 52px)) var(--edge);
+    font-size: clamp(15px, 1.15vw, 19px);
+    letter-spacing: -.025em;
+    font-weight: 500;
   }
-  .site-head {
-    position: absolute;
-    inset: 0 0 auto;
-    pointer-events: none;
-    transition:
-      opacity 0.3s ease,
-      visibility 0.3s;
-  }
-  :global(.thread-on) .site-head {
-    position: fixed;
-  }
-  :global(.thread-past) .site-head {
-    opacity: 0;
-    visibility: hidden;
-  }
-  .site-header__mark,
-  .site-header__nav > a,
-  .desktop :global(a),
-  .site-header :global(.site-header__lang) {
+  .site-header--home { position: absolute; inset: 0 0 auto; }
+  .site-header :global(a) {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
     min-height: 44px;
-    pointer-events: auto;
     text-decoration: none;
-    transition: color 0.2s ease;
   }
-  .site-header .site-header__mark {
-    margin-right: auto;
-    gap: 14px;
-    font-size: 19px;
-    font-weight: 510;
-    letter-spacing: -0.03em;
-    white-space: nowrap;
-  }
-  .site-header__mark svg {
-    filter: drop-shadow(0 0 8px #fff3);
-  }
-  .site-head [data-dock] {
-    opacity: 0;
-  }
-  .site-header__nav,
-  .desktop {
+  .site-header__mark { margin-right: auto; }
+  .site-header__mark :global(svg) { width: clamp(45px, 3.6vw, 64px); height:auto; transition:transform .35s ease; }
+  .site-header__mark:hover :global(svg) { transform: translateY(-2px); }
+  .links {
+    position: absolute;
+    top: calc(50% + env(safe-area-inset-top)/2);
+    left: 50%;
+    transform: translate(-50%, -50%);
     display: flex;
-    align-items: center;
-    gap: inherit;
+    gap: clamp(28px, 3.2vw, 60px);
   }
-  .site-header__nav > a,
-  .desktop a {
-    color: #d8d6d1;
+  .links a { position: relative; }
+  .links a::before {
+    content: "";
+    position:absolute;
+    inset:auto 0 7px;
+    height:1.5px;
+    background:currentColor;
+    transform:scaleX(0);
+    transform-origin: right;
+    transition:transform .35s cubic-bezier(.25,.8,.2,1);
   }
-  .site-header__nav a:is(:hover, [aria-current]) {
-    color: white;
-    text-decoration: underline;
-    text-underline-offset: 8px;
-    text-decoration-color: var(--hair-strong);
-  }
-  .site-header :global(.contact .email__addr) {
-    display: none;
-  }
+  .links a:is(:hover, [aria-current])::before { transform:scaleX(1); transform-origin:left; }
+  .site-header__nav { order: 2; }
   .site-header :global(.site-header__lang) {
     color: var(--text-2);
-    font: 14px var(--font-mono);
+    font-weight: 520;
+    font-size: .86em;
   }
-  .site-header :global(.site-header__lang)::before {
-    content: "";
-    width: 1px;
-    height: 24px;
-    background: var(--hair-strong);
-    margin-right: 18px;
+  .site-header :global(.site-header__lang:hover) { color:var(--tint); }
+  .desktop :global(a.contact) {
+    gap: 14px;
+    background: var(--text);
+    color: var(--ink);
+    border-radius: 100px;
+    font-size: .94em;
+    line-height: 1;
+    padding: .92em 1.38em;
+    transition: background .3s;
   }
-  .mobile {
-    display: none;
+  .site-header :global(.contact .email__addr) { display:none; }
+  .desktop :global(.contact:hover) { background:#b5380e; }
+  .desktop :global(.contact svg) { transition:transform .3s; stroke-width:2; }
+  .desktop :global(.contact:hover svg) { transform:translate(2px,-2px); }
+  .mobile { display:none; }
+  @media (max-width: 800px) {
+    .site-header { padding-block:calc(env(safe-area-inset-top) + 15px) 15px; gap:26px; }
+    .desktop { display:none; }
+    .mobile { display:block; }
+    .site-header__mark :global(svg) { width:40px; }
+    .site-header :global(.nav-menu__list a){ display:flex; }
   }
-  @media (max-width: 930px) {
-    .site-header {
-      min-height: calc(74px + env(safe-area-inset-top));
-      gap: 20px;
-    }
-    .site-header__mark svg {
-      width: 36px;
-      height: 24px;
-    }
-    .desktop,
-    .site-header__mark span {
-      display: none;
-    }
-    .mobile {
-      display: block;
-    }
-    .site-header :global(.site-header__lang)::before {
-      margin-right: 9px;
-    }
-  }
-  @media (max-height: 590px) {
-    .site-header {
-      min-height: calc(54px + env(safe-area-inset-top));
-    }
-  }
+  @media(max-height:500px) { .site-header { padding-block:8px; } }
 </style>

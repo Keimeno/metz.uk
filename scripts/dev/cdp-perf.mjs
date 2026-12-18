@@ -20,7 +20,7 @@ const send = (method, params = {}) => new Promise((r) => { const i = ++id; pendi
 await send("Page.enable");
 await send("Emulation.setDeviceMetricsOverride", { width: +w, height: +h, deviceScaleFactor: +dpr, mobile: mobile === "1" });
 for (const t of times) {
-  await send("Page.navigate", { url: `${process.env.BASE ?? "http://localhost:4322/"}?hold=${t}` });
+  await send("Page.navigate", { url: `${process.env.BASE ?? "http://localhost:4322/thread/"}?hold=${t}` });
   await sleep(4000);
   const r = await send("Runtime.evaluate", { awaitPromise: true, returnByValue: true, expression: `new Promise(res => {
     const ts = []; let last = performance.now();

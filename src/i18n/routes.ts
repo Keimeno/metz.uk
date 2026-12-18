@@ -7,6 +7,7 @@ export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";
 
 export const ROUTES = {
+  thread: { en: "/thread/", de: "/de/thread/" },
   home: { en: "/", de: "/de/" },
   work: { en: "/work/", de: "/de/projekte/" },
   about: { en: "/about/", de: "/de/ueber-mich/" },

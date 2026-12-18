@@ -11,12 +11,11 @@ import sharp from "sharp";
 import { fromRoot, publicFileExists } from "./files";
 import { OG_HEIGHT, OG_WIDTH, type OgCard } from "./og";
 
-const INK = "#0B0B0C";
-const TEXT = "#EDEBE6";
-const TEXT_2 = "#C8C5BE";
-const MUTED = "#8C8A85";
-/** The four stations' colours, in thread order (src/data/projects.ts). */
-const STATION_TINTS = ["#34d07f", "#ffbd52", "#ff6b57", "#b9a9ff"];
+const INK = "#fbf6ef";
+const TEXT = "#191816";
+const TEXT_2 = "#44413d";
+const MUTED = "#67625c";
+const ACCENT = "#ee481a";
 const PAD_X = 80;
 const PAD_Y = 68;
 /** The stills are 1800 × 1126; on the card they sit right of the text, their edges masked off. */
@@ -49,6 +48,12 @@ function loadFonts(): SatoriOptions["fonts"] {
       name: "Geist",
       data: file("geist", `geist-${subset}-500-normal.woff`),
       weight: 500 as const,
+      style: "normal" as const,
+    },
+    {
+      name: "Geist",
+      data: file("geist", `geist-${subset}-600-normal.woff`),
+      weight: 600 as const,
       style: "normal" as const,
     },
     {
@@ -117,44 +122,25 @@ const rgba = (hex: string, alpha: number) => {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 };
 
-/** A point on a cubic Bézier. */
-const bezier = (p: number[][], t: number) =>
-  [0, 1].map(
-    (k) =>
-      (1 - t) ** 3 * p[0][k] +
-      3 * (1 - t) ** 2 * t * p[1][k] +
-      3 * (1 - t) * t ** 2 * p[2][k] +
-      t ** 3 * p[3][k]
-  );
+// Use the very same panorama as the landing page. Satori needs a JPEG or PNG.
+let summit:Promise<string> | undefined;
+async function panorama() {
+  summit ??= sharp(fromRoot("public","media","alpine","summit.webp")).resize(OG_WIDTH)
+    .jpeg({quality:90}).toBuffer().then(img=>"data:image/jpeg;base64,"+img.toString("base64"));
+  return h("img", {position:"absolute",bottom:0,left:0},undefined,{
+    src:await summit, width:OG_WIDTH, height:546
+  });
+}
 
-/** The thread: a glowing line rising through the right of the card, clear of the text. Dots mark stations. */
-function threadSvg(color: string, dots: { t: number; color: string }[]): string {
-  const a = [
-    [780, 700],
-    [880, 600],
-    [880, 470],
-    [975, 405],
-  ];
-  const b = [
-    [975, 405],
-    [1080, 335],
-    [1150, 300],
-    [1250, 70],
-  ];
-  const d = `M${a[0]} C${a[1]} ${a[2]} ${a[3]} C${b[1]} ${b[2]} ${b[3]}`;
-  const at = (t: number) => (t < 0.5 ? bezier(a, t * 2) : bezier(b, t * 2 - 1));
-  const dot = (t: number, c: string, r: number) => {
-    const [x, y] = at(t);
-    return `<circle cx="${x}" cy="${y}" r="${r * 3}" fill="${c}" opacity="0.4" filter="url(#wide)"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
-  };
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_WIDTH}" height="${OG_HEIGHT}" viewBox="0 0 ${OG_WIDTH} ${OG_HEIGHT}">
-<defs><filter id="wide" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
-<filter id="near" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>
-<path d="${d}" fill="none" stroke="${color}" stroke-width="14" stroke-linecap="round" opacity="0.22" filter="url(#wide)"/>
-<path d="${d}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" opacity="0.6" filter="url(#near)"/>
-<path d="${d}" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.9"/>
-${dots.map((p) => dot(p.t, p.color, 5)).join("")}
-</svg>`;
+async function homeCard(card:OgCard):Promise<El>{
+  return h("div",{
+    display:"flex",position:"relative",flexDirection:"column",alignItems:"center",
+    color:TEXT,fontFamily:"Geist",paddingTop:45,width:OG_WIDTH,height:OG_HEIGHT,background:INK,
+  },[
+    await panorama(),
+    h("div",{fontSize:126,fontWeight:600,letterSpacing:"-.06em",lineHeight:1},card.title),
+    h("div",{fontSize:28,fontWeight:500,letterSpacing:"-.03em",marginTop:18},card.eyebrow)
+  ]);
 }
 
 /** Big for a word, smaller for a sentence. */
@@ -162,7 +148,8 @@ const titleSize = (title: string) =>
   title.length <= 16 ? 104 : title.length <= 30 ? 80 : title.length <= 52 ? 64 : 54;
 
 async function tree(card: OgCard): Promise<El> {
-  const tint = card.tint ?? TEXT;
+  if (card.home) return homeCard(card);
+  const tint = ACCENT;
   const image = card.station ? await still(card.station) : null;
   const box = !image && card.paper ? paperBox(card.paper) : null;
   const paper = box && card.paper ? await paperImage(card.paper, box.width, box.height) : null;
@@ -199,7 +186,7 @@ async function tree(card: OgCard): Promise<El> {
                 position: "absolute",
                 top: (OG_HEIGHT - STILL_H) / 2,
                 right: -210,
-                maskImage: "radial-gradient(closest-side, black 55%, transparent 100%)",
+                borderRadius: 16,
               },
               undefined,
               { src: image, width: STILL_W, height: STILL_H }
@@ -214,24 +201,8 @@ async function tree(card: OgCard): Promise<El> {
             }),
           ]
         : [
-            h("div", {
-              position: "absolute",
-              top: 0,
-              left: 0,
-              width: OG_WIDTH,
-              height: OG_HEIGHT,
-              backgroundImage: `radial-gradient(circle at 78% 46%, ${rgba(tint, card.tint ? 0.16 : 0.08)} 0%, ${rgba(tint, 0)} 52%)`,
-            }),
-            h("img", { position: "absolute", top: 0, left: 0 }, undefined, {
-              src: `data:image/svg+xml;base64,${Buffer.from(
-                threadSvg(
-                  tint,
-                  card.home ? STATION_TINTS.map((color, i) => ({ t: 0.3 + i * 0.16, color })) : []
-                )
-              ).toString("base64")}`,
-              width: OG_WIDTH,
-              height: OG_HEIGHT,
-            }),
+            await panorama(),
+            h("div",{position:"absolute",inset:0,width:OG_WIDTH,height:OG_HEIGHT,backgroundImage:`linear-gradient(90deg, ${INK} 0%, ${INK} 40%, ${rgba(INK,0.86)} 56%, ${rgba(INK,0)} 90%)`})
           ];
 
   const eyebrow = h("div", { display: "flex", alignItems: "center", gap: 16 }, [
@@ -240,7 +211,7 @@ async function tree(card: OgCard): Promise<El> {
       height: 10,
       borderRadius: 10,
       background: tint,
-      boxShadow: `0 0 14px ${tint}`,
+
     }),
     h(
       "div",
@@ -260,8 +231,8 @@ async function tree(card: OgCard): Promise<El> {
       "div",
       {
         fontSize: titleSize(card.title),
-        fontWeight: 500,
-        letterSpacing: "-0.045em",
+        fontWeight: 600,
+        letterSpacing: "-0.055em",
         lineHeight: 1.02,
         color: TEXT,
       },
@@ -273,7 +244,7 @@ async function tree(card: OgCard): Promise<El> {
       marginTop: 30,
       borderRadius: 3,
       background: tint,
-      boxShadow: `0 0 18px ${tint}`,
+
     }),
     ...(card.subtitle
       ? [
@@ -297,15 +268,7 @@ async function tree(card: OgCard): Promise<El> {
   // The name, then the address; the right of the card is the picture's.
   const address = `metz.uk${card.path.replace(/\/$/, "")}`;
   const footer = h("div", { display: "flex", alignItems: "baseline", gap: 22 }, [
-    ...(card.home
-      ? []
-      : [
-          h(
-            "div",
-            { fontSize: 28, fontWeight: 500, letterSpacing: "-0.02em", color: TEXT },
-            "Constantin Metz"
-          ),
-        ]),
+    h("div", { fontSize:28, fontWeight:500,letterSpacing:"-0.02em",color:TEXT }, "Constantin Metz"),
     h("div", { fontFamily: "Geist Mono", fontSize: 20, letterSpacing: 0.5, color: MUTED }, address),
   ]);
 

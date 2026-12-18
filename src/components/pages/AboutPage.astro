@@ -27,14 +27,14 @@ const copy = {
     title: "About Constantin Metz · Software engineer in Munich",
     description:
       "Constantin Metz is a self-taught software engineer from Munich. He builds products end to end, from simulation engines to interfaces and launch films.",
-    lead: "Constantin Metz is a self-taught software engineer from Munich. He builds products end to end: the engine, the interface, the infrastructure underneath, and the film that launches them.",
+    lead: "I'm a self-taught software engineer in Munich. I build the engine, design the interface, and sometimes make the launch film, too.",
     portraitAlt: "Portrait of Constantin Metz in a dark coat, in front of a Roman stone arch",
   },
   de: {
     title: "Über Constantin Metz · Softwareentwickler in München",
     description:
       "Constantin Metz ist autodidaktischer Softwareentwickler aus München. Er baut Produkte von Anfang bis Ende, von Simulations-Engines bis zu Oberflächen und Launch-Filmen.",
-    lead: "Constantin Metz ist ein autodidaktischer Softwareentwickler aus München. Er baut Produkte von Anfang bis Ende: die Engine, die Oberfläche, die Infrastruktur darunter und den Film, mit dem sie starten.",
+    lead: "Ich bin Autodidakt und Softwareentwickler in München. Ich baue die Engine, gestalte die Oberfläche und mache manchmal auch den Film zum Launch.",
     portraitAlt: "Porträt von Constantin Metz im dunklen Mantel vor einem römischen Steinbogen",
   },
 }[locale];
@@ -249,11 +249,12 @@ const copy = {
   }
   .portrait {
     grid-area: portrait;
+    view-transition-name: portrait;
     align-self: end;
     margin: clamp(56px, 12vh, 140px) 0 clamp(40px, 7vh, 72px);
     aspect-ratio: 4 / 5;
     overflow: hidden;
-    border-radius: 22px;
+    border-radius: 12px;
     background: var(--ink-2);
   }
   .portrait img {
