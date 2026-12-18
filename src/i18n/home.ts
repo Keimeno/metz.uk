@@ -88,10 +88,10 @@ export interface HomeCopy {
 const en: HomeCopy = {
   title: "Constantin Metz · Software engineer in Munich",
   description:
-    "Constantin Metz is a self-taught software engineer in Munich. Zenarios, Undercurrent, PaperScores and more: products built end to end, from the engine to the launch.",
+    "Constantin Metz is a self-taught software engineer in Munich who builds software that answers hard questions: Zenarios, Undercurrent, PaperScores and more.",
   intro: {
     kicker: "Software engineer · Munich",
-    lede: "I design and build software, from the engine to the launch film.",
+    lede: "I build software that answers hard questions.",
     hint: "Scroll",
   },
   chapters: {
@@ -196,10 +196,10 @@ const en: HomeCopy = {
 const de: HomeCopy = {
   title: "Constantin Metz · Softwareentwickler in München",
   description:
-    "Constantin Metz ist autodidaktischer Softwareentwickler in München. Zenarios, Undercurrent, PaperScores und mehr: Produkte von der Engine bis zum Launch.",
+    "Constantin Metz ist autodidaktischer Softwareentwickler in München und baut Software, die schwierige Fragen beantwortet: Zenarios, Undercurrent, PaperScores und mehr.",
   intro: {
     kicker: "Softwareentwickler · München",
-    lede: "Ich entwerfe und entwickle Software, von der Engine bis zum Launchfilm.",
+    lede: "Ich baue Software, die schwierige Fragen beantwortet.",
     hint: "Scrollen",
   },
   chapters: {
