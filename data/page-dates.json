@@ -1,6 +1,6 @@
 {
   "about": "First and last commit of each file, for builds without the git history (src/lib/dates.ts). Written by `npm run gen:dates`; don't edit by hand.",
-  "commit": "f21d10f1f14117ceca42334ff1b4d4af2710a849",
+  "commit": "b49a4393aa0396b0518c3b89407763293cf3b93c",
   "files": {
     ".gitignore": {
       "created": "2026-07-17T18:42:18.000Z",
@@ -24,8 +24,8 @@
     },
     "README.md": {
       "created": "2026-07-17T18:42:18.000Z",
-      "modified": "2026-12-18T13:21:53.000Z",
-      "blob": "6a8d9955bd24ade72aa4dc57523555ec8cacdd61"
+      "modified": "2026-12-18T13:48:26.000Z",
+      "blob": "c64efa74c5dcc0f6b3fde419c783edc1902a4e58"
     },
     "SEO-GEO-PLAN.md": {
       "created": "2026-10-16T20:58:53.000Z",
@@ -134,8 +134,8 @@
     },
     "public/apple-touch-icon.png": {
       "created": "2026-10-15T19:37:06.000Z",
-      "modified": "2026-10-16T21:09:41.000Z",
-      "blob": "a66319ec35c7365b8046356f843fc3c8a6174a2a"
+      "modified": "2026-12-18T13:48:26.000Z",
+      "blob": "54f058afbdf91937e1d0e43e03d4a37285d691c6"
     },
     "public/constantin-metz.jpg": {
       "created": "2026-10-13T18:47:38.000Z",
@@ -144,28 +144,28 @@
     },
     "public/favicon.ico": {
       "created": "2026-10-15T19:37:06.000Z",
-      "modified": "2026-10-16T21:09:41.000Z",
-      "blob": "5a942328829bb358b5c3fc4be13d72b188309695"
+      "modified": "2026-12-18T13:48:26.000Z",
+      "blob": "600fa2c55ef5b8d0524f658cc673e300f2cbaf53"
     },
     "public/favicon.svg": {
       "created": "2026-07-17T18:42:18.000Z",
-      "modified": "2026-10-16T21:09:41.000Z",
-      "blob": "50e20c05ff619784e49a503cc4a4ce3c6b535e76"
+      "modified": "2026-12-18T13:48:26.000Z",
+      "blob": "153eaa8ae3fab5fded980313c6f540004447e8eb"
     },
     "public/icon-192.png": {
       "created": "2026-10-15T19:37:06.000Z",
-      "modified": "2026-10-16T21:09:41.000Z",
-      "blob": "64aaccff0d8cbb3a6e58aa8a7ac3fcc701f5f658"
+      "modified": "2026-12-18T13:48:26.000Z",
+      "blob": "df34bdb0e317e91257fb814149234c53b58e61e5"
     },
     "public/icon-512.png": {
       "created": "2026-10-15T19:37:06.000Z",
-      "modified": "2026-10-16T21:09:41.000Z",
-      "blob": "46e34b536167ff1f94f8e9016706c3ab2c56b17c"
+      "modified": "2026-12-18T13:48:26.000Z",
+      "blob": "42928af5adc7d6f85f8a94000c2ea62efc0992af"
     },
     "public/icon-maskable-512.png": {
       "created": "2026-10-16T21:09:41.000Z",
-      "modified": "2026-10-16T21:09:41.000Z",
-      "blob": "26ca26536acd118c9d308e1f70e21c069ab06f89"
+      "modified": "2026-12-18T13:48:26.000Z",
+      "blob": "ee83cd169890466312dbfbcaae4f4faa8287df71"
     },
     "public/media/constantin-metz-16x9.jpg": {
       "created": "2026-10-16T20:58:52.000Z",
@@ -454,8 +454,8 @@
     },
     "public/site.webmanifest": {
       "created": "2026-10-15T19:37:06.000Z",
-      "modified": "2026-10-16T21:09:41.000Z",
-      "blob": "f3ee487b3df77547300597e378acaa1bb4b4d5b9"
+      "modified": "2026-12-18T13:48:26.000Z",
+      "blob": "018022e93a6c5d64b81097f36aa5a3cd78ae15eb"
     },
     "scripts/build/post-build.mjs": {
       "created": "2026-10-15T20:24:51.000Z",
@@ -519,8 +519,8 @@
     },
     "scripts/gen/icons.mjs": {
       "created": "2026-10-15T19:37:06.000Z",
-      "modified": "2026-10-16T21:09:41.000Z",
-      "blob": "f07621e84a53a4b44dba6a4e7ebcf299b2f4008c"
+      "modified": "2026-12-18T13:48:26.000Z",
+      "blob": "ecd2d313d40d5fba36fcd6852bee119461c6bbef"
     },
     "scripts/gen/old-site.mjs": {
       "created": "2026-10-18T22:00:05.000Z",
@@ -597,6 +597,11 @@
       "modified": "2026-10-15T19:02:17.000Z",
       "blob": "3f3c5edeefdedc29fa94be821191c3d350f7a060"
     },
+    "src/assets/mark.mjs": {
+      "created": "2026-12-18T13:48:26.000Z",
+      "modified": "2026-12-18T13:48:26.000Z",
+      "blob": "d431fc566c04431e7a23338b8c0f33aae75c2cf8"
+    },
     "src/components/case/Shot.astro": {
       "created": "2026-12-18T12:49:27.000Z",
       "modified": "2026-12-18T12:49:27.000Z",
@@ -654,8 +659,8 @@
     },
     "src/components/layout/SiteHeader.astro": {
       "created": "2026-09-19T09:14:52.000Z",
-      "modified": "2026-12-17T10:58:56.000Z",
-      "blob": "b62e5a1ecf0b6c92dbbcc2db1446c3aed2b37da2"
+      "modified": "2026-12-18T13:48:26.000Z",
+      "blob": "68b5039f069d98ae181d1cfcd19ab5fcfd49e0d5"
     },
     "src/components/pages/AboutPage.astro": {
       "created": "2026-10-04T10:31:58.000Z",
@@ -914,8 +919,8 @@
     },
     "src/layouts/Base.astro": {
       "created": "2026-09-16T19:04:18.000Z",
-      "modified": "2026-12-18T13:29:14.000Z",
-      "blob": "1e28136262e848b35311386fc01b781090e3bdb5"
+      "modified": "2026-12-18T13:48:26.000Z",
+      "blob": "1d9bd780a527ac7c3a31f361c19bc8b21e778807"
     },
     "src/layouts/Page.astro": {
       "created": "2026-09-19T09:14:52.000Z",
