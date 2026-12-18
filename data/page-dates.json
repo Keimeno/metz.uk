@@ -1,6 +1,6 @@
 {
   "about": "First and last commit of each file, for builds without the git history (src/lib/dates.ts). Written by `npm run gen:dates`; don't edit by hand.",
-  "commit": "9221dbcda3acdbb7e22a0613206097db139e0591",
+  "commit": "1c2a353fbb198118141be3d5f6962a3152d4b395",
   "files": {
     ".gitignore": {
       "created": "2026-07-17T18:42:18.000Z",
@@ -264,8 +264,8 @@
     },
     "scripts/verify-browser.mjs": {
       "created": "2026-10-15T21:31:02.000Z",
-      "modified": "2026-12-17T10:58:56.000Z",
-      "blob": "95ffb1cc234824506a38beea10fc9f46f0aee20c"
+      "modified": "2026-12-18T10:31:26.000Z",
+      "blob": "c5287e046ae163c378934237d1f350e345a4d1bc"
     },
     "scripts/verify-dist.mjs": {
       "created": "2026-10-08T18:49:15.000Z",
@@ -304,8 +304,8 @@
     },
     "src/components/home/Thread.astro": {
       "created": "2026-10-03T13:47:21.000Z",
-      "modified": "2026-12-17T10:58:56.000Z",
-      "blob": "5c216e5cd5cf1955008bb2c671939b6c2a4343d1"
+      "modified": "2026-12-18T10:31:26.000Z",
+      "blob": "c26ab8e4a9307d42cf2510bda7efaacf9d64e017"
     },
     "src/components/layout/LangSwitch.astro": {
       "created": "2026-09-19T09:14:52.000Z",
@@ -369,8 +369,8 @@
     },
     "src/components/ui/Email.astro": {
       "created": "2026-10-13T20:14:05.000Z",
-      "modified": "2026-10-18T20:54:11.000Z",
-      "blob": "5a0e8b73653988ea851e974a2b68bc6c25613ad8"
+      "modified": "2026-12-18T10:31:26.000Z",
+      "blob": "b8ca070a70289cb669a1f37685407017341a63b3"
     },
     "src/content.config.ts": {
       "created": "2026-08-01T09:04:57.000Z",
@@ -379,13 +379,13 @@
     },
     "src/content/posts/how-the-thread-works/de.mdx": {
       "created": "2026-10-13T17:26:14.000Z",
-      "modified": "2026-12-17T10:58:56.000Z",
-      "blob": "611bf1fd9828af5c15f319213f391554d2002be8"
+      "modified": "2026-12-18T10:31:26.000Z",
+      "blob": "9a836e438434a7568e941cd83cd278c151aaf603"
     },
     "src/content/posts/how-the-thread-works/en.mdx": {
       "created": "2026-10-13T17:26:14.000Z",
-      "modified": "2026-12-17T10:58:56.000Z",
-      "blob": "530394815c98a2df6baf269f90131b48cf96ee08"
+      "modified": "2026-12-18T10:31:26.000Z",
+      "blob": "3832cff3ff15d80e71355574060015415946a299"
     },
     "src/content/posts/oidc-at-18/de.mdx": {
       "created": "2026-09-26T14:13:49.000Z",
@@ -819,8 +819,8 @@
     },
     "src/thread/figures/name.ts": {
       "created": "2026-07-22T19:06:45.000Z",
-      "modified": "2026-12-17T10:58:56.000Z",
-      "blob": "ca82e488fc4aeb256464b7f5cc59b8176c34faee"
+      "modified": "2026-12-18T10:31:26.000Z",
+      "blob": "0187fa459acd1e6ceedf7eee2d1d4f7518c646ec"
     },
     "src/thread/geometry/path.ts": {
       "created": "2026-07-19T14:37:02.000Z",
@@ -869,8 +869,8 @@
     },
     "src/thread/main.ts": {
       "created": "2026-08-29T10:06:33.000Z",
-      "modified": "2026-12-17T10:58:56.000Z",
-      "blob": "403435c4286c0d2966587818241cfac07a50b1ad"
+      "modified": "2026-12-18T10:31:26.000Z",
+      "blob": "d8ccf9e155cdbf0fe60d6d1c1b13aee497f9bfe4"
     },
     "src/thread/math.ts": {
       "created": "2026-07-18T13:04:40.000Z",
