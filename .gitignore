@@ -6,6 +6,8 @@ dist/
 
 # private source material: the portrait original carries GPS EXIF and must never be committed
 data/sources/portrait/
+# a cut of Mona Sans, whose name is reserved: kept out of the public repository (see its README)
+data/sources/fonts/ephemera/mona-sans-wdth.woff2
 
 # env and secrets
 .env

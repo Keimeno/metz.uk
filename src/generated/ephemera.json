@@ -1,0 +1,27 @@
+{
+  "unterm-strich": {
+    "width": 340,
+    "height": 716,
+    "localized": true
+  },
+  "stet": {
+    "width": 527,
+    "height": 398,
+    "localized": false
+  },
+  "apnoe": {
+    "width": 380,
+    "height": 660,
+    "localized": true
+  },
+  "travel-cost-calculator": {
+    "width": 660,
+    "height": 352,
+    "localized": false
+  },
+  "segno": {
+    "width": 574,
+    "height": 356,
+    "localized": false
+  }
+}

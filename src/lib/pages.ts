@@ -21,8 +21,13 @@ import { useT } from "../i18n/ui";
 import { PERSON } from "../data/person";
 import { getPosts, getProjects } from "./content";
 import { datesOf, type PageDates } from "./dates";
+import { ephemeronOf, type Ephemeron } from "./ephemera";
 import { publicFileExists } from "./files";
 import type { OgCard } from "./og";
+
+/** What a social card needs of an ephemeron. */
+const paperCard = (e: Ephemeron | null): OgCard["paper"] =>
+  e ? { src: e.src, width: e.width, height: e.height, tilt: e.tilt } : undefined;
 
 export interface SitePage {
   locale: Locale;
@@ -202,6 +207,7 @@ async function buildSitePages(): Promise<SitePage[]> {
           subtitle: data.headline,
           tint: def.tint,
           station: def.station,
+          paper: paperCard(def.station ? null : ephemeronOf(def.slug, locale)),
         },
       });
     }

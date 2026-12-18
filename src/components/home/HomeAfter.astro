@@ -1,6 +1,7 @@
 ---
 // Below the thread: the smaller projects and the writing. Plain document, no animation.
 import { getPosts, getProjects, readingMinutes } from "../../lib/content";
+import { ephemeronOf } from "../../lib/ephemera";
 import { postPath, projectPath, route, type Locale } from "../../i18n/routes";
 import { useT } from "../../i18n/ui";
 
@@ -24,8 +25,28 @@ const posts = await getPosts();
       projects.map((p) => {
         const entry = p[locale];
         const live = p.def.links.find((l) => l.kind === "live" || l.kind === "docs" || l.kind === "site");
+        const paper = ephemeronOf(p.def.slug, locale);
         return (
           <li class="index__item" style={`--tint:${p.def.tint}`}>
+            {paper && (
+              <div class="index__plate" aria-hidden="true">
+                <picture>
+                  {paper.sources.map((s) => (
+                    <source type={s.type} srcset={s.srcset} sizes="130px" />
+                  ))}
+                  <img
+                    class:list={["index__paper", `index__paper--${paper.shape}`]}
+                    style={`--tilt:${paper.tilt}deg`}
+                    src={paper.src}
+                    width={paper.width}
+                    height={paper.height}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
+              </div>
+            )}
             <a class="index__link" href={projectPath(p.def.slug, locale)}>
               <span class="index__title">{entry.data.title}</span>
             </a>
@@ -115,8 +136,8 @@ const posts = await getPosts();
   .index__item {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 3.4fr) minmax(0, 5fr) minmax(0, 2.4fr) minmax(0, 1.6fr);
-    align-items: baseline;
+    grid-template-columns: 132px minmax(0, 3.4fr) minmax(0, 5fr) minmax(0, 2.4fr) minmax(0, 1.6fr);
+    align-items: center;
     gap: 8px var(--gutter);
     padding: 26px 0;
     border-bottom: 1px solid var(--hair);
@@ -137,6 +158,60 @@ const posts = await getPosts();
   }
   .index__link {
     text-decoration: none;
+  }
+  /* Each project's paper (src/lib/ephemera.ts), standing in a dark drawer; it rises on hover. */
+  .index__plate {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 1.5;
+    border-radius: 11px;
+    overflow: hidden;
+    border: 1px solid #ffffff0f;
+    background: radial-gradient(
+      ellipse at 50% 120%,
+      color-mix(in srgb, var(--tint) 20%, var(--ink)),
+      color-mix(in srgb, var(--tint) 5%, var(--ink)) 75%
+    );
+    transition: border-color 0.25s ease;
+  }
+  .index__plate + .index__link {
+    margin-left: calc(28px - var(--gutter));
+  }
+  /* The paper already carries the project's colour. */
+  .index__plate + .index__link .index__title::before {
+    display: none;
+  }
+  .index__paper {
+    position: absolute;
+    left: 50%;
+    top: 16%;
+    width: 78%;
+    height: auto;
+    translate: -50% 0;
+    rotate: var(--tilt);
+    filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.55));
+    transition:
+      rotate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+      top 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .index__paper--portrait {
+    width: 54%;
+    top: 12%;
+  }
+  .index__item:is(:hover, :focus-within) .index__plate {
+    border-color: color-mix(in srgb, var(--tint) 60%, transparent);
+  }
+  .index__item:is(:hover, :focus-within) .index__paper {
+    rotate: 0deg;
+    top: 9%;
+  }
+  .index__item:is(:hover, :focus-within) .index__paper--portrait {
+    top: 6%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .index__paper {
+      transition: none;
+    }
   }
   /* The title's link covers the row. */
   .index__link::after {
@@ -243,6 +318,17 @@ const posts = await getPosts();
     .posts__item {
       grid-template-columns: minmax(0, 1fr);
       gap: 10px;
+    }
+    .index__item:has(.index__plate) {
+      grid-template-columns: 104px minmax(0, 1fr);
+      align-items: start;
+      gap: 8px 18px;
+    }
+    .index__plate {
+      grid-row: 1 / span 4;
+    }
+    .index__plate + .index__link {
+      margin-left: 0;
     }
     .index__ext {
       justify-self: start;

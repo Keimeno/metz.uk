@@ -80,6 +80,38 @@ function still(station: string): Promise<string | null> {
   return stills.get(station)!;
 }
 
+/** An ephemeron as a PNG data URI (satori reads no WebP), from its 2× file, at the card's size. */
+const papers = new Map<string, Promise<string>>();
+function paperImage(
+  p: NonNullable<OgCard["paper"]>,
+  width: number,
+  height: number
+): Promise<string> {
+  const { src } = p;
+  const key = `${src}@${width}`;
+  if (!papers.has(key)) {
+    const big = src.replace(/\.webp$/, `-${p.width * 2}.webp`);
+    const file = publicFileExists(big) ? big : src;
+    papers.set(
+      key,
+      sharp(fromRoot("public", file))
+        .resize({ width: Math.round(width * 1.5), height: Math.round(height * 1.5), fit: "fill" })
+        .png()
+        .toBuffer()
+        .then((png) => `data:image/png;base64,${png.toString("base64")}`)
+    );
+  }
+  return papers.get(key)!;
+}
+
+/** The ephemeron's box on the card: inside the right-hand area, a portrait one standing taller. */
+function paperBox(p: NonNullable<OgCard["paper"]>): { width: number; height: number } {
+  const maxW = p.width >= p.height ? 450 : 300;
+  const maxH = p.width >= p.height ? 400 : 560;
+  const scale = Math.min(maxW / p.width, maxH / p.height);
+  return { width: Math.round(p.width * scale), height: Math.round(p.height * scale) };
+}
+
 const rgba = (hex: string, alpha: number) => {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
@@ -132,50 +164,75 @@ const titleSize = (title: string) =>
 async function tree(card: OgCard): Promise<El> {
   const tint = card.tint ?? TEXT;
   const image = card.station ? await still(card.station) : null;
-  const textWidth = image ? 580 : 780;
+  const box = !image && card.paper ? paperBox(card.paper) : null;
+  const paper = box && card.paper ? await paperImage(card.paper, box.width, box.height) : null;
+  const textWidth = image || paper ? 580 : 780;
 
-  const background: El[] = image
-    ? [
-        h(
-          "img",
-          {
+  const background: El[] =
+    paper && box && card.paper
+      ? [
+          h("div", {
             position: "absolute",
-            top: (OG_HEIGHT - STILL_H) / 2,
-            right: -210,
-            maskImage: "radial-gradient(closest-side, black 55%, transparent 100%)",
-          },
-          undefined,
-          { src: image, width: STILL_W, height: STILL_H }
-        ),
-        h("div", {
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: OG_WIDTH,
-          height: OG_HEIGHT,
-          backgroundImage: `linear-gradient(90deg, ${INK} 0%, ${INK} 44%, ${rgba(INK, 0.85)} 56%, ${rgba(INK, 0)} 72%)`,
-        }),
-      ]
-    : [
-        h("div", {
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: OG_WIDTH,
-          height: OG_HEIGHT,
-          backgroundImage: `radial-gradient(circle at 78% 46%, ${rgba(tint, card.tint ? 0.16 : 0.08)} 0%, ${rgba(tint, 0)} 52%)`,
-        }),
-        h("img", { position: "absolute", top: 0, left: 0 }, undefined, {
-          src: `data:image/svg+xml;base64,${Buffer.from(
-            threadSvg(
-              tint,
-              card.home ? STATION_TINTS.map((color, i) => ({ t: 0.3 + i * 0.16, color })) : []
-            )
-          ).toString("base64")}`,
-          width: OG_WIDTH,
-          height: OG_HEIGHT,
-        }),
-      ];
+            top: 0,
+            left: 0,
+            width: OG_WIDTH,
+            height: OG_HEIGHT,
+            backgroundImage: `radial-gradient(circle at ${OG_WIDTH - 80 - box.width / 2}px 62%, ${rgba(tint, 0.2)} 0%, ${rgba(tint, 0)} 38%)`,
+          }),
+          h(
+            "img",
+            {
+              position: "absolute",
+              left: OG_WIDTH - 80 - box.width,
+              top: Math.round((OG_HEIGHT - box.height) / 2) + 6,
+              transform: `rotate(${card.paper.tilt}deg)`,
+            },
+            undefined,
+            { src: paper, width: box.width, height: box.height }
+          ),
+        ]
+      : image
+        ? [
+            h(
+              "img",
+              {
+                position: "absolute",
+                top: (OG_HEIGHT - STILL_H) / 2,
+                right: -210,
+                maskImage: "radial-gradient(closest-side, black 55%, transparent 100%)",
+              },
+              undefined,
+              { src: image, width: STILL_W, height: STILL_H }
+            ),
+            h("div", {
+              position: "absolute",
+              top: 0,
+              left: 0,
+              width: OG_WIDTH,
+              height: OG_HEIGHT,
+              backgroundImage: `linear-gradient(90deg, ${INK} 0%, ${INK} 44%, ${rgba(INK, 0.85)} 56%, ${rgba(INK, 0)} 72%)`,
+            }),
+          ]
+        : [
+            h("div", {
+              position: "absolute",
+              top: 0,
+              left: 0,
+              width: OG_WIDTH,
+              height: OG_HEIGHT,
+              backgroundImage: `radial-gradient(circle at 78% 46%, ${rgba(tint, card.tint ? 0.16 : 0.08)} 0%, ${rgba(tint, 0)} 52%)`,
+            }),
+            h("img", { position: "absolute", top: 0, left: 0 }, undefined, {
+              src: `data:image/svg+xml;base64,${Buffer.from(
+                threadSvg(
+                  tint,
+                  card.home ? STATION_TINTS.map((color, i) => ({ t: 0.3 + i * 0.16, color })) : []
+                )
+              ).toString("base64")}`,
+              width: OG_WIDTH,
+              height: OG_HEIGHT,
+            }),
+          ];
 
   const eyebrow = h("div", { display: "flex", alignItems: "center", gap: 16 }, [
     h("div", {

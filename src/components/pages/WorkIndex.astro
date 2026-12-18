@@ -2,6 +2,7 @@
 // All the work, in either language: the four projects on the thread, then the smaller ones.
 import Page from "../../layouts/Page.astro";
 import Arrow from "../ui/Arrow.astro";
+import { ephemeronOf } from "../../lib/ephemera";
 import { pictureSources } from "../../lib/picture";
 import { publicFileExists } from "../../lib/files";
 import { getProjects } from "../../lib/content";
@@ -114,8 +115,28 @@ const stillOf = (station?: string) => {
       <ul class="rows">
         {more.map((p) => {
           const entry = p[locale];
+          const paper = ephemeronOf(p.def.slug, locale);
           return (
             <li class="row" style={`--tint:${p.def.tint}`}>
+              {paper && (
+                <div class="row__plate" aria-hidden="true">
+                  <picture>
+                    {paper.sources.map((s) => (
+                      <source type={s.type} srcset={s.srcset} sizes="150px" />
+                    ))}
+                    <img
+                      class:list={["row__paper", `row__paper--${paper.shape}`]}
+                      style={`--tilt:${paper.tilt}deg`}
+                      src={paper.src}
+                      width={paper.width}
+                      height={paper.height}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                </div>
+              )}
               <a class="row__link" href={projectPath(p.def.slug, locale)}>
                 <span class="row__title">{entry.data.title}</span>
               </a>
@@ -283,14 +304,66 @@ const stillOf = (station?: string) => {
   .row {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(0, 3fr);
-    align-items: baseline;
+    grid-template-columns: 168px minmax(0, 4fr) minmax(0, 6fr) minmax(0, 3fr);
+    align-items: center;
     gap: 8px var(--gutter);
-    padding: 26px 0;
+    padding: 22px 0;
     border-bottom: 1px solid var(--hair);
+  }
+  /* Each smaller project's paper, standing up out of a dark drawer: it rises and squares up when
+     the row is hovered. */
+  .row__plate {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 1.5;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #ffffff0f;
+    background: radial-gradient(
+      ellipse at 50% 120%,
+      color-mix(in srgb, var(--tint) 20%, var(--ink)),
+      color-mix(in srgb, var(--tint) 5%, var(--ink)) 75%
+    );
+    transition: border-color 0.25s ease;
+  }
+  .row__paper {
+    position: absolute;
+    left: 50%;
+    top: 16%;
+    width: 78%;
+    height: auto;
+    translate: -50% 0;
+    rotate: var(--tilt);
+    filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.55));
+    transition:
+      rotate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+      top 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .row__paper--portrait {
+    width: 54%;
+    top: 12%;
+  }
+  .row:is(:hover, :focus-within) .row__plate {
+    border-color: color-mix(in srgb, var(--tint) 60%, transparent);
+  }
+  .row:is(:hover, :focus-within) .row__paper {
+    rotate: 0deg;
+    top: 9%;
+  }
+  .row:is(:hover, :focus-within) .row__paper--portrait {
+    top: 6%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .row__paper {
+      transition: none;
+    }
   }
   .row__link {
     text-decoration: none;
+  }
+  /* The paper and its title belong together: close the gutter between them. */
+  .row__plate + .row__link {
+    margin-left: calc(32px - var(--gutter));
   }
   .row__link::after {
     content: "";
@@ -318,8 +391,15 @@ const stillOf = (station?: string) => {
       aspect-ratio: 1.75;
     }
     .row {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 10px;
+      grid-template-columns: 112px minmax(0, 1fr);
+      align-items: start;
+      gap: 8px 18px;
+    }
+    .row__plate {
+      grid-row: 1 / span 3;
+    }
+    .row__plate + .row__link {
+      margin-left: 0;
     }
   }
 </style>

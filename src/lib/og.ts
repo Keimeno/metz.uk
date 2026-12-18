@@ -18,6 +18,8 @@ export interface OgCard {
   tint?: string;
   /** Draws this station's still behind the text. */
   station?: Extract<StationId, "zenarios" | "undercurrent" | "paperscores" | "origins">;
+  /** A smaller project's ephemeron (src/lib/ephemera.ts), drawn on the right instead of a still. */
+  paper?: { src: string; width: number; height: number; tilt: number };
   /** The home card: the name is the title, so the footer doesn't repeat it. */
   home?: boolean;
 }

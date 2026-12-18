@@ -20,6 +20,8 @@ const projects = defineCollection({
       .array(z.object({ value: z.string(), label: z.string(), note: z.string().optional() }))
       .max(6)
       .default([]),
+    /** What the header's ephemeron shows (src/lib/ephemera.ts), for its alt text. */
+    artAlt: z.string().min(40).max(320).optional(),
   }),
 });
 

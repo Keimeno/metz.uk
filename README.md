@@ -118,6 +118,14 @@ OUT=/tmp/shots BASE=http://localhost:4321/de/ node scripts/dev/cdp-shots.mjs 390
 - `data/sources/paperscores/scorecard.json`: a real, anonymised PaperScores scorecard.
 - `public/media/thread/*.webp`: stills of each station, rendered from the thread itself
   (`npm run gen:stills` with the dev server running). Used on the case studies and the work page.
+- `public/media/ephemera/`: the smaller projects' ephemera. The four projects on the thread are
+  light; the others are paper, each a piece of its own world in its own type and colours, carrying
+  its real numbers: Apnoe's six depth zones and slowing heart, a reveal from Stet, the sample bill's
+  receipt from Unterm Strich, a trip as a boarding pass, segno's catalogue card. Drawn from
+  `scripts/gen/ephemera/*.mjs` in headless Chrome (`npm run gen:ephemera [slug…]`, no dev server
+  needed; fonts in `data/sources/fonts/ephemera/`), sizes in `src/generated/ephemera.json`, alt
+  text in each case study's `artAlt`. Used on the case studies, the work page, the home page and
+  the social cards.
 - `src/assets/fonts/`: Geist and Geist Mono cut down to the characters the site uses, from the
   upstream variable fonts in `data/sources/fonts/` (OFL-1.1). After adding text with new
   characters, `npm run verify` says so: `npm run build && node scripts/gen/fonts.mjs` (needs `uv`).
