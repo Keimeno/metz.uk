@@ -1,6 +1,6 @@
 {
   "about": "First and last commit of each file, for builds without the git history (src/lib/dates.ts). Written by `npm run gen:dates`; don't edit by hand.",
-  "commit": "b3881283a9ed656c72a37e6687e67cf34535a51d",
+  "commit": "5516c758b346910f564eb42ea3762e628a15af17",
   "files": {
     ".gitignore": {
       "created": "2026-07-17T18:42:18.000Z",
@@ -24,8 +24,8 @@
     },
     "README.md": {
       "created": "2026-07-17T18:42:18.000Z",
-      "modified": "2026-12-18T11:04:15.000Z",
-      "blob": "2896240ad95acd27d782e141bdd86da557520c44"
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "26f575d5849573cea4803b9cfd38a9d66958988b"
     },
     "SEO-GEO-PLAN.md": {
       "created": "2026-10-16T20:58:53.000Z",
@@ -352,6 +352,86 @@
       "modified": "2026-10-04T14:56:14.000Z",
       "blob": "3be9662aa1e2d33686aa16436d0ec0a29af8cdd8"
     },
+    "public/media/undercurrent/forecasts-2560.avif": {
+      "created": "2026-12-18T12:49:27.000Z",
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "f446b437b09a086feb013d4eaa1094d28226c45d"
+    },
+    "public/media/undercurrent/forecasts-2560.webp": {
+      "created": "2026-12-18T12:49:27.000Z",
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "ee55522607bad3141b4b0fdb25d3c658732a89b6"
+    },
+    "public/media/undercurrent/forecasts.avif": {
+      "created": "2026-12-18T12:49:27.000Z",
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "bd20128a66662347ff6a3762395eb30c38b30e11"
+    },
+    "public/media/undercurrent/forecasts.webp": {
+      "created": "2026-12-18T12:49:27.000Z",
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "f9bd26139d5013d3f3ad35c7b27e10343389911a"
+    },
+    "public/media/undercurrent/long-term-2560.avif": {
+      "created": "2026-12-18T12:49:27.000Z",
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "59ba514542e4dd5936a43991558b9e6bf60b925f"
+    },
+    "public/media/undercurrent/long-term-2560.webp": {
+      "created": "2026-12-18T12:49:27.000Z",
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "1c38f629400ab1a06e9508708ce1fc0f8f9c7431"
+    },
+    "public/media/undercurrent/long-term.avif": {
+      "created": "2026-12-18T12:49:27.000Z",
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "8097f0e81aad56af6121647f9d70bd50b0687ac3"
+    },
+    "public/media/undercurrent/long-term.webp": {
+      "created": "2026-12-18T12:49:27.000Z",
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "55e46be88c1beb7cd3b7e4a934e2870628997dad"
+    },
+    "public/media/undercurrent/switching-2560.avif": {
+      "created": "2026-12-18T12:49:27.000Z",
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "c950bf38a8d7e168f04bc2f15312ce6b989f5ac4"
+    },
+    "public/media/undercurrent/switching-2560.webp": {
+      "created": "2026-12-18T12:49:27.000Z",
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "ad7ffa5907916710ac8475d5d8faff58a61eab98"
+    },
+    "public/media/undercurrent/switching.avif": {
+      "created": "2026-12-18T12:49:27.000Z",
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "c722c981f2274c8b851b22ca758e696021b3fd77"
+    },
+    "public/media/undercurrent/switching.webp": {
+      "created": "2026-12-18T12:49:27.000Z",
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "a36a87f52114dc27a6a6b5c7220c14aac7fe30e6"
+    },
+    "public/media/undercurrent/trending-2560.avif": {
+      "created": "2026-12-18T12:49:27.000Z",
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "c2037970f60c711e9044661ef8dc17606c594c57"
+    },
+    "public/media/undercurrent/trending-2560.webp": {
+      "created": "2026-12-18T12:49:27.000Z",
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "026a8ef9acbf984a30576b613368b17d3a113d69"
+    },
+    "public/media/undercurrent/trending.avif": {
+      "created": "2026-12-18T12:49:27.000Z",
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "ba7003e79a28b4bc51703af2f2463722992fe843"
+    },
+    "public/media/undercurrent/trending.webp": {
+      "created": "2026-12-18T12:49:27.000Z",
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "97cc7c6476c2ea8285ca3a9562489167618ac033"
+    },
     "public/media/zenarios-overview.avif": {
       "created": "2026-10-15T18:09:33.000Z",
       "modified": "2026-10-15T18:09:33.000Z",
@@ -462,6 +542,11 @@
       "modified": "2026-12-17T10:58:56.000Z",
       "blob": "f96a6f5b5aa8e6787b5df083cd77dc6d99df0b95"
     },
+    "scripts/gen/undercurrent-shots.mjs": {
+      "created": "2026-12-18T12:49:27.000Z",
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "4d1c4885965a19ce55295f4e0590e51f68427cc3"
+    },
     "scripts/gen/zenarios-entry.ts": {
       "created": "2026-08-16T09:28:39.000Z",
       "modified": "2026-08-16T09:28:39.000Z",
@@ -506,6 +591,26 @@
       "created": "2026-10-15T19:02:17.000Z",
       "modified": "2026-10-15T19:02:17.000Z",
       "blob": "3f3c5edeefdedc29fa94be821191c3d350f7a060"
+    },
+    "src/components/case/Shot.astro": {
+      "created": "2026-12-18T12:49:27.000Z",
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "8d481bfd2b57057a8c4e78325f220f86a2c9e7bd"
+    },
+    "src/components/case/undercurrent/Alert.astro": {
+      "created": "2026-12-18T12:49:27.000Z",
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "d7fe79c8f127ed82a75e40a0e064b4831290d519"
+    },
+    "src/components/case/undercurrent/LeadLag.astro": {
+      "created": "2026-12-18T12:49:27.000Z",
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "571feaff427dd7ef8bdcc84fef4a31fc58564045"
+    },
+    "src/components/case/undercurrent/TheilSen.astro": {
+      "created": "2026-12-18T12:49:27.000Z",
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "452f9f9a6cb22f90ccab3c1c721ef0a969e6019b"
     },
     "src/components/home/ChapterBar.astro": {
       "created": "2026-12-17T10:58:56.000Z",
@@ -719,13 +824,13 @@
     },
     "src/content/projects/undercurrent/de.mdx": {
       "created": "2026-12-17T10:58:56.000Z",
-      "modified": "2026-12-17T10:58:56.000Z",
-      "blob": "6d216a9b369a956afe10ff92ca604c1717e783c9"
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "5498a167a1ddbbe379a184a289cb2c2bfff0b49b"
     },
     "src/content/projects/undercurrent/en.mdx": {
       "created": "2026-12-17T10:58:56.000Z",
-      "modified": "2026-12-17T10:58:56.000Z",
-      "blob": "1f5d0721cf2d92d8d63647574ce6de5d41e3d11f"
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "7b211841e4105bad04fa4352b62464765c078336"
     },
     "src/content/projects/unterm-strich/de.mdx": {
       "created": "2026-10-18T20:54:26.000Z",
@@ -1014,8 +1119,8 @@
     },
     "src/styles/global.css": {
       "created": "2026-07-18T09:23:07.000Z",
-      "modified": "2026-12-17T10:58:56.000Z",
-      "blob": "e757bcee440cafb53a09253335808aa06cf00c91"
+      "modified": "2026-12-18T12:49:27.000Z",
+      "blob": "e84d9d598b4a3e6f412d6e96577b63cfc0c90651"
     },
     "src/thread/beats.ts": {
       "created": "2026-07-25T09:41:29.000Z",
