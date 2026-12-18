@@ -32,16 +32,6 @@ export interface ThreadHandle {
   stop(): void;
 }
 
-/** The share of the font size that a capital letter is tall, measured from the font itself. */
-function capHeight(el: HTMLElement) {
-  const cs = getComputedStyle(el);
-  const ctx = document.createElement("canvas").getContext("2d");
-  if (!ctx) return 0.71;
-  ctx.font = `${cs.fontWeight} 100px ${cs.fontFamily}`;
-  const m = ctx.measureText("H");
-  return m.actualBoundingBoxAscent > 0 ? m.actualBoundingBoxAscent / 100 : 0.71;
-}
-
 /**
  * Where a reader is in the document version of the page: in a station (other than the intro), or
  * below the stations, `below` px under the end of the last one.
@@ -60,7 +50,7 @@ function readingPlace(sections: HTMLElement[]): { station?: StationId; below?: n
 export async function startThread(): Promise<ThreadHandle | null> {
   const params = new URLSearchParams(location.search);
   const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-station]"));
-  const nameEl = document.querySelector<HTMLElement>("[data-name]");
+  const nameEl = document.querySelector<SVGSVGElement>("[data-name] svg");
   if (!sections.length || !nameEl) return null;
 
   const canvas = document.createElement("canvas");
@@ -89,27 +79,20 @@ export async function startThread(): Promise<ThreadHandle | null> {
     return { w: r.width || window.innerWidth, h: r.height || window.innerHeight };
   };
 
-  // Where the real headline is, in the canvas's coordinates, so the drawn name lands on it.
+  // Fit the animated pen to the same strokes already on screen, independent of font loading.
   const measureName = () => {
     const { w, h } = viewport();
-    const range = document.createRange();
-    range.selectNodeContents(nameEl);
-    const r = range.getBoundingClientRect();
-    const fontSize = parseFloat(getComputedStyle(nameEl).fontSize);
-    const cap = fontSize * capHeight(nameEl);
-    // A zero-size inline block sits exactly on the baseline.
-    const marker = document.createElement("span");
-    marker.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
-    nameEl.append(marker);
-    const baseline = marker.getBoundingClientRect().bottom - canvas.getBoundingClientRect().top;
-    marker.remove();
+    const r = nameEl.getBoundingClientRect();
+    // Before the first frame the intro scrolls with the document. A reload at a
+    // bookmark can put it far above the screen. Measure within its own layer.
+    const top = nameEl.closest(".station__layer")!.getBoundingClientRect().top;
     const rect: Rect = {
       x0: (r.left / w) * 2 - 1,
       x1: (r.right / w) * 2 - 1,
-      y0: 1 - (baseline / h) * 2,
-      y1: 1 - ((baseline - cap) / h) * 2,
+      y0: 1 - ((r.bottom - top) / h) * 2,
+      y1: 1 - ((r.top - top) / h) * 2,
     };
-    return { rect, aspect: r.width / cap };
+    return { rect, aspect: r.width / r.height };
   };
 
   const [data] = await Promise.all([dataReady, document.fonts?.ready]);

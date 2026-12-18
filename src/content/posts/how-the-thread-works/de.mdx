@@ -173,7 +173,7 @@ return {
 };
 ```
 
-`shift` verschiebt die Bildachse, statt die Kamera zu drehen. `perspective()` in `math.ts` schreibt den Wert in die dritte Spalte der Projektionsmatrix, eine Off-Axis-Projektion: Die Figur wird frontal gesehen, liegt aber in ihrem Rechteck. Beim Intro ist das Rechteck das echte `h1`, vermessen mit einer DOM-Range, der Versalhöhe der Schrift und einem Element ohne Größe auf der Grundlinie. So landet der gezeichnete Name genau auf dem gesetzten, bevor die Überschrift ausblendet.
+`shift` verschiebt die Bildachse, statt die Kamera zu drehen. `perspective()` in `math.ts` schreibt den Wert in die dritte Spalte der Projektionsmatrix, eine Off-Axis-Projektion: Die Figur wird frontal gesehen, liegt aber in ihrem Rechteck. Beim Intro nutze ich das Rechteck eines Inline-SVG im `h1`. Ich erzeuge es beim Build aus denselben Buchstabenformen, die der Faden nachzeichnet. So bleibt der Schriftzug beim Start der Animation unverändert.
 
 Zwischen den Haltepunkten ergänzt `CameraRig` Verfolgerposen entlang jeder Verbindung, hinter und über dem Stift. Alle Keys verbindet ein kubischer Hermite-Spline in Timeline-Zeit über neun Zahlen: Position, Ziel, Bildwinkel und Lens Shift. Die Tangenten kommen von den benachbarten Keys, Haltepunkte haben Geschwindigkeit null, also gleitet die Kamera ohne Knick in jede Figur hinein und wieder heraus. Am Ende steigt sie über die Spirale, und der Nebel weicht zurück, bis der ganze Weg zu sehen ist.
 

@@ -4,9 +4,9 @@
 // - No page is wider than a 390 px phone, or a 320 px one.
 // - The home page's name stays on its first screen when the viewport grows to the page's height,
 //   as Google's renderer does before its screenshot.
-// - The email address is never in a page's source or in what a script reads from it: before any
-//   interaction the link goes to the imprint and holds only reversed halves; the first interaction
-//   turns every address on the page into a mailto: link with the address in its text.
+// - The first paint uses the same lettering and bounds as the animated name.
+// - The address stays out of the DOM. Only a trusted activation of an email link should
+//   open the mail app, including after scrolling, ordinary typing and synthetic clicks.
 // - A tap reaches what is under the finger on a phone: the home page's language switch, every link
 //   in the thread while its panel is showing (the scroll sections used to catch those taps), and
 //   a hit area of 44 × 44 px around each standalone header, footer and text link.
@@ -349,35 +349,91 @@ for (const home of HOMES) {
   else tallViewport.push(`${home} ${grown} px`);
 }
 
+// Pause startup at the idle callback so even a fast machine sees the first paint.
+const pause = await send("Page.addScriptToEvaluateOnNewDocument", {
+  source: "window.requestIdleCallback = cb => { window.__startThread = cb; return 1; }",
+});
+const guideBox = () =>
+  evaluate(`(() => {
+  const guide = document.querySelector("h1[data-name] svg");
+  if (!guide || !guide.querySelector("path")?.getTotalLength()) return null;
+  const r = guide.getBoundingClientRect();
+  return { opacity: getComputedStyle(guide).opacity, box: [r.left, r.top, r.width, r.height] };
+})()`);
+for (const view of [DESKTOP, PHONES[0]]) {
+  await viewport(view, view !== DESKTOP);
+  await open(view === DESKTOP ? "/" : "/de/");
+  const before = await guideBox();
+  if (!before || before.opacity !== "1" || before.box[2] < view.width / 2)
+    fail(here, "name missing before the animation loads");
+  await evaluate("window.__startThread()");
+  await threadReady();
+  const after = await guideBox();
+  if (!after || after.opacity !== "0" || String(after.box) !== String(before?.box))
+    fail(here, "the static name moved or remained visible when the thread started");
+}
+await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: pause.identifier });
+
 // ── 2b. The email address ──────────────────────────────────────────────────────────────────
-// Before anyone interacts, a link holds no "@" and no mailto:, CSS draws the address, and the link
-// goes to the imprint; the first interaction makes it a real mailto: link, everywhere on the page.
 const ADDRESS = ["constantin", "metz.uk"].join("@");
 const reversedAddress = [...ADDRESS].reverse().join("");
 let emailLinks = 0;
-await viewport(DESKTOP, false);
+const exposed = () =>
+  evaluate(`document.documentElement.outerHTML.includes("${ADDRESS}") ||
+  !!document.querySelector('a[href^="mailto:"]')`);
 for (const path of ["/", "/de/", "/about/", "/imprint/", "/de/impressum/", "/privacy/"]) {
+  const mobile = path.startsWith("/de/");
+  await viewport(mobile ? PHONES[0] : DESKTOP, mobile);
   await open(path);
-  const links = await evaluate(`[...document.querySelectorAll("a[data-email]")].map((a) => {
-    const css = getComputedStyle(a.querySelector("[data-u]"), "::before");
-    return { href: a.getAttribute("href"), html: a.outerHTML, shown: css.content, dir: css.direction };
-  })`);
-  if (!links.length && path !== "/privacy/") fail(path, "no email link on the page");
+  if (HOMES.includes(path)) await threadReady();
+
+  // Capture the detached link before the OS can open a mail app. Ordinary links still work.
+  const links = await evaluate(`(() => {
+    window.__mail = [];
+    const click = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+      if (this.protocol === "mailto:") return window.__mail.push(this.href);
+      return click.call(this);
+    };
+    return [...document.querySelectorAll("a[data-email]")].map((a) => {
+      const css = getComputedStyle(a.querySelector("[data-u]"), "::before");
+      return { href: a.getAttribute("href"), html: a.outerHTML, shown: css.content, dir: css.direction };
+    });
+  })()`);
+  if (!links.length) fail(path, "no email link on the page");
   for (const l of links) {
     emailLinks++;
-    if (/@|mailto:/i.test(l.html))
-      fail(path, "an email link holds an @ or a mailto: before any interaction");
+    if (/@|mailto:/i.test(l.html) || l.href !== (mobile ? "/de/impressum/" : "/imprint/"))
+      fail(path, "email link must be obfuscated and fall back to the imprint");
     if (l.shown !== `"${reversedAddress}"` || l.dir !== "rtl")
-      fail(path, `the address isn't drawn right to left (${l.shown}, ${l.dir})`);
-    if (l.href.includes("mailto:"))
-      fail(path, "an email link is a mailto: link before any interaction");
+      fail(path, "the email address is not drawn correctly");
   }
-  await evaluate(`window.dispatchEvent(new PointerEvent("pointermove"))`);
-  const after = await evaluate(`[...document.querySelectorAll("a.email")].map((a) => ({
-    href: a.getAttribute("href"), text: a.textContent.trim(), open: a.hasAttribute("data-email") }))`);
-  for (const l of after)
-    if (l.open || l.href !== `mailto:${ADDRESS}` || !l.text.endsWith(ADDRESS))
-      fail(path, `an email link wasn't upgraded on the first interaction (${l.href}, "${l.text}")`);
+
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 20, y: 15 });
+  await key("Tab");
+  await evaluate(`for (const a of document.querySelectorAll("a.email")) a.click()`);
+  if (mobile) await evaluate('document.querySelector(".site-header summary").click()');
+  const { x, y } = await evaluate(`(() => {
+    const link = document.querySelector('.site-header .${mobile ? "mobile" : "desktop"} a.email');
+    link.focus();
+    const r = link.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  })()`);
+  if ((await exposed()) || (await evaluate("__mail.length")))
+    fail(path, "ordinary interaction or a scripted click exposed the email address");
+
+  if (mobile) {
+    await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  } else if (path === "/") {
+    await key("Enter", "Enter", 13);
+  } else {
+    for (const type of ["mousePressed", "mouseReleased"])
+      await send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
+  }
+  if (!(await until(`__mail.length === 1 && __mail[0] === "mailto:${ADDRESS}"`, 1000)))
+    fail(path, "a real activation did not open the correct email destination");
+  if (await exposed()) fail(path, "email activation left the address in the page");
 }
 
 // ── 2c. Pressing things on a phone ─────────────────────────────────────────────────────────
@@ -682,7 +738,7 @@ console.log(
 for (const line of summary)
   console.log(`✓ ${line}; a lost WebGL context leaves the full document, reader in place.`);
 console.log(
-  `✓ ${emailLinks} email links: no @ or mailto: in the source, drawn by CSS, mailto: after the first interaction.`
+  `✓ ${emailLinks} obfuscated email links. Only direct mouse, keyboard or touch activation opens a draft.`
 );
 console.log(
   `✓ Taps reach their links on a phone: the language switch and every showing link of the thread at ${sweeps} scroll positions, and a 44 px target around ${pressed} header, footer and text links.`

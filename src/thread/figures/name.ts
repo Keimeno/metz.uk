@@ -87,3 +87,27 @@ export function nameFigure(text = NAME): NameFigure {
   transform2D(points, -(b.minX + b.width / 2), -CAP / 2, s);
   return { points, width: b.width * s, height: 1, baseline: -0.5 };
 }
+
+/** Static first frame, built from the same pen strokes as the WebGL lettering. */
+export function nameGuide() {
+  const { points, width } = nameFigure();
+  // Integer coordinates with 1,000 units per cap height. SVG's y axis points down.
+  const xy = (i: number) =>
+    `${Math.round((points[i] + width / 2) * 1000)} ${Math.round((0.5 - points[i + 1]) * 1000)}`;
+  let d = "";
+  let move = true;
+  for (let i = 4; i < points.length; i += 4) {
+    if (!points[i + 3]) {
+      move = true;
+      continue;
+    }
+    if (move) d += `M${xy(i - 4)}`;
+    move = false;
+    // The animation samples straight lines many times. SVG only needs their endpoints.
+    const vertical = points[i - 4] === points[i] && points[i] === points[i + 4];
+    const horizontal = points[i - 3] === points[i + 1] && points[i + 1] === points[i + 5];
+    if (points[i + 7] && (vertical || horizontal)) continue;
+    d += ` ${xy(i)}`;
+  }
+  return { d, viewBox: `0 0 ${Math.round(width * 1000)} 1000` };
+}

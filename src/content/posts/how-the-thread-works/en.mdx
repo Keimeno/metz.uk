@@ -173,7 +173,7 @@ return {
 };
 ```
 
-`shift` moves the view axis instead of turning the camera. `perspective()` in `math.ts` writes it into the third column of the projection matrix, an off-axis projection: the figure is seen straight on, but sits in its rectangle. The intro's rectangle is the real `h1`, measured with a DOM Range, the font's cap height and a zero-size element on the baseline, so the drawn name lands on the typeset one before the headline fades.
+`shift` moves the view axis instead of turning the camera. `perspective()` in `math.ts` writes it into the third column of the projection matrix, an off-axis projection: the figure is seen straight on, but sits in its rectangle. The intro uses the rectangle of an inline SVG inside the `h1`. I generate it from the thread’s own letter shapes at build time, so the pen can start tracing them without a change of typeface.
 
 Between holds, `CameraRig` adds chase poses along each connector, behind and above the pen. All keys are joined by a cubic Hermite spline in timeline time over nine numbers: position, target, field of view and lens shift. Tangents come from the neighbouring keys and holds get zero velocity, so the camera eases into each figure and out again without kinks. At the end it rises above the spiral and the fog is pushed back to show the whole path.
 

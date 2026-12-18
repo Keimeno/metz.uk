@@ -14,6 +14,7 @@ import Email from "../ui/Email.astro";
 import { HOME } from "../../i18n/home";
 import { INTL_LOCALE, projectPath, route, type Alternates, type Locale } from "../../i18n/routes";
 import { pictureSources } from "../../lib/picture";
+import { NAME, nameGuide } from "../../thread/figures/name";
 
 interface Props {
   locale: Locale;
@@ -22,6 +23,7 @@ interface Props {
 
 const { locale, alternates } = Astro.props;
 const c = HOME[locale];
+const guide = nameGuide();
 const fmt = new Intl.NumberFormat(INTL_LOCALE[locale]);
 const lasts = Math.round(zen.successRate * zen.trials);
 /** The calendar year an engine milestone falls in. */
@@ -56,7 +58,13 @@ const phoneSources = pictureSources(phoneSrc, 480);
     <div class="station__layer">
       <header class="intro">
         <p class="intro__kicker mono" data-cue="intro.lede">{c.intro.kicker}</p>
-        <h1 class="intro__name" data-name>Constantin Metz</h1>
+        <h1 class="intro__name" data-name>
+          <span class="visually-hidden">{NAME}</span>
+          <svg aria-hidden="true" viewBox={guide.viewBox} preserveAspectRatio="none" fill="none"
+            stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d={guide.d} />
+          </svg>
+        </h1>
         <p class="intro__lede" data-cue="intro.lede">{c.intro.lede}</p>
       </header>
     </div>
@@ -366,7 +374,7 @@ const phoneSources = pictureSources(phoneSrc, 480);
     position: sticky;
   }
 
-  /* Intro: the name, centred. The thread writes over it and it fades into light. */
+  /* The static ink and animated ink share one rectangle, even before fonts load. */
   .intro {
     position: absolute;
     inset: 0;
@@ -385,13 +393,22 @@ const phoneSources = pictureSources(phoneSrc, 480);
   .intro__name {
     margin: 0;
     font-size: min(9.5vw, 156px);
-    font-weight: 500;
-    letter-spacing: -0.045em;
-    line-height: 0.95;
-    white-space: nowrap;
+    padding-block: 0.12em;
+    color: #fff3e4;
   }
-  /* The first WebGL frame has its own guide for the nib. Never stack two fonts. */
-  :global(.thread-ready) .intro__name { opacity: 0; }
+  .intro__name svg {
+    display: block;
+    overflow: visible;
+    width: 7.09em;
+    height: 0.71em;
+    stroke-width: 27;
+    filter: drop-shadow(0 0 .025em currentColor) drop-shadow(0 0 .075em #ffe6cd77);
+  }
+  :global(.thread-on) .intro__name svg {
+    color: #9c9792;
+    filter: drop-shadow(0 0 .025em #ffead29c) drop-shadow(0 0 .064em #ffecd540);
+  }
+  :global(.thread-ready) .intro__name svg { opacity: 0; }
   .intro__lede {
     max-width: 38ch;
     margin: clamp(22px, 4.2svh, 38px) 0 0;
@@ -1076,6 +1093,11 @@ const phoneSources = pictureSources(phoneSrc, 480);
   /* ── Phones ────────────────────────────────────────────────────────── */
   @media (max-aspect-ratio: 1/1) {
     .intro__name { font-size: 12vw; }
+    .intro__name svg { stroke-width: 45; }
+    :global(.thread-on) .intro__name svg {
+      color: #787570;
+      filter: drop-shadow(0 0 .035em #ffead242);
+    }
     .intro__lede { max-width: 32ch; margin-top: 26px; }
     .intro__kicker { margin-bottom: 26px; }
     .label--wide,
