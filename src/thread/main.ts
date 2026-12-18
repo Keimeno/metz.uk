@@ -188,7 +188,7 @@ export async function startThread(): Promise<ThreadHandle | null> {
         };
       }
     } else {
-      // The gauge extends past the page it is drawn from. Reserve the right column for text.
+      // The answer column extends past the page it is drawn from. Reserve the right column for text.
       figures.paperscores = { x0: -0.92, x1: h <= 590 ? -0.18 : -0.08, y0: -0.62, y1: 0.66 };
       if (h <= 590) {
         figures.undercurrent = figures.zenarios = figures.origins =

@@ -89,8 +89,9 @@ export const PROJECTS = [
     slug: "paperscores",
     years: "2025–2026",
     station: "paperscores",
-    tint: "#73d9fa",
-    links: [],
+    // PaperScores' red for the dark band (Red Pen 5: text #ff6b57, marks #ff5a44).
+    tint: "#ff6b57",
+    links: [{ kind: "live", href: "https://paperscores.com/", label: "paperscores.com" }],
     schema: { type: "WebApplication", category: "ReferenceApplication" },
   },
   {

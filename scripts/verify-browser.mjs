@@ -584,7 +584,7 @@ for (const home of HOMES) {
       home,
       `headings differ with the thread on and off:\n    on:  ${live.join(" | ")}\n    off: ${doc.join(" | ")}`
     );
-  for (const word of ["Deepgram", "CONSORT", "Sequelize"])
+  for (const word of ["Deepgram", "PREDIMED", "Sequelize"])
     if (
       !(await evaluate(`(getSelection().removeAllRanges(), window.find(${JSON.stringify(word)}))`))
     )

@@ -5,7 +5,7 @@
 // by `src/thread/`. Without it (no JS, reduced motion, Save-Data, no WebGL2, or until it has
 // loaded) the same markup reads as an ordinary document.
 import zen from "../../generated/zenarios.json";
-import scorecard from "../../../data/sources/paperscores/scorecard.json";
+import check from "../../../data/sources/paperscores/check.json";
 import SiteHeader from "../layout/SiteHeader.astro";
 import ChapterBar from "./ChapterBar.astro";
 import Arrow from "../ui/Arrow.astro";
@@ -34,10 +34,13 @@ const yearOf = (id: string) => {
 };
 const startYear = Number(zen.startMonth.slice(0, 4));
 const retireYear = yearOf("ms_retirement-self");
-const subscores = (Object.keys(c.ps.subscores) as (keyof typeof c.ps.subscores)[]).map((k) => ({
-  label: c.ps.subscores[k],
-  value: scorecard.subscores[k],
+const parts = (Object.keys(c.ps.parts) as (keyof typeof c.ps.parts)[]).map((k) => ({
+  label: c.ps.parts[k],
+  value: check.parts[k].score,
 }));
+const reported = check.items.filter((s) => s === "reported").length;
+const missing = check.items.filter((s) => s === "missing").length;
+const typicalBins = new Set(check.field.typicalBins);
 
 const historyIds = ["his.early", "his.2018", "his.2020", "his.2021", "his.2023", "his.2026"];
 const zenLinks = projectBySlug("zenarios")!.links;
@@ -191,7 +194,7 @@ const phoneSources = pictureSources(phoneSrc, 480);
         <p class="body">{c.ps.body}</p>
         <ul class="subscores mono">
           {
-            subscores.map((s) => (
+            parts.map((s) => (
               <li>
                 <span>{s.label}</span>
                 <span>{s.value}</span>
@@ -208,16 +211,40 @@ const phoneSources = pictureSources(phoneSrc, 480);
         {
           c.ps.cited.map((label, i) => (
             <li class="label label--wide" data-anchor={`ps.f${i + 1}`} data-cue={`ps.f${i + 1}`}>
-              {label} · {c.ps.pages(scorecard.evidence[i])}
+              {label} · {c.ps.sections[check.cited[i].section]}
             </li>
           ))
         }
+        {
+          (["Abstract", "Methods", "Results", "Discussion"] as const).map((s, i) => (
+            <li class="label label--section" data-anchor={`ps.s${i + 1}`} data-cue={`ps.s${i + 1}`}>{c.ps.sections[s]}</li>
+          ))
+        }
+        <li class="label label--under label--wide" data-anchor="ps.grid" data-cue="ps.grid">
+          {c.ps.grid(reported, check.items.length)} · <span class="ps-red">{c.ps.missing(missing)}</span>
+        </li>
       </ol>
-      <p class="score exhibit" data-anchor="ps.score" data-cue="ps.score" data-fixed-side="1">
+      <div class="score ps-score exhibit" data-anchor="ps.score" data-cue="ps.score" data-fixed-side="1">
         <span class="visually-hidden">{c.ps.scoreLabel}: </span>
-        <span data-count="ps.score" data-count-to={scorecard.overall}>{scorecard.overall}</span>
+        <span class="eyebrow ps-doc" aria-hidden="true">{c.ps.scoreLabel}</span>
+        <span data-count="ps.score" data-count-to={check.score}>{check.score}</span>
         <span class="score__of mono">/ 100</span>
-      </p>
+        <span class="score__of score__range mono">{c.ps.middle(check.field.middle[0], check.field.middle[1])}</span>
+        <span class="ps-doc ps-hist" aria-hidden="true">
+          {
+            check.field.histogram.map((h, i) => (
+              <span class:list={[typicalBins.has(i) && "is-typical"]} style={`height:${h}%`} />
+            ))
+          }
+          <i style={`left:${check.score}%`} />
+        </span>
+        <span class="ps-doc ps-grid" aria-hidden="true">
+          {check.items.map((state) => <span class={`is-${state}`} />)}
+        </span>
+        <span class="ps-doc ps-foot mono">
+          {c.ps.grid(reported, check.items.length)} · <span class="ps-red">{c.ps.missing(missing)}</span>
+        </span>
+      </div>
     </div>
   </section>
 
@@ -778,6 +805,11 @@ const phoneSources = pictureSources(phoneSrc, 480);
     font-size: 11px;
     letter-spacing: 0.04em;
   }
+  .score__range {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 10px;
+  }
   .subscores {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -830,6 +862,86 @@ const phoneSources = pictureSources(phoneSrc, 480);
   }
   .links--center {
     justify-content: center;
+  }
+
+  /* PaperScores: its label under the checklist squares, and its one red. */
+  :global(.thread-on) .label.label--under {
+    translate: -6px 14px;
+    padding: 0;
+  }
+  :global(.thread-on) .label.label--under::before {
+    left: 1.5px;
+    top: -10px;
+  }
+  .ps-red {
+    color: var(--paperscores);
+  }
+  .label--section {
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  /* The thread draws the histogram and squares itself; the document version shows them here. */
+  .ps-doc {
+    display: none;
+  }
+  :global(html:not(.thread-on)) .ps-doc {
+    display: block;
+  }
+  :global(html:not(.thread-on)) .ps-hist {
+    display: flex;
+  }
+  :global(html:not(.thread-on)) .eyebrow.ps-doc {
+    margin-bottom: 8px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+  .ps-hist {
+    position: relative;
+    align-items: flex-end;
+    gap: 3px;
+    justify-self: stretch;
+    height: 72px;
+    margin: 22px 0 18px;
+  }
+  .ps-hist span {
+    flex: 1;
+    background: #3a4049;
+  }
+  .ps-hist span.is-typical {
+    background: #7a828d;
+  }
+  .ps-hist i {
+    position: absolute;
+    top: -8px;
+    bottom: -4px;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--text);
+  }
+  :global(html:not(.thread-on)) .ps-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 22px);
+    gap: 6px;
+  }
+  .ps-grid span {
+    aspect-ratio: 1;
+    border: 2px solid var(--text);
+    background: var(--text);
+  }
+  .ps-grid span.is-not-stated {
+    border-color: var(--paperscores);
+    background: none;
+  }
+  .ps-grid span.is-missing {
+    border-color: var(--paperscores);
+    background: var(--paperscores);
+  }
+  .ps-foot {
+    margin-top: 14px;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    color: var(--text-2);
   }
 
   /* ── Without the thread: an ordinary document ──────────────────────── */
@@ -905,7 +1017,19 @@ const phoneSources = pictureSources(phoneSrc, 480);
     letter-spacing: -0.05em;
     line-height: 1;
     font-variant-numeric: tabular-nums;
-    color: #73d9fa;
+    color: var(--text);
+  }
+  /* PaperScores, as the answer box of a paperscores.com paper page: the score, how the field
+     scored, and the checklist squares. */
+  :global(html:not(.thread-on)) .ps-score {
+    justify-items: start;
+    justify-self: stretch;
+    gap: 0;
+    padding: 28px 30px 26px;
+    border: 1px solid var(--hair);
+    border-radius: 18px;
+    background: var(--ink-2);
+    font-size: clamp(64px, 6vw, 92px);
   }
   :global(html:not(.thread-on)) .score__of {
     font-size: 12px;
@@ -1092,6 +1216,7 @@ const phoneSources = pictureSources(phoneSrc, 480);
   }
   /* ── Phones ────────────────────────────────────────────────────────── */
   @media (max-aspect-ratio: 1/1) {
+    :global(.thread-on) .score__range { display: none; }
     .intro__name { font-size: 12vw; }
     .intro__name svg { stroke-width: 45; }
     :global(.thread-on) .intro__name svg {

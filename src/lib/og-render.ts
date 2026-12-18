@@ -16,7 +16,7 @@ const TEXT = "#EDEBE6";
 const TEXT_2 = "#C8C5BE";
 const MUTED = "#8C8A85";
 /** The four stations' colours, in thread order (src/data/projects.ts). */
-const STATION_TINTS = ["#34d07f", "#ffbd52", "#73d9fa", "#b9a9ff"];
+const STATION_TINTS = ["#34d07f", "#ffbd52", "#ff6b57", "#b9a9ff"];
 const PAD_X = 80;
 const PAD_Y = 68;
 /** The stills are 1800 × 1126; on the card they sit right of the text, their edges masked off. */

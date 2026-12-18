@@ -52,15 +52,16 @@ export interface HomeCopy {
     h2: string;
     body: string;
     note: string;
-    subscores: Record<
-      "methodsRigour" | "statisticalValidity" | "transparencyRepro" | "biasIntegrity" | "externalValidity" | "significanceNovelty",
-      string
-    >;
-    /** Turns the scorecard's "pp. 192–196" into this language. */
-    pages: (pp: string) => string;
+    parts: Record<"methods" | "statistics" | "transparency" | "bias" | "applies", string>;
+    /** The checklist items behind the three underlined quotes, and the section each quote is from. */
     cited: [string, string, string];
-    citedLabel: string;
+    sections: Record<string, string>;
+    /** The checklist squares: "STROBE · 7 of 10 reported", then the missing ones. */
+    grid: (reported: number, total: number) => string;
+    missing: (n: number) => string;
     scoreLabel: string;
+    /** "Middle half 57–76". */
+    middle: (lo: number, hi: number) => string;
   };
   org: {
     h2: string;
@@ -141,21 +142,22 @@ const en: HomeCopy = {
     spreadSource: "source",
   },
   ps: {
-    h2: "Research appraisal",
-    body: "I built an AI reviewer that scores medical papers on six dimensions and links findings to pages in the PDF.",
-    note: "Narrative review · sample scorecard · CONSORT and other checklists vary by study design",
-    subscores: {
-      methodsRigour: "Methods",
-      statisticalValidity: "Statistics",
-      transparencyRepro: "Transparency",
-      biasIntegrity: "Bias & integrity",
-      externalValidity: "External validity",
-      significanceNovelty: "Significance",
+    h2: "Journal and paper records",
+    body: "Records on 39,000 journals, and biomedical papers checked item by item against the reporting checklist for their design. Every answer quotes the paper word for word, and the score is counted in code.",
+    note: "A real check · PREDIMED olive oil cohort, BMC Medicine 2014 · STROBE · checked 12 Dec 2026",
+    parts: {
+      methods: "Methods",
+      statistics: "Statistics",
+      transparency: "Transparency",
+      bias: "Bias & integrity",
+      applies: "Who it applies to",
     },
-    pages: (pp) => pp,
-    cited: ["Framework", "Model", "Sources"],
-    citedLabel: "Cited passages",
-    scoreLabel: "Overall score",
+    cited: ["Exposure validated", "Confounders controlled", "Follow-up reported"],
+    sections: { Abstract: "Abstract", Methods: "Methods", Results: "Results", Discussion: "Discussion" },
+    grid: (reported, total) => `STROBE · ${reported} of ${total} reported`,
+    missing: (n) => `${n} missing`,
+    scoreLabel: "Reporting score",
+    middle: (lo, hi) => `middle half ${lo}–${hi}`,
   },
   org: {
     h2: "It started with a Minecraft server network.",
@@ -249,21 +251,22 @@ const de: HomeCopy = {
     spreadSource: "Quelle",
   },
   ps: {
-    h2: "Studienbewertung",
-    body: "Mein KI-Gutachter bewertet medizinische Studien in sechs Kategorien und verlinkt die Belege im PDF.",
-    note: "Beispielbewertung · narratives Review · je nach Studientyp kommen CONSORT oder andere Checklisten zum Einsatz",
-    subscores: {
-      methodsRigour: "Methodik",
-      statisticalValidity: "Statistik",
-      transparencyRepro: "Transparenz",
-      biasIntegrity: "Bias & Integrität",
-      externalValidity: "Externe Validität",
-      significanceNovelty: "Relevanz",
+    h2: "Fachzeitschriften und Studien",
+    body: "Einträge zu 39.000 Fachzeitschriften und biomedizinische Studien, Punkt für Punkt gegen die Berichts-Checkliste ihres Studientyps geprüft. Jede Antwort zitiert die Studie wörtlich, der Score wird im Code ausgezählt.",
+    note: "Eine echte Prüfung · PREDIMED-Olivenölkohorte, BMC Medicine 2014 · STROBE · geprüft am 12.12.2026",
+    parts: {
+      methods: "Methodik",
+      statistics: "Statistik",
+      transparency: "Transparenz",
+      bias: "Bias & Integrität",
+      applies: "Übertragbarkeit",
     },
-    pages: (pp) => pp.replace(/^pp?\.\s*/, "S. "),
-    cited: ["Rahmen", "Modell", "Quellen"],
-    citedLabel: "Zitierte Stellen",
-    scoreLabel: "Gesamtwertung",
+    cited: ["Exposition validiert", "Confounder kontrolliert", "Follow-up berichtet"],
+    sections: { Abstract: "Abstract", Methods: "Methoden", Results: "Ergebnisse", Discussion: "Diskussion" },
+    grid: (reported, total) => `STROBE · ${reported} von ${total} berichtet`,
+    missing: (n) => `${n} fehlt`,
+    scoreLabel: "Berichtsscore",
+    middle: (lo, hi) => `mittlere Hälfte ${lo}–${hi}`,
   },
   org: {
     h2: "Angefangen hat es mit einem Minecraft-Servernetzwerk.",

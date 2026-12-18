@@ -1,0 +1,188 @@
+{
+  "_source": "A real check on paperscores.com, copied from the public paper page and its Markdown copy on 18 Dec 2026: https://paperscores.com/paper/olive-oil-intake-risk-cardiovascular-disease-mortality-predimed-pm24886626 (and .md). The page says 'Checked 12 Dec 2026'. A re-check on the site can change these numbers; this file is the snapshot the home page draws.",
+  "paper": {
+    "title": "Olive oil intake and risk of cardiovascular disease and mortality in the PREDIMED Study",
+    "short": "PREDIMED olive oil cohort",
+    "journal": "BMC Medicine",
+    "year": 2014,
+    "pmid": "24886626",
+    "url": "https://paperscores.com/paper/olive-oil-intake-risk-cardiovascular-disease-mortality-predimed-pm24886626"
+  },
+  "checked": "2026-12-12",
+  "rules": "3.1.0",
+  "design": "Observational cohort",
+  "checklist": "STROBE",
+  "score": 79,
+  "grade": "B",
+  "_field": "The score among the observational studies checked on the same checklist: 'Higher than 1825 of 2228 observational studies we checked. Middle half 57 to 76.' The histogram is the page's own: 20 bins of 5 points, heights in % of the tallest bin (3.0 is the page's floor for empty bins); bins 11–14 (55–75) are its 'typical' bars.",
+  "field": {
+    "n": 2228,
+    "below": 1825,
+    "middle": [
+      57,
+      76
+    ],
+    "histogram": [
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.4,
+      11.6,
+      24.4,
+      41.2,
+      49.4,
+      72.0,
+      83.5,
+      88.7,
+      100.0,
+      97.3,
+      64.0,
+      33.2,
+      10.4,
+      3.0
+    ],
+    "typicalBins": [
+      11,
+      12,
+      13,
+      14
+    ]
+  },
+  "_items": "The 10 STROBE items in checklist order, as the page's checklist squares show them: reported, not-stated ('not stated or not clear') or missing.",
+  "items": [
+    "reported",
+    "reported",
+    "reported",
+    "reported",
+    "not-stated",
+    "reported",
+    "reported",
+    "reported",
+    "not-stated",
+    "missing"
+  ],
+  "_parts": "The five parts of the score, out of 100, with the page's grey band (the middle half of observational studies checked) as [left %, width %].",
+  "parts": {
+    "methods": {
+      "score": 100,
+      "band": [
+        75,
+        25
+      ]
+    },
+    "statistics": {
+      "score": 76,
+      "band": [
+        53,
+        23
+      ]
+    },
+    "transparency": {
+      "score": 49,
+      "band": [
+        45,
+        8
+      ]
+    },
+    "bias": {
+      "score": 100,
+      "band": [
+        21,
+        53
+      ]
+    },
+    "applies": {
+      "score": 69,
+      "band": [
+        80,
+        20
+      ]
+    }
+  },
+  "_cited": "Three of the verbatim quotes the check rests on, in the paper's order: STROBE items 2, 3 and 8.",
+  "cited": [
+    {
+      "item": 2,
+      "section": "Abstract",
+      "quote": "Olive oil consumption was evaluated with validated food frequency questionnaires."
+    },
+    {
+      "item": 3,
+      "section": "Methods",
+      "quote": "A third model was additionally adjusted for baseline MedDiet adherence (12-point score)"
+    },
+    {
+      "item": 8,
+      "section": "Results",
+      "quote": "During a median of 4.8 y of follow-up we documented 277 incident cases"
+    }
+  ],
+  "grounding": {
+    "verified": 19,
+    "quotes": 19
+  },
+  "statcheck": {
+    "checks": 22,
+    "inconsistencies": 0
+  },
+  "deductions": [
+    {
+      "points": 3,
+      "why": "Verified declared conflict of interest: olive oil producers donated the trial product."
+    }
+  ],
+  "_sections": "For each of the 10 STROBE items: the section of the paper its verbatim quote is from, or null when the item has no quote (not stated or not clear).",
+  "sections": [
+    "Abstract",
+    "Abstract",
+    "Methods",
+    "Methods",
+    null,
+    "Abstract",
+    "Methods",
+    "Results",
+    null,
+    "Discussion"
+  ],
+  "_all": "All 25 items behind the score, grouped by the five parts in the page's order, as the page lists them: reported, unclear ('not stated or not clear'), unchecked ('could not check') or missing. 18 reported, 5 unclear, 1 unchecked, 1 missing.",
+  "all": {
+    "methods": [
+      "reported",
+      "reported",
+      "reported",
+      "reported",
+      "reported",
+      "reported",
+      "reported"
+    ],
+    "statistics": [
+      "unclear",
+      "reported",
+      "reported"
+    ],
+    "transparency": [
+      "unchecked",
+      "unclear",
+      "unclear",
+      "unclear",
+      "unclear",
+      "reported",
+      "reported",
+      "reported"
+    ],
+    "bias": [
+      "reported",
+      "reported"
+    ],
+    "applies": [
+      "missing",
+      "reported",
+      "reported",
+      "reported",
+      "reported"
+    ]
+  }
+}

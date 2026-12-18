@@ -1,59 +1,56 @@
 ---
 title: "PaperScores"
-headline: "An AI reviewer that grades medical papers on six dimensions and anchors its findings to pages of the PDF."
-description: "PaperScores by Constantin Metz: an AI reviewer that scores medical papers 0–100 on six dimensions, with design-specific checklists and page-anchored evidence."
-role: "Solo · scoring design, pipeline, harvester, web app"
-stack: ["TypeScript", "Next.js 15", "React 19", "Nx", "Prisma", "PostgreSQL", "OpenAI Responses API", "Cloudflare R2"]
+headline: "Records on 39,000 journals, and biomedical papers checked item by item against their design's reporting checklist."
+description: "PaperScores by Constantin Metz: sourced records on 39,000 journals and checks of biomedical papers against reporting checklists, each answer quoted from the paper."
+role: "Solo · product, scoring rules, engine and site, built with an agent workflow"
+stack: ["Rust", "Axum", "SQLx", "PostgreSQL 17", "Astro 7", "Preact", "Claude Haiku", "resvg", "Coolify", "Cloudflare"]
 facts:
-  - { value: "6", label: "scored dimensions" }
-  - { value: "106", label: "checklist questions in 10 design modules" }
-  - { value: "7", label: "paper families, each weighted differently" }
-  - { value: "104", label: "commits, Oct 2025 – Apr 2026" }
+  - { value: "2.6M", label: "papers on file, from PubMed", note: "on 18 December 2026" }
+  - { value: "39,175", label: "journals with sourced records" }
+  - { value: "10,316", label: "papers checked in full", note: "on 18 December 2026" }
+  - { value: "244", label: "commits, Oct 2025 – Dec 2026" }
 ---
 
 ## The problem
 
-Most people who read a medical paper can't judge its methods, and most people who can don't have the time. The tools exist: CONSORT for trials, PRISMA for reviews, STROBE for observational studies, Cochrane's risk-of-bias tool. Applying them takes training and time.
+When a study gets shared, two questions come first: is the journal a real one, and is the paper any good? The first usually gets a blocklist for an answer, a journal called "predatory" with no reason given. The second needs the reporting checklist for the study's design (CONSORT for trials, PRISMA for reviews, STROBE for observational studies), and the training and time to apply it.
 
-I wanted a first pass that a clinician or a curious patient can read in two minutes: a structured appraisal where every judgement says where in the paper it comes from, so it can be checked rather than trusted.
+I wanted answers a reader can check. For a journal, what the public records say, each with its source and the day it was checked. For a paper, its design's checklist answered item by item, every answer quoting the paper.
+
+## Version one
+
+The first PaperScores, from October 2025 to April 2026, was a Next.js app. It sent a paper's PDF to OpenAI's Responses API with a strict schema: a checklist for the paper's design and six subscores, the overall computed in code. It worked, and its gaps set the brief for the rebuild. Its evidence pointed to pages that nothing checked. Its total was a weighted mean of numbers the model chose. Many PDF links led to landing pages, and job status lived in process memory, so a restart lost it. And it said nothing about the journal.
 
 ## What I built
 
-PaperScores is an Nx monorepo with two apps. A harvester (Fastify, Prisma, PostgreSQL) draws random samples of English-language medical papers from OpenAlex, optionally above a citation count, and a Next.js 15 site shows each paper with a scorecard generated on demand: the PDF goes to OpenAI's Responses API together with the assessment prompt, and the answer has to fit a schema.
+In December 2026 I rebuilt it from scratch: one Rust binary, PostgreSQL 17 and an Astro 7 site, together on a 2 GB VPS behind Cloudflare.
 
-That schema is a Zod object, enforced through strict structured outputs. The model first classifies the paper into one of 19 study designs, grouped into seven families (clinical, preclinical, synthesis, guideline, method, protocol, opinion). It fills a study block (sample size, randomisation, blinding, analysis set, the main effect with its confidence interval verbatim), then only the checklist for that design, then six subscores from 0 to 100:
+**The catalog.** The engine loads PubMed's annual baseline and its daily updates: 2.6 million papers on file. Journal records come from the NLM Catalog, DOAJ, Scopus and OpenAlex, retraction notices from PubMed and Retraction Watch. A journal page puts one question first, "Is it peer reviewed?", and answers it with what each record says. It never calls a journal good, bad or predatory.
 
-- **Methods**: prespecified plan, sampling, randomisation, allocation concealment, blinding, adherence.
-- **Statistics**: model choice and assumptions, confidence intervals over p-values, multiplicity.
-- **Transparency**: preregistration, availability of data, code and materials.
-- **Bias & integrity**: selective reporting, outcome switching, conflicts of interest, the sponsor's role.
-- **External validity**: population, setting, attrition, transportability.
-- **Significance**: contribution against prior work.
+**The check.** For a paper with open-access full text, the engine fetches its JATS XML from PubMed Central and keeps everything but the reference list. Before a model reads a word, the checks that need no judgement run: retraction status, the trial's record on ClinicalTrials.gov or ISRCTN, and statcheck, which recomputes p-values and confidence intervals from the reported numbers. Then Claude Haiku answers the checklist for the paper's design, one of seven: CONSORT with Cochrane's RoB 2 for trials, PRISMA with AMSTAR 2 for reviews, STROBE with ROBINS-I for observational studies, STARD for diagnostic accuracy, AGREE II and GRADE for guidelines, ARRIVE for animal studies, and a general one. Every answer is yes, no, unclear or not applicable, with a quote from the paper.
 
-Four integrity flags (p-hacking, outcome switching, conflicts of interest, internal inconsistencies in the data) are green, amber or red, with rules in the prompt. A red p-hacking flag, for example, needs p-values clustered just under 0.05 without correction, or undisclosed subgroups or stopping rules.
+**The score.** Rust counts it, by fixed rules. Each item carries a weight in one of five parts: methods, statistics, transparency, bias and integrity, and who the result applies to. An item the paper reports keeps its points, an unclear one keeps up to 35%, a missing one keeps none, and one that doesn't apply leaves the count. The model never sets the number. The paper page shows where every point went and places the score among the papers checked on the same checklist. The PREDIMED olive oil cohort on my home page scores 79, above the middle half (57 to 76) of 2,228 observational studies: 7 of its 10 STROBE items reported, 2 not stated clearly, 1 missing. [Its check](https://paperscores.com/paper/olive-oil-intake-risk-cardiovascular-disease-mortality-predimed-pm24886626) is public.
 
-Each checklist draws on the reporting standard for its design. The trial module is aligned with CONSORT, and its questions cover the five domains of Cochrane's RoB 2: randomisation and allocation concealment, deviations from the intended intervention (blinding, adherence, the analysis set), missing outcome data, measurement of outcomes (who was blinded), and selection of the reported result (prespecified outcomes, registry evidence). Reviews draw on PRISMA, with GRADE and publication bias; observational studies on STROBE and ROBINS; diagnostic, prognostic, economic and preclinical work on STARD, TRIPOD, CHEERS and ARRIVE.
-
-Every check carries a status (yes, no, unclear, not applicable), a note of at most 240 characters and, where the paper offers one, an evidence anchor: a page, figure or table. The paper page shows the anchor next to the judgement.
+**Around it.** A free JSON API, with a read-only MCP server and a browser extension on top; a reference checker that finds retracted papers in a reference list; a risk-of-bias plot maker; and share cards the engine draws itself with resvg. The design is called Red Pen 5: a data desk with a dark title band, ruled sections, black on white, and one red for what falls outside the typical range or needs attention. The PaperScores station on my home page is drawn in the same terms.
 
 ## The hard parts
 
-**Keeping the total out of the model's hands.** Ask an LLM for "a score out of 100" and you get a plausible number that nobody can trace back to anything. So the model only fills subscores and facts; the overall is computed in code, as a weighted mean whose weights depend on the family. Reviews weigh transparency and bias more than trials do, and dimensions that don't apply are masked out with the rest renormalised, such as statistics for reviews and guidelines. Opinion pieces and protocols get no grade at all. The same subscores always give the same score.
+**Quotes that have to be there.** Version one's page anchors were a promise. Now every answer quotes the paper, and the engine checks each quote as an exact substring of the normalised text, with an ellipsis allowed only between exact spans. A yes or no whose quote isn't found becomes unclear, and an integrity flag whose quote isn't found is dropped. A check with fewer than three verified quotes, or under 70% of them verified, stays out of search engines.
 
-The scorecard shown on this site is a real output for a narrative review that I keep anonymous: Methods 20, Statistics 15, Transparency 10, Bias & integrity 40, External validity 30, Significance 65, every flag green, and findings anchored to page ranges. An earlier schema version also let the model suggest an overall for audit, and it said 45. The code, with statistics masked for a review, gives 30. The low methods score is expected: a narrative review has no protocol to judge.
+**Penalties, back, with proof.** Version one dropped its flag penalties because they counted twice: the model had already lowered the subscores. Version three brings deductions and caps back, but only when something other than the model's judgement backs them: a retraction notice, the registry record, statcheck, or a quote found in the paper. The PREDIMED cohort lost 3 points for a conflict of interest the paper itself declares.
 
-**Penalties that counted twice.** The first calculator subtracted points for amber and red flags and capped the score; a red data-integrity flag capped it at 55. But the rubric already tells the model to reflect those risks in the subscores, so a flagged paper paid twice. In November 2025 I removed the penalties and caps. Flags are shown, not double-counted.
+**Measuring before spending.** A benchmark of 67 open-access papers, from clean trials to retracted ones, gates every change to the rules. Before the first batch, Haiku ran 51 of them three times each: every quote was found in its paper, no clean trial got a red flag in 141 runs, 95% of the checklist answers matched the benchmark's labels, and a paper's score moved by 3.3 points between runs on average. The newest 15 cases are labelled from the papers' own text and still need a human check.
 
-**Output tokens are the bill.** The first schema had every design module as a fixed object, so the model answered all 88 checklist questions of nine modules for every paper, most of them "not applicable". I turned each module into an array of keyed checks: the model fills the one that fits and returns empty arrays for the rest, so the output grows with the design, not with the schema. Notes are capped at 240 characters, and requests carry a prompt cache key.
+**Ten thousand checks, one importer.** The bulk of the checks doesn't go through the engine's own API calls. The engine exports papers into a workbox, a folder of self-contained prompts with the full text and the deterministic results; parallel Haiku agents claim papers with an atomic file rename and write scorecards; the engine validates each one offline, and a single importer loads them, so no paper is imported twice. Most of the 10,316 papers checked so far came through it.
 
-**Guarding against invention.** Strict structured outputs mean the model can't add keys, misspell a status or drop a field; every enum is closed. The prompt asks for explicit statements only, "unclear" when something applicable isn't reported, no invented registry IDs, and flags based on the paper and its supplement alone. The model may abstain when the text is too incomplete to score. What PaperScores does not do yet is check the anchors: nothing verifies that page 12 really says what the note claims. A reader can, which is the point of the anchors, but the code doesn't.
+**What a score can't tell.** A reporting score counts what a paper reports, not whether its finding is true. I tested whether it could do more. Against controls from the same journal and year, deterministic signals ranked a retracted paper above its controls in 74% of comparisons, and adding the Haiku scorecard left that at 74% (29 matched sets); the reporting score alone was at chance. Retractions cluster by journal and by author group, and the records show that. So PaperScores shows those records with their sources and turns none of them into a label.
 
-**Getting the PDF at all.** OpenAlex marks a paper as open access and gives a PDF link, but the link can also lead to a landing page or a 403. The harvester tests each link with a range request for the first bytes and the content type, falls back to a headless browser that looks for the `%PDF-` signature, and marks the paper as failed otherwise. Only papers with a reachable PDF can be scored. A global concurrency limit keeps a large harvest from opening thousands of connections at once.
+**2 GB for everything.** Postgres, the engine and the site share a 2 GB VPS, which rules out Redis, a search server and a headless browser. Search runs in Postgres, on a title index ranked by citations with a trigram fallback for journal names. The job queue is a table read with `FOR UPDATE SKIP LOCKED` and woken by `LISTEN/NOTIFY`, so jobs survive a restart. Cloudflare caches pages by the engine's own Cache-Control headers. And I time list pages on the server's 2.6 million rows, not on a local copy: filters that took milliseconds on my machine hit the 4.5-second timeout in production.
 
 ## What's next
 
-Verify evidence mechanically: extract the text of every page myself, ask for a short verbatim quote with each anchor, and drop or flag any finding whose quote isn't on the cited page. Before showing a single grade, measure agreement with human appraisers on trials that have published Cochrane risk-of-bias judgements. And keep the generation status in the database instead of process memory, so a restart doesn't lose track of running jobs.
+A quote that is found proves the words are in the paper, not that they support the answer. Measuring that takes people: human audits against the benchmark, starting with its 15 unchecked cases. And search: Google is only now starting to crawl the more than 38,000 addresses in the sitemap, journal pages first.
 
 ## Status
 
-The harvester, the schema and the pipeline score papers end to end. OpenAI is the provider implemented so far, with Anthropic and Google stubbed in. The public site is offline for now and the repository is private; the last commit is from April 2026.
+Live at [paperscores.com](https://paperscores.com/) since 10 December 2026. The repository is private.

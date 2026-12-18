@@ -115,7 +115,8 @@ OUT=/tmp/shots BASE=http://localhost:4321/de/ node scripts/dev/cdp-shots.mjs 390
 
 - `src/generated/zenarios*.json`: real Zenarios engine output for the app's example household
   (`scripts/gen/zenarios.mjs`, needs the app repo).
-- `data/sources/paperscores/scorecard.json`: a real, anonymised PaperScores scorecard.
+- `data/sources/paperscores/check.json`: a real PaperScores check (the PREDIMED olive oil cohort), copied
+  from its public page on paperscores.com with the date; the home page's PaperScores station draws it.
 - `public/media/thread/*.webp`: stills of each station, rendered from the thread itself
   (`npm run gen:stills` with the dev server running). Used on the case studies and the work page.
 - `public/media/undercurrent/*`: screenshots of Undercurrent's web dashboard on its demo database

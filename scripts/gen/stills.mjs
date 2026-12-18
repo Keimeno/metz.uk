@@ -3,6 +3,7 @@
 // The case studies and the work page use them as pictures.
 //
 // Needs a running dev server: BASE=http://localhost:4321/ node scripts/gen/stills.mjs
+// ONLY=paperscores renders one station; WAIT=<ms> waits longer for the thread to start.
 
 import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -17,7 +18,8 @@ const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/M
 const STILLS = [
   { station: "zenarios", t: 2.85, clip: { x: 40, y: 150, width: 900, height: 563 } },
   { station: "undercurrent", t: 6.5, clip: { x: 30, y: 160, width: 900, height: 563 } },
-  { station: "paperscores", t: 9.5, clip: { x: 40, y: 160, width: 900, height: 563 } },
+  // The fanned sheets run taller than 563 px here, so take a larger area and scale it down.
+  { station: "paperscores", t: 9.6, clip: { x: 0, y: 140, width: 992, height: 620 }, scale: 900 / 992 },
   { station: "origins", t: 12.1, clip: { x: 20, y: 170, width: 900, height: 563 } },
 ];
 
@@ -62,14 +64,14 @@ try {
   await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 2, mobile: false });
   mkdirSync(OUT, { recursive: true });
 
-  for (const s of STILLS) {
+  for (const s of STILLS.filter((x) => !process.env.ONLY || x.station === process.env.ONLY)) {
     await send("Page.navigate", { url: `${BASE}?hold=${s.t}&freeze&tier=high` });
     await sleep(Number(process.env.WAIT ?? 4000));
     await send("Runtime.evaluate", {
       expression: `document.head.insertAdjacentHTML("beforeend", ${JSON.stringify(`<style>${HIDE_HTML}</style>`)})`,
     });
     await sleep(400);
-    const shot = await send("Page.captureScreenshot", { format: "webp", quality: 82, clip: { ...s.clip, scale: 1 } });
+    const shot = await send("Page.captureScreenshot", { format: "webp", quality: 82, clip: { ...s.clip, scale: s.scale ?? 1 } });
     if (!shot.result) throw new Error(`No screenshot for ${s.station}: ${JSON.stringify(shot.error)}`);
     const file = new URL(`${s.station}.webp`, OUT);
     writeFileSync(file, Buffer.from(shot.result.data, "base64"));
