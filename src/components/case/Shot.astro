@@ -1,0 +1,92 @@
+---
+// A screenshot of a product's interface in a case study: a quiet frame with the address it was taken
+// at, AVIF and WebP at 1× and 2× (public/media/<project>/<name>.webp and <name>-<2w>.webp), and a
+// caption from the MDX. `wide` lets it take the whole case body on large screens.
+import { pictureSources } from "../../lib/picture";
+
+interface Props {
+  /** The 1× WebP, e.g. /media/undercurrent/trending.webp */
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  /** Shown in the frame's bar. */
+  url?: string;
+  wide?: boolean;
+  /** The first picture on the page loads eagerly. */
+  eager?: boolean;
+}
+
+const { src, width, height, alt, url, wide = false, eager = false } = Astro.props;
+const sources = pictureSources(src, width);
+const sizes = wide
+  ? "(min-width: 1440px) 1216px, (min-width: 860px) 90vw, 100vw"
+  : "(min-width: 1100px) 680px, 100vw";
+---
+
+<figure class:list={["fig shot", wide && "fig--wide"]}>
+  <div class="shot__frame">
+    {
+      url && (
+        <div class="shot__bar" aria-hidden="true">
+          <span class="shot__url">{url}</span>
+        </div>
+      )
+    }
+    <picture>
+      {sources.map((s) => <source type={s.type} srcset={s.srcset} sizes={sizes} />)}
+      <img
+        src={src}
+        width={width}
+        height={height}
+        alt={alt}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+      />
+    </picture>
+  </div>
+  <figcaption><slot /></figcaption>
+</figure>
+
+<style>
+  .shot__frame {
+    overflow: hidden;
+    border: 1px solid var(--hair);
+    border-radius: 12px;
+    background: var(--ink-2);
+    box-shadow: 0 30px 80px -50px color-mix(in srgb, var(--tint) 30%, transparent);
+  }
+  .shot__bar {
+    display: flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--hair);
+  }
+  .shot__url {
+    overflow: hidden;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .shot__url::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 10px;
+    border-radius: 50%;
+    background: var(--tint);
+    box-shadow: 0 0 8px var(--tint);
+    vertical-align: 1px;
+  }
+  .shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0;
+  }
+</style>

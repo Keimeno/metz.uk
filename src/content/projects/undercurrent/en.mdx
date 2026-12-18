@@ -1,15 +1,32 @@
 ---
 title: "Undercurrent"
-headline: "A trend detector that tracks emerging topics across 45 subreddits and identifies which communities talk about them first."
-description: "Undercurrent by Constantin Metz: a Reddit trend detector built on log-odds, Mann–Kendall and lead–lag tests across 45 subreddits."
+headline: "Finds what's rising in 45 subreddits, learns which communities pick it up first, and forecasts where it spreads next."
+description: "Undercurrent by Constantin Metz: a trend detector that scores every term in 45 subreddits, forecasts where trends spread and reads why people switch products."
 role: "Solo · design and statistics, built with an agent workflow"
-stack: ["Python 3.13", "ClickHouse", "Grafana", "NumPy", "ntfy", "Docker Compose"]
+stack: ["Python 3.13", "ClickHouse", "NumPy", "FastAPI", "React", "TypeScript", "ECharts", "Grafana", "ntfy", "Docker Compose"]
 facts:
-  - { value: "45", label: "subreddits tracked" }
+  - { value: "45", label: "subreddits tracked", note: "plus a sample of the rest of Reddit" }
+  - { value: "15 min", label: "between short-term trend checks" }
   - { value: "2M", label: "terms tested per long-term run", note: "production-scale benchmark on synthetic data" }
   - { value: "262 s", label: "for a year of history at scale", note: "one synthetic year: 1.03 billion rows of daily counts, 4 CPUs" }
-  - { value: "15 min", label: "between short-term trend checks" }
+  - { value: "0", label: "paid APIs or language models" }
 ---
+
+import Shot from "../../../components/case/Shot.astro";
+import Alert from "../../../components/case/undercurrent/Alert.astro";
+import TheilSen from "../../../components/case/undercurrent/TheilSen.astro";
+import LeadLag from "../../../components/case/undercurrent/LeadLag.astro";
+
+<Shot
+  src="/media/undercurrent/trending.webp"
+  width={1280}
+  height={800}
+  url="localhost:3610/trending"
+  alt="Undercurrent's Trending page: a table of terms trending across Reddit, each with where it trends, how many times its usual share, mentions and people, the strength of the evidence, a sparkline of the last seven days and whether an alert was sent"
+  wide
+  eager>
+  **Trending now**, every 15 minutes: each term against its own past, with how many times its usual share, how many people, how strong the evidence is (in words, the statistic on hover) and whether it alerted. All pictures here are the dashboard on Undercurrent's demo database: planted stories, the real detectors.
+</Shot>
 
 ## The problem
 
@@ -19,11 +36,66 @@ Discovery means scoring every term in every community on every run, then decidin
 
 ## What I built
 
-**Undercurrent**, the second version of WGRA ([code](https://github.com/Keimeno/word-growth-rate-analyzer)), is a single-machine Python service. An ingester polls 45 subreddits, sorted into seven groups, as multireddit feeds of up to 25 subreddits each, plus an r/all sample as background vocabulary. It stays well inside Reddit's free API tier. Every comment and post becomes one row per distinct term (words, two- and three-word phrases, linked domains, subreddit mentions) in a ClickHouse `Null` table; materialised views roll them up into hourly and daily counts with a HyperLogLog sketch of distinct authors. Authors are only ever a keyed hash, and raw text is deleted after 48 hours.
+**Undercurrent**, the second version of WGRA ([code](https://github.com/Keimeno/word-growth-rate-analyzer)), finds what's rising in online conversation, where it starts, where it spreads next, and why people switch products. It's a single-machine Python service on free software, with no paid API and no language model. An ingester polls 45 subreddits, sorted into seven groups, as multireddit feeds of up to 25 subreddits each, plus an r/all sample as background vocabulary. It stays well inside Reddit's free API tier. Every comment and post becomes one row per distinct term (words, two- and three-word phrases, linked domains, subreddit mentions) in a ClickHouse `Null` table; materialised views roll them up into hourly and daily counts with a HyperLogLog sketch of distinct authors. Authors are only ever a keyed hash, and raw text is deleted after 48 hours.
 
-Every 15 minutes an analyser scores short-term bursts (the last 24 hours against the 28 days before, the last 6 hours against the same hours of earlier days). Once a day it looks for steady trends over 13, 26 and 52 weeks and learns which subreddits pick up terms before others. Results land in Grafana dashboards generated from code; the strongest reach my phone through ntfy.
+Every 15 minutes an analyser scores short-term bursts (the last 24 hours against the 28 days before, the last 6 hours against the same hours of earlier days). Once a day it looks for steady trends over 13, 26 and 52 weeks and learns which subreddits pick up terms before others. The strongest trends reach my phone through ntfy.
 
-I designed and directed it with an agent workflow over 10 and 11 October 2026; the [architecture document](https://github.com/Keimeno/word-growth-rate-analyzer/blob/HEAD/docs/ARCHITECTURE.md) records every decision and measurement.
+Everything else lands in a web dashboard: React and TypeScript on a FastAPI server, whose Pydantic models generate the client's types, so a number is type-checked from the ClickHouse row to the pixel. Every term, community, story, leader → follower pair and product has a page of its own, one click from the comments behind it. Every chart has its table and exports, a command palette searches everything and shows the dashboard as of any past date, and it updates itself when the analyser runs. Grafana stays as the pro mode, its dashboards generated from code.
+
+I designed and directed it with an agent workflow: the detector over 10 and 11 October 2026, the intents, the dashboard and the demo database by 1 November. The [architecture document](https://github.com/Keimeno/word-growth-rate-analyzer/blob/HEAD/docs/ARCHITECTURE.md) records every decision and measurement.
+
+## What it does today
+
+Live history takes weeks to build, so Undercurrent comes with a demo database: a deterministic history of four months with planted stories (a model name spreading from r/LocalLLaMA, a Notion outage, an Evernote price hike, terms emerging and fading over months), with the real detectors, the lead–lag layer and the alert rules run over it. The stories are made up; what the dashboard shows about them is what Undercurrent computed.
+
+### Where it goes next
+
+Every term that trends becomes an event, with the hour each community picked it up. From 180 days of events Undercurrent learns which communities lead which and by how long, and after every run it forecasts where today's bursts go next: a chance with an interval, the follower's usual rate beside it, and a grade once it resolves.
+
+<Shot
+  src="/media/undercurrent/forecasts.webp"
+  width={1280}
+  height={800}
+  url="localhost:3610/spread"
+  alt="Undercurrent's Early warning page: pending forecasts on a timeline with their expected times, and a table of terms expected to spread from a leader to a follower, with the chance and its interval, the follower's usual rate, when it's expected and the lift"
+  wide>
+  **Early warning.** Pending forecasts, each with its window and expected time, then the chance with an 80 % interval against how often the follower usually picks up a trending term. The planted model name lumen-8b has reached r/singularity; r/all is forecast at 35 % against a usual 8 %.
+</Shot>
+
+What's strong enough comes to my phone, at most five alerts a day and one per story, and a tap opens the term's page:
+
+<Alert>
+  The alert for lumen-8b, in Undercurrent's words: its share against usual, comments and people,
+  breadth, and the score, with buttons for the term's page, Trending and Grafana.
+</Alert>
+
+### Why people switch
+
+Comments also say why things are mentioned. Undercurrent counts intents like words: switches (`notion → obsidian`), switches considered, alternatives sought, complaints, and needs ("is there an app that …"), so they trend, emerge and spread like words. Precision comes before recall: on 40 hours of October data the rules were 50–79 % precise per kind against a target of 80 %, and they have been tightened since, not yet measured again.
+
+<Shot
+  src="/media/undercurrent/switching.webp"
+  width={1280}
+  height={800}
+  url="localhost:3610/p/notion"
+  alt="Undercurrent's page for the product Notion: switches, switches considered, alternatives sought and complaints over 90 days, where people switch to it from and away from it to, and a daily chart with a spike of complaints at the end"
+  wide>
+  **A product's page.** Who switches to Notion and away from it, from what and to what, and the planted outage at the end: complaints first, then alternatives sought and switches away.
+</Shot>
+
+### What changes slowly
+
+Once a day, the detector also looks for terms whose share grows or fades steadily, week after week, and sends a weekly report of them.
+
+<Shot
+  src="/media/undercurrent/long-term.webp"
+  width={1280}
+  height={800}
+  url="localhost:3610/long-term"
+  alt="Undercurrent's Long-term trends page: the weekly share of the fastest growing and fading terms over 13 weeks, with vibe coding rising and web3 fading"
+  wide>
+  **Long-term trends** over 13, 26 and 52 weeks, found once a day: in the planted history, "vibe coding" emerges while "web3" fades. How a one-week spike is kept from passing for a movement is below.
+</Shot>
 
 ## The hard parts
 
@@ -49,17 +121,31 @@ def score(self, prior: Prior) -> Score:
 
 **Long-term trends that survive multiple testing.** Weekly shares are noisy, often zero and full of spikes. A least-squares line in ClickHouse cheaply picks the 100 most promising terms per scope and window; Python runs the robust statistics on those. Theil–Sen (the median of all pairwise slopes) estimates growth per month: on test data, one week at 20× the usual share made least squares report +34 % a month and Theil–Sen +2 %. Mann–Kendall tests whether a trend exists at all, by counting week pairs that go up against those that go down, with tie corrections for weeks without a mention.
 
+<TheilSen locale="en">
+  Twelve quiet weeks and one at 20 times the usual share. Least squares turns the one week into
+  steady growth; Theil–Sen takes the median of all 78 pairwise slopes, and 66 of them are flat.
+</TheilSen>
+
 Benjamini–Hochberg then controls the false discovery rate over every term the run tested, with non-candidates counted as p = 1. Correcting over the candidates alone found 105 "trends" in two subreddits of pure noise, as they are the most extreme of thousands; over all of them it found none among 2 million noise terms. The price: with 13 weekly points the smallest possible Mann–Kendall p is 2.6·10⁻⁶, so a 13-week trend has to be almost perfectly monotonic. One run over a year of synthetic history at production scale, 1.03 billion rows of daily counts, takes 262 s on 4 CPUs and 8 GB.
 
 **Lead–lag: association is not direction.** Each strong trend becomes an event; every subreddit and group gets an onset, the first hour its trailing 24 hours pass the gates against its own past. Groups are also measured without each member, so "r/LocalLLaMA leads tech" isn't true by construction. For each leader and follower over 180 days, a one-sided binomial test asks whether the follower crosses within 7 days more often than its base rate, corrected over all pairs. On the benchmark this found the 5 planted pairs and about 240 random ones: big stories reach many subreddits, so any two co-occur.
 
 The fix was a second test: among events where both crossed, the leader has to come first significantly more often than a coin flip, and in at least 70 % of them. That left 14 edges: the 5 planted pairs, 8 group and topic versions of them, and one other. Probabilities are a Beta posterior shrunk towards the base rate by four pseudo-events, so 3 hits of 3 at a base rate of 0.2 read as 54 % (30–77 %), not 100 %. Edges are relearned daily, with no lookahead.
 
+<LeadLag locale="en">
+  The production-scale benchmark's leader → follower pairs through the three gates, one dot per
+  pair that passed the first. Association alone keeps about 245; requiring the leader to come
+  first leaves 29, and a lead share of at least 70 % with a correction across topics leaves 14:
+  every planted pair, its group and topic versions, and one other.
+</LeadLag>
+
 **What the replay shows, and what it doesn't.** In the end-to-end test one synthetic subreddit leads another by three days on 18 planted terms. A daily replay gets 13 of 15 forecasts right (87 % precision), 23 % recall, and a Brier score of 0.099 against 0.330 for always forecasting the base rate. On the larger benchmark, where planted followers follow only about 40 % of the time, precision is 43 % and calibrated (Brier 0.249 against 0.276). Both are replays on planted data: they show the method recovers structure that is there, and nothing yet about Reddit.
 
 ## Status
 
-Undercurrent has been collecting on my machine since 1 November 2026, on a fresh database. Alerts need three days of history, short-term detection four weeks for its full reference period, lead–lag edges four to six weeks (the first are due between late November and mid-December), long-term trends 13 complete weeks (the first on 1 February 2027). LLM explanations of trends are designed, not built.
+Undercurrent started collecting on my machine on 1 November 2026, on a fresh database. Short-term detection needs four weeks of history for its full reference period, lead–lag edges four to six weeks, and long-term trends 13 complete weeks, so the first of those are due on 1 February 2027. Until there's enough history, the demo database shows every page, as above.
+
+Reddit is the first source. The core counts channels, not subreddits, and scores every channel against its own past, so Hacker News, GitHub stars and Bluesky are planned as modules on it; with them, the lead–lag layer becomes a map of the platforms where stories start.
 
 ## LiveTranslate
 

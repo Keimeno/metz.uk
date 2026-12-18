@@ -1,0 +1,207 @@
+---
+// The lead–lag benchmark's pairs through Undercurrent's three gates (docs/ARCHITECTURE.md §4.4 in
+// its repository): about 245 pairs pass the association test, 29 the direction test, 14 the lead
+// share and the per-topic correction. One dot per pair that passed the first gate; the same dot
+// stays in the same place, so what each gate removes shows.
+import type { Locale } from "../../../i18n/routes";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const de = locale === "de";
+
+const TOTAL = 245;
+const PLANTED = 5;
+const VERSIONS = 8; // the planted pairs' group and topic versions
+const STAGES = [TOTAL, 29, 14] as const;
+
+// A fixed shuffle (mulberry32), so the build is the same every time and the kinds look scattered.
+function rng(seed: number) {
+  return () => {
+    seed |= 0;
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rand = rng(10); // a seed whose 14 survivors spread over the whole grid
+const order = Array.from({ length: TOTAL }, (_, i) => i);
+for (let i = order.length - 1; i > 0; i--) {
+  const j = Math.floor(rand() * (i + 1));
+  [order[i], order[j]] = [order[j], order[i]];
+}
+// rank[k] = which pair sits at grid cell k; pairs 0–4 are planted, 5–12 versions, the rest others.
+// A pair survives stage s when its id is below that stage's count (others drop out in id order).
+type Kind = "planted" | "version" | "other";
+const kindOf = (id: number): Kind => (id < PLANTED ? "planted" : id < PLANTED + VERSIONS ? "version" : "other");
+
+const COLS = 18;
+const ROWS = Math.ceil(TOTAL / COLS);
+const GAP = 11;
+const R = 3.4;
+const VW = COLS * GAP + 2;
+const VH = ROWS * GAP + 2;
+const cells = order.map((id, k) => ({
+  id,
+  kind: kindOf(id),
+  x: 1 + GAP / 2 + (k % COLS) * GAP,
+  y: 1 + GAP / 2 + Math.floor(k / COLS) * GAP,
+}));
+
+const fmt = (n: number) => (n === TOTAL ? (de ? "≈ 245" : "≈ 245") : String(n));
+const panels = de
+  ? [
+      { title: "Häufiger als üblich", sub: "Folgt F auf L öfter als seine Grundrate?" },
+      { title: "In der richtigen Reihenfolge", sub: "Wenn beide anspringen, kommt L zuerst?" },
+      { title: "Fast immer zuerst", sub: "In ≥ 70 %, korrigiert über alle Themen" },
+    ]
+  : [
+      { title: "More often than usual", sub: "Does F follow L more than its base rate?" },
+      { title: "In the right order", sub: "When both cross, does L come first?" },
+      { title: "Nearly always first", sub: "In ≥ 70 %, corrected across topics" },
+    ];
+const legend = de
+  ? { planted: "eingebaut", version: "ihre Gruppen- und Themenvarianten", other: "andere" }
+  : { planted: "planted", version: "their group and topic versions", other: "other" };
+const label = de
+  ? "Paare nach jedem der drei Tests: etwa 245, dann 29, dann 14, darunter alle 5 eingebauten"
+  : "Pairs after each of the three tests: about 245, then 29, then 14, all 5 planted pairs among them";
+---
+
+<figure class="fig ll" role="group" aria-label={label}>
+  <ol class="ll__stages">
+    {STAGES.map((keep, s) => (
+      <li class="ll__stage">
+        <p class="ll__count">{fmt(keep)}</p>
+        <p class="ll__title">{panels[s].title}</p>
+        <p class="ll__sub">{panels[s].sub}</p>
+        <svg viewBox={`0 0 ${VW} ${VH}`} aria-hidden="true">
+          {cells.map((c) => (
+            <circle
+              class:list={["ll__dot", `ll__dot--${c.kind}`, c.id >= keep && "ll__dot--out"]}
+              cx={c.x}
+              cy={c.y}
+              r={c.kind === "planted" && c.id < keep ? R + 0.6 : R}
+            />
+          ))}
+        </svg>
+      </li>
+    ))}
+  </ol>
+  <ul class="ll__legend" aria-hidden="true">
+    <li><i class="ll__key ll__key--planted"></i>{legend.planted}</li>
+    <li><i class="ll__key ll__key--version"></i>{legend.version}</li>
+    <li><i class="ll__key ll__key--other"></i>{legend.other}</li>
+  </ul>
+  <figcaption><slot /></figcaption>
+</figure>
+
+<style>
+  .ll__stages {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ll__stage {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    min-width: 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--hair);
+  }
+  /* The prose spaces list items; these are a figure's grid and legend. */
+  .ll__stages > li,
+  .ll__legend > li {
+    margin-top: 0;
+  }
+  .ll__count {
+    margin: 0;
+    color: var(--text);
+    font-size: clamp(30px, 3.4vw, 44px);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .ll__stage:last-child .ll__count {
+    color: var(--tint);
+  }
+  .ll__title {
+    margin: 8px 0 0;
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .ll__sub {
+    /* Two lines, so the three dot grids start level. */
+    min-height: 2.9em;
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .ll svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .ll__dot {
+    fill: var(--text-2);
+    transition: fill 0.3s ease;
+  }
+  .ll__dot--version {
+    fill: color-mix(in srgb, var(--tint) 70%, var(--ink));
+  }
+  .ll__dot--planted {
+    fill: var(--tint);
+    stroke: var(--tint);
+    stroke-width: 0;
+    filter: drop-shadow(0 0 3px var(--tint));
+  }
+  .ll__dot--out {
+    fill: rgba(237, 235, 230, 0.1);
+    filter: none;
+  }
+  .ll__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .ll__legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ll__key {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-2);
+  }
+  .ll__key--planted {
+    background: var(--tint);
+    box-shadow: 0 0 6px var(--tint);
+  }
+  .ll__key--version {
+    background: color-mix(in srgb, var(--tint) 70%, var(--ink));
+  }
+  @media (max-width: 560px) {
+    .ll__stages {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+    .ll svg {
+      max-width: 250px;
+    }
+  }
+</style>

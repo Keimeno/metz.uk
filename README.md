@@ -118,6 +118,10 @@ OUT=/tmp/shots BASE=http://localhost:4321/de/ node scripts/dev/cdp-shots.mjs 390
 - `data/sources/paperscores/scorecard.json`: a real, anonymised PaperScores scorecard.
 - `public/media/thread/*.webp`: stills of each station, rendered from the thread itself
   (`npm run gen:stills` with the dev server running). Used on the case studies and the work page.
+- `public/media/undercurrent/*`: screenshots of Undercurrent's web dashboard on its demo database
+  (planted stories, never live data), for its case study: `node scripts/gen/undercurrent-shots.mjs`
+  with the dashboard running; its header says how to seed and serve it. The case study's charts
+  (`src/components/case/undercurrent/`) compute their own numbers or carry their source in a comment.
 - `public/media/ephemera/`: the smaller projects' ephemera. The four projects on the thread are
   light; the others are paper, each a piece of its own world in its own type and colours, carrying
   its real numbers: Apnoe's six depth zones and slowing heart, a reveal from Stet, the sample bill's

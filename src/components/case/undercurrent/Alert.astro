@@ -1,0 +1,133 @@
+---
+// An alert as it reaches the phone through ntfy: Undercurrent's own text, from the demo database's
+// `notifications` (the lumen-8b alert of Sun 1 Nov 2026, 12:00 UTC, in the planted history of
+// bench/demo.py), with its icon (docs/brand: the Cascade symbol) and the buttons it carries. The
+// words are the product's, in English on both pages; the caption comes from the MDX.
+
+const alert = {
+  title: "lumen-8b · reddit",
+  lines: [
+    "110× its usual share: 52 comments and posts by 52 people in the last 24h.",
+    "Trending in 2 of the 2 channels mentioning it.",
+    "Score 16.1",
+  ],
+  actions: ["Open", "Trending now", "Pro mode"],
+};
+---
+
+<figure class="fig alert">
+  <div class="alert__screen" lang="en">
+    <p class="alert__time" aria-hidden="true">12:00</p>
+    <div class="alert__card">
+      <div class="alert__head">
+        <svg class="alert__icon" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="1" y="12" width="8" height="3"></rect>
+          <rect x="4" y="7" width="8" height="3"></rect>
+          <rect x="7" y="2" width="8" height="3"></rect>
+        </svg>
+        <span class="alert__app">Undercurrent</span>
+        <span class="alert__when">now</span>
+      </div>
+      <p class="alert__title">{alert.title}</p>
+      {alert.lines.map((line) => <p class="alert__line">{line}</p>)}
+      <div class="alert__actions">
+        {alert.actions.map((a) => <span>{a}</span>)}
+      </div>
+    </div>
+  </div>
+  <figcaption><slot /></figcaption>
+</figure>
+
+<style>
+  .alert__screen {
+    position: relative;
+    max-width: 420px;
+    padding: 28px 18px 22px;
+    border: 1px solid var(--hair);
+    border-radius: 28px;
+    background:
+      radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--tint) 10%, transparent), transparent 70%),
+      var(--ink-2);
+  }
+  .alert__time {
+    margin: 0 0 18px;
+    color: var(--text);
+    font-size: 44px;
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .alert__card {
+    padding: 14px 16px 14px;
+    border: 1px solid var(--hair);
+    border-radius: 18px;
+    background: var(--ink-3);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .alert__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .alert__icon {
+    width: 20px;
+    height: 20px;
+    padding: 3px;
+    border-radius: 5px;
+    background: #0c1213;
+  }
+  .alert__icon rect {
+    fill: #54bfc3;
+  }
+  .alert__app {
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .alert__when {
+    margin-left: auto;
+  }
+  .alert__title {
+    margin: 0 0 4px;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .alert__line {
+    margin: 0;
+    color: var(--text-2);
+  }
+  .alert__line + .alert__line {
+    margin-top: 6px;
+  }
+  .alert__actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .alert__actions span {
+    overflow: hidden;
+    padding: 7px 6px;
+    border-radius: 9px;
+    background: rgba(237, 235, 230, 0.07);
+    color: var(--text);
+    font-size: 13px;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (max-width: 420px) {
+    .alert__screen {
+      padding: 22px 12px 14px;
+    }
+    .alert__actions span {
+      padding: 7px 4px;
+      font-size: 12px;
+    }
+  }
+</style>
