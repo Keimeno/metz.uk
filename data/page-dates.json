@@ -1,6 +1,6 @@
 {
   "about": "First and last commit of each file, for builds without the git history (src/lib/dates.ts). Written by `npm run gen:dates`; don't edit by hand.",
-  "commit": "b49a4393aa0396b0518c3b89407763293cf3b93c",
+  "commit": "f36714015674ef4434911cb87f6285a3aa29e955",
   "files": {
     ".gitignore": {
       "created": "2026-07-17T18:42:18.000Z",
@@ -36,6 +36,11 @@
       "created": "2026-07-17T18:42:18.000Z",
       "modified": "2026-10-15T20:24:51.000Z",
       "blob": "976428fada03e451b9757f7e578c3338e94fdccb"
+    },
+    "data/sources/alpine.md": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "85fc2479b3c4e56b593296b0ce7dbe99e02dbfd0"
     },
     "data/sources/fonts/Geist-Variable.woff2": {
       "created": "2026-10-15T19:02:17.000Z",
@@ -124,8 +129,8 @@
     },
     "public/_headers": {
       "created": "2026-10-15T20:24:51.000Z",
-      "modified": "2026-10-15T20:24:51.000Z",
-      "blob": "70fc4d5e199442e2c034e0d8c832c6cd2b0be7c0"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "17c7bd4873b26a6793a7ff5b4ef774a5a0e40641"
     },
     "public/_redirects": {
       "created": "2026-12-09T16:32:05.000Z",
@@ -166,6 +171,61 @@
       "created": "2026-10-16T21:09:41.000Z",
       "modified": "2026-12-18T13:48:26.000Z",
       "blob": "ee83cd169890466312dbfbcaae4f4faa8287df71"
+    },
+    "public/media/alpine/current-1280.webp": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "d011b19b6f26e39ee89137e64b739fd47eda7b2f"
+    },
+    "public/media/alpine/current-680.webp": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "23e551865fbcae1fd35be7c5c612024a05b800ef"
+    },
+    "public/media/alpine/forest-1280.webp": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "df1cedd8c5b47a3f3f124b71403350dfee3838f1"
+    },
+    "public/media/alpine/forest-680.webp": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "328e6a719c7783477a4961c73e172654547cfee0"
+    },
+    "public/media/alpine/herbs-1280.webp": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "92314b932191e1ab2f6bc3c8dbca33d9442641bf"
+    },
+    "public/media/alpine/herbs-680.webp": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "a0334d1c44da14bc3b869d4ee622a14047e373ed"
+    },
+    "public/media/alpine/ocean-1280.webp": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "75b4aaaa54dd87c643f51e792ca4e1b6786947f7"
+    },
+    "public/media/alpine/ocean-680.webp": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "39820d70fac2897534431890c8678486bbda645e"
+    },
+    "public/media/alpine/summit-portrait.webp": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "b23dfb2f3129b0bbc08f6c1353b045b01d9c7450"
+    },
+    "public/media/alpine/summit.webp": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "7a7f04fbdb9f5f5c115b0aab90c79d4ed4e6a8ed"
+    },
+    "public/media/apnoe-hold.webp": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "e3e7a3ecd2a5ba4fe3c6c88fc7b5626d5ea81bb0"
     },
     "public/media/constantin-metz-16x9.jpg": {
       "created": "2026-10-16T20:58:52.000Z",
@@ -437,6 +497,11 @@
       "modified": "2026-12-18T12:49:27.000Z",
       "blob": "97cc7c6476c2ea8285ca3a9562489167618ac033"
     },
+    "public/media/zenarios-film.mp4": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "f2235670218c5dfcc8d31f8ca7191860b30da6ca"
+    },
     "public/media/zenarios-overview.avif": {
       "created": "2026-10-15T18:09:33.000Z",
       "modified": "2026-10-15T18:09:33.000Z",
@@ -454,8 +519,8 @@
     },
     "public/site.webmanifest": {
       "created": "2026-10-15T19:37:06.000Z",
-      "modified": "2026-12-18T13:48:26.000Z",
-      "blob": "018022e93a6c5d64b81097f36aa5a3cd78ae15eb"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "be974b9d80941c85a0be14bfa6b40daf05e9fb30"
     },
     "scripts/build/post-build.mjs": {
       "created": "2026-10-15T20:24:51.000Z",
@@ -469,13 +534,13 @@
     },
     "scripts/dev/cdp-perf.mjs": {
       "created": "2026-08-09T13:02:27.000Z",
-      "modified": "2026-08-09T13:02:27.000Z",
-      "blob": "9449f0039355d88553facbac665b3d208eec7b1c"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "e79e515d1f9ba0f4d2a75cc61bcc47f58d366804"
     },
     "scripts/dev/cdp-shots.mjs": {
       "created": "2026-08-09T13:02:27.000Z",
-      "modified": "2026-08-09T13:02:27.000Z",
-      "blob": "7ac1b66f01e069b576f44e8882363495d38baf7c"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "41b64e2f1688c9e9f6fa1259f8d92553164aac98"
     },
     "scripts/gen/ephemera.mjs": {
       "created": "2026-12-18T11:04:15.000Z",
@@ -494,8 +559,8 @@
     },
     "scripts/gen/ephemera/segno.mjs": {
       "created": "2026-12-18T11:04:15.000Z",
-      "modified": "2026-12-18T11:04:15.000Z",
-      "blob": "52bfe359d9c994402399df70c661bfb6a7338ee0"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "12fb81ca081b40c37a890263df762ecc1c89ecc7"
     },
     "scripts/gen/ephemera/stet.mjs": {
       "created": "2026-12-18T11:04:15.000Z",
@@ -544,8 +609,8 @@
     },
     "scripts/gen/stills.mjs": {
       "created": "2026-10-04T14:56:14.000Z",
-      "modified": "2026-12-18T13:38:56.000Z",
-      "blob": "4213cab303e83b8b988813f725fbee8d3ea89deb"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "835c29115f941b6548a876c3cac922e84060ef23"
     },
     "scripts/gen/undercurrent-shots.mjs": {
       "created": "2026-12-18T12:49:27.000Z",
@@ -574,8 +639,8 @@
     },
     "scripts/verify-browser.mjs": {
       "created": "2026-10-15T21:31:02.000Z",
-      "modified": "2026-12-18T13:21:53.000Z",
-      "blob": "515a9d857c56c8bc324ad82233698fbe8a7e8d1f"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "08aa42115e933c6cde92565bb00e00b32bca7ebc"
     },
     "scripts/verify-dist.mjs": {
       "created": "2026-10-08T18:49:15.000Z",
@@ -629,18 +694,43 @@
     },
     "src/components/home/Home.astro": {
       "created": "2026-10-03T13:47:21.000Z",
-      "modified": "2026-10-15T18:41:58.000Z",
-      "blob": "6bbbac3c055b0ed2152a194558fd7961a40c3b54"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "8ac93d53a259ec2b36a5a0601bf65c6fb1bf4e0b"
     },
     "src/components/home/HomeAfter.astro": {
       "created": "2026-10-03T13:47:21.000Z",
       "modified": "2026-12-18T13:29:14.000Z",
       "blob": "3193480d87ff64ff9d7327a0b8fd2005599ab8b3"
     },
+    "src/components/home/Journal.astro": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "adf3da0b478e9448c9843491730fda79073e0fa8"
+    },
+    "src/components/home/Summit.astro": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "e1c90246a3126d3e1022bb11ec62d55961a0a69b"
+    },
     "src/components/home/Thread.astro": {
       "created": "2026-10-03T13:47:21.000Z",
-      "modified": "2026-12-18T13:21:53.000Z",
-      "blob": "8f5829b478f1962b06671246a38359fccf27acf2"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "3716d46c64ab358687a3c4aa50c6ae08d49ec7fb"
+    },
+    "src/components/home/ThreadDemo.astro": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "b0abe398d2ef986c5b43288b78c7eb78f1909b57"
+    },
+    "src/components/home/ThreadHeader.astro": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "4dbf9e9f81f551e9f64a0c32321f632ddd0dd249"
+    },
+    "src/components/home/summit.ts": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "7dc8b10404ef58cda484aba4cc6d1e6aecac4a76"
     },
     "src/components/layout/LangSwitch.astro": {
       "created": "2026-09-19T09:14:52.000Z",
@@ -649,28 +739,28 @@
     },
     "src/components/layout/NavMenu.astro": {
       "created": "2026-12-17T10:58:56.000Z",
-      "modified": "2026-12-17T10:58:56.000Z",
-      "blob": "7625ee4feb0841296778f8e0c84a3e5a895a6b51"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "e42d171855a3a24e08e4b88f41fb8d0e69dd3bc9"
     },
     "src/components/layout/SiteFooter.astro": {
       "created": "2026-09-19T09:14:52.000Z",
-      "modified": "2026-10-18T21:47:48.000Z",
-      "blob": "a4a6943a03a757107f4b02e9505bc7516a5a5565"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "91a0ad57da34ad0900e19321d4aea50694815243"
     },
     "src/components/layout/SiteHeader.astro": {
       "created": "2026-09-19T09:14:52.000Z",
-      "modified": "2026-12-18T13:48:26.000Z",
-      "blob": "68b5039f069d98ae181d1cfcd19ab5fcfd49e0d5"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "45030fdcf9f33a9d3f9cdf50eb33a84049f8f39c"
     },
     "src/components/pages/AboutPage.astro": {
       "created": "2026-10-04T10:31:58.000Z",
-      "modified": "2026-11-01T15:44:06.000Z",
-      "blob": "1fa80aee4558bb51b41ae4a8e349ffa78c113705"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "03175498b88c221678e1747191f6d1149fbb17b0"
     },
     "src/components/pages/CaseStudy.astro": {
       "created": "2026-09-19T13:29:07.000Z",
-      "modified": "2026-12-18T13:38:56.000Z",
-      "blob": "82211c4568edf53e4af97a0cd6ffc1d41f1ca66c"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "32a019296a0b7e92f9ab1f01b4e43aa9eab7d1f7"
     },
     "src/components/pages/HistoryPage.astro": {
       "created": "2026-09-20T12:44:33.000Z",
@@ -689,8 +779,8 @@
     },
     "src/components/pages/WorkIndex.astro": {
       "created": "2026-09-19T16:06:41.000Z",
-      "modified": "2026-12-18T13:38:56.000Z",
-      "blob": "e5dc242ccbacc1bc72963989f543d7342d5eae95"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "c12fc55c8dae8a8f5e355955f56c73cf0a4b7dd5"
     },
     "src/components/pages/WritingIndex.astro": {
       "created": "2026-09-26T09:41:05.000Z",
@@ -707,6 +797,26 @@
       "modified": "2026-12-18T10:31:26.000Z",
       "blob": "b8ca070a70289cb669a1f37685407017341a63b3"
     },
+    "src/components/ui/Mark.astro": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "f81fb4da2fe405ecb3bedf9b8b3ed34222f3671e"
+    },
+    "src/components/work/Cover.astro": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "87aaa4d7237db0f2d4a89e1a4c9588edea4c37da"
+    },
+    "src/components/work/Film.astro": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "27a7f9c5b35454e6a8833877e145b5f12b4a8ba7"
+    },
+    "src/components/work/Gallery.astro": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "ef6bde5c73bc6c086bced915d1559a64019f97e7"
+    },
     "src/content.config.ts": {
       "created": "2026-08-01T09:04:57.000Z",
       "modified": "2026-12-18T11:04:15.000Z",
@@ -714,13 +824,13 @@
     },
     "src/content/posts/how-the-thread-works/de.mdx": {
       "created": "2026-10-13T17:26:14.000Z",
-      "modified": "2026-12-18T13:21:53.000Z",
-      "blob": "1b470fa9bdfacdc7207f5b9f9e6ba3a20cc59a8a"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "0882b50809efb6f9f1b43f0b47480f8480c51c3e"
     },
     "src/content/posts/how-the-thread-works/en.mdx": {
       "created": "2026-10-13T17:26:14.000Z",
-      "modified": "2026-12-18T13:21:53.000Z",
-      "blob": "e00562f2b5d153c85677b5c120ad49931530a000"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "1539a98ed05c3ffdb2ccbaa4b3b99b44794d2158"
     },
     "src/content/posts/oidc-at-18/de.mdx": {
       "created": "2026-09-26T14:13:49.000Z",
@@ -734,13 +844,13 @@
     },
     "src/content/posts/thousand-market-futures/de.mdx": {
       "created": "2026-09-27T11:28:24.000Z",
-      "modified": "2026-11-01T15:44:06.000Z",
-      "blob": "24d54b578ab7d2896680ffbffc2662a79a9a8b23"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "7990e1e919a4e20ebb6b664448a2dde5f613b6bf"
     },
     "src/content/posts/thousand-market-futures/en.mdx": {
       "created": "2026-09-27T11:28:24.000Z",
-      "modified": "2026-11-01T15:44:06.000Z",
-      "blob": "96c2eb7e69a89e57b095038a9d57643217043543"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "3562fd9f280e09b9d9ba824662bfd56ede28f061"
     },
     "src/content/projects/apnoe/de.mdx": {
       "created": "2026-12-06T23:35:19.000Z",
@@ -784,13 +894,13 @@
     },
     "src/content/projects/paperscores/de.mdx": {
       "created": "2026-09-05T09:52:18.000Z",
-      "modified": "2026-12-18T13:47:18.000Z",
-      "blob": "9eb5aea15532860284df2e6bca901d2785464ae1"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "d0bac7239cd5c9441668c26cfde78592e99cef65"
     },
     "src/content/projects/paperscores/en.mdx": {
       "created": "2026-09-05T09:52:18.000Z",
-      "modified": "2026-12-18T13:47:18.000Z",
-      "blob": "e132d2de105afee6d1244ddc80d8234ac4c70df9"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "1f853b0a751977af9704cde036f4f8c745742175"
     },
     "src/content/projects/segno/de.mdx": {
       "created": "2026-08-01T13:31:20.000Z",
@@ -887,6 +997,11 @@
       "modified": "2026-12-18T13:21:53.000Z",
       "blob": "147fefcc67e212d38298f434d1c14041fd5f0563"
     },
+    "src/data/selection.ts": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "6970ead7620e69605d010c39d5f92d5437e931ae"
+    },
     "src/generated/ephemera.json": {
       "created": "2026-12-18T11:04:15.000Z",
       "modified": "2026-12-18T11:04:15.000Z",
@@ -904,28 +1019,28 @@
     },
     "src/i18n/home.ts": {
       "created": "2026-09-27T15:52:10.000Z",
-      "modified": "2026-12-18T13:23:19.000Z",
-      "blob": "190762305ca1f69cac94bed98ec85f348519a0e1"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "714becd4dad2a58aaf04fdb762a1c30797d1ee32"
     },
     "src/i18n/routes.ts": {
       "created": "2026-07-30T18:51:42.000Z",
-      "modified": "2026-07-30T18:51:42.000Z",
-      "blob": "606b382949555402f8133ebf37598cc87840099a"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "d2f161d91f4fcd2e8ac9d554c908c4ce92a1832a"
     },
     "src/i18n/ui.ts": {
       "created": "2026-09-10T18:46:21.000Z",
-      "modified": "2026-12-17T10:58:56.000Z",
-      "blob": "a78afab3b9c21c64279e239dcca92d30b32cb01d"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "634ea8dd745c6c3a13af6de25de2f107942d5b28"
     },
     "src/layouts/Base.astro": {
       "created": "2026-09-16T19:04:18.000Z",
-      "modified": "2026-12-18T13:48:26.000Z",
-      "blob": "1d9bd780a527ac7c3a31f361c19bc8b21e778807"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "13bcce456844035e03f68c49a44eb84e68870601"
     },
     "src/layouts/Page.astro": {
       "created": "2026-09-19T09:14:52.000Z",
-      "modified": "2026-09-19T09:14:52.000Z",
-      "blob": "6981a0aa2b9e09f185c13b4109077769f4ef4b0e"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "d8346d4405b06e8ef5ea14dc9efef12303d250a8"
     },
     "src/lib/content.ts": {
       "created": "2026-08-01T13:31:20.000Z",
@@ -954,8 +1069,8 @@
     },
     "src/lib/og-render.ts": {
       "created": "2026-10-01T18:36:02.000Z",
-      "modified": "2026-12-18T13:21:53.000Z",
-      "blob": "d4738137db316610b98e9dac0ec9400c663099a3"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "e04aeb5f7ae24ee9d42d1cb7c73e91531032877c"
     },
     "src/lib/og.ts": {
       "created": "2026-09-13T11:02:57.000Z",
@@ -964,8 +1079,8 @@
     },
     "src/lib/pages.ts": {
       "created": "2026-09-29T19:09:37.000Z",
-      "modified": "2026-12-18T11:04:15.000Z",
-      "blob": "721de79ea1e4d48ac80cad617c16a3286c6b3867"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "c9981a4bd5021820107e138b6a84e35b865a1b2a"
     },
     "src/lib/picture.ts": {
       "created": "2026-10-15T18:09:33.000Z",
@@ -1037,6 +1152,11 @@
       "modified": "2026-09-26T09:41:05.000Z",
       "blob": "5c59d8a65ca24aa95d468956e107cf1aa1c642f1"
     },
+    "src/pages/de/thread/index.astro": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "f6896a01e25edb8c86b60284716797778622f4ee"
+    },
     "src/pages/de/ueber-mich/index.astro": {
       "created": "2026-10-04T10:31:58.000Z",
       "modified": "2026-10-04T10:31:58.000Z",
@@ -1069,8 +1189,8 @@
     },
     "src/pages/llms.txt.ts": {
       "created": "2026-10-06T19:24:33.000Z",
-      "modified": "2026-10-18T23:00:13.000Z",
-      "blob": "7d98db1150c250ef74ba609bf95ca31aa6cff837"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "3ca0cf3fdb9060c05a7c12db5b066b49601ee0c5"
     },
     "src/pages/og/[...slug].png.ts": {
       "created": "2026-10-01T18:36:02.000Z",
@@ -1091,6 +1211,11 @@
       "created": "2026-09-29T19:09:37.000Z",
       "modified": "2026-10-16T20:58:53.000Z",
       "blob": "4e2d802f4993fba25f9d24eab7012ba4600244b7"
+    },
+    "src/pages/thread/index.astro": {
+      "created": "2026-12-18T15:56:33.000Z",
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "b2dfb218d3287513ee659bd0da4fb694bde8641c"
     },
     "src/pages/work/[slug].astro": {
       "created": "2026-09-19T13:29:07.000Z",
@@ -1129,8 +1254,8 @@
     },
     "src/styles/global.css": {
       "created": "2026-07-18T09:23:07.000Z",
-      "modified": "2026-12-18T13:21:53.000Z",
-      "blob": "cab609d40c2d16ae39284452de013daf08dc7a79"
+      "modified": "2026-12-18T15:56:33.000Z",
+      "blob": "988c178fbdbe906647d39847c9c4ed0f68f3912a"
     },
     "src/thread/beats.ts": {
       "created": "2026-07-25T09:41:29.000Z",
