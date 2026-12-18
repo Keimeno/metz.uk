@@ -1,11 +1,11 @@
 {
   "about": "First and last commit of each file, for builds without the git history (src/lib/dates.ts). Written by `npm run gen:dates`; don't edit by hand.",
-  "commit": "c24437240c6964c07746c9b712b4593c7b963761",
+  "commit": "b3881283a9ed656c72a37e6687e67cf34535a51d",
   "files": {
     ".gitignore": {
       "created": "2026-07-17T18:42:18.000Z",
-      "modified": "2026-10-13T18:47:38.000Z",
-      "blob": "11a57243c460b996377d891076a5d9e4b0abe4d0"
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "11e35a884433ac881f5b628e3da9b2dea527b410"
     },
     ".prettierignore": {
       "created": "2026-07-17T20:09:51.000Z",
@@ -24,8 +24,8 @@
     },
     "README.md": {
       "created": "2026-07-17T18:42:18.000Z",
-      "modified": "2026-12-09T16:39:01.000Z",
-      "blob": "5a5b06f1b68c45672737f9194b7fcb5caa7d2ae8"
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "2896240ad95acd27d782e141bdd86da557520c44"
     },
     "SEO-GEO-PLAN.md": {
       "created": "2026-10-16T20:58:53.000Z",
@@ -52,6 +52,51 @@
       "modified": "2026-10-15T19:02:17.000Z",
       "blob": "8d003fec6b8a0f9f866ab1038579b6ea20926ac4"
     },
+    "data/sources/fonts/ephemera/OFL.txt": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "de3c0b85b451f674926264ca88e98706212b3495"
+    },
+    "data/sources/fonts/ephemera/README.md": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "2e2cdc847698822219fe3491992c852202fd3ccf"
+    },
+    "data/sources/fonts/ephemera/ibm-plex-mono-400.woff2": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "0804aaff92260b5359330f63e05b9ac25ccabeee"
+    },
+    "data/sources/fonts/ephemera/ibm-plex-mono-500.woff2": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "090f82f7ec7997047324e07650865305a099969a"
+    },
+    "data/sources/fonts/ephemera/ibm-plex-mono-600.woff2": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "67aeeb0104a02cf060b813abf6dcb6fdb97b7512"
+    },
+    "data/sources/fonts/ephemera/instrument-sans-standard-normal.woff2": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "78557c785e0d4b6cbfb0be48dffd641665ac37d1"
+    },
+    "data/sources/fonts/ephemera/newsreader-standard-italic.woff2": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "d8b3029d8a6d66ed8903db0a12ef93109c3d6472"
+    },
+    "data/sources/fonts/ephemera/newsreader-standard-normal.woff2": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "c6e5b0ec6ec3903d31ad2864b08108845dec4182"
+    },
+    "data/sources/fonts/ephemera/schibsted-grotesk-wght-normal.woff2": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "ea0f36f0a91e480b4d8848f125a7ad041a3bee00"
+    },
     "data/sources/paperscores/scorecard.json": {
       "created": "2026-08-30T12:33:05.000Z",
       "modified": "2026-08-30T12:33:05.000Z",
@@ -64,8 +109,8 @@
     },
     "package.json": {
       "created": "2026-07-17T18:42:18.000Z",
-      "modified": "2026-12-09T16:32:05.000Z",
-      "blob": "4ea16067a3886569c36250434eed9073842345b3"
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "7d98e38c938dea6bd4a8570a2d03750a36a4883c"
     },
     "public/18bf718c315c4196e00fdfdce6970e6e.txt": {
       "created": "2026-10-16T20:58:53.000Z",
@@ -137,6 +182,146 @@
       "modified": "2026-10-13T18:47:38.000Z",
       "blob": "17cbe63502faa2cdc41b64f987b4bd94a01aa70f"
     },
+    "public/media/ephemera/apnoe-de-760.avif": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "f99868914d574334c1bc32dda025a39c4b6aa895"
+    },
+    "public/media/ephemera/apnoe-de-760.webp": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "5b37307c8d1965be471e45f542c6e91d97afdb39"
+    },
+    "public/media/ephemera/apnoe-de.avif": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "892472ede828d407eb50d5041494ed00eba353ca"
+    },
+    "public/media/ephemera/apnoe-de.webp": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "6d535f9bac33334ffac9c6618c203c61f12fc978"
+    },
+    "public/media/ephemera/apnoe-en-760.avif": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "07f8c74507ef9492af3fdf76a68fc68d7b3b17fc"
+    },
+    "public/media/ephemera/apnoe-en-760.webp": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "a32f239af880037512bf2ce5002a09f995dfcbcb"
+    },
+    "public/media/ephemera/apnoe-en.avif": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "c7dffeb613e7125d72c69be1947bdb0093944ba8"
+    },
+    "public/media/ephemera/apnoe-en.webp": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "97d50d317eb69996d56da325f94aac5effd9585e"
+    },
+    "public/media/ephemera/segno-1148.avif": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "3c66b337198449496a046a49ffd9ce447d87f652"
+    },
+    "public/media/ephemera/segno-1148.webp": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "7c87156ad06fefbd3c3d8e6aae6d65673221a5f9"
+    },
+    "public/media/ephemera/segno.avif": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "dbbbda1a4c3cf65a2c801d1ecea15c35b08ce317"
+    },
+    "public/media/ephemera/segno.webp": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "6b46e63aeb1d0b68c678982ace01faf9c6cee41a"
+    },
+    "public/media/ephemera/stet-1054.avif": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "34fc53c7fcb1c0699e6393f2d5c48d1568d89f13"
+    },
+    "public/media/ephemera/stet-1054.webp": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "eef46faa91eb132030f74530502d69b4d234050c"
+    },
+    "public/media/ephemera/stet.avif": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "96005d5b9a9c14a85e5d05c869860b1a6aa4d256"
+    },
+    "public/media/ephemera/stet.webp": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "14c39efee327c2012626a5728f07ba4e43f8ff46"
+    },
+    "public/media/ephemera/travel-cost-calculator-1320.avif": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "46c8c892ad209caa2031736a2db0a6a6ef048fa9"
+    },
+    "public/media/ephemera/travel-cost-calculator-1320.webp": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "efb114ceccf678125d17a3f3bd52d880b7a8fa5c"
+    },
+    "public/media/ephemera/travel-cost-calculator.avif": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "e25f7c1c69a96f05a9f592f3b8950d0d05bf57c6"
+    },
+    "public/media/ephemera/travel-cost-calculator.webp": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "f8c357c10f9a09cec2a2b48da336433784932f3d"
+    },
+    "public/media/ephemera/unterm-strich-de-680.avif": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "6237023b069d0000402d585928a76f15d2f2d14e"
+    },
+    "public/media/ephemera/unterm-strich-de-680.webp": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "1636ef8fb49452b6d9c3c070970db7fdbb559384"
+    },
+    "public/media/ephemera/unterm-strich-de.avif": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "867efa3f830581c99af9a0597dff56a88f25e51c"
+    },
+    "public/media/ephemera/unterm-strich-de.webp": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "669e687eae08e915d4251573de768e22d03b112e"
+    },
+    "public/media/ephemera/unterm-strich-en-680.avif": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "e6bb5c1f9bd344edb4571d9bb99790240ce5d6bf"
+    },
+    "public/media/ephemera/unterm-strich-en-680.webp": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "1b34b9607bd5cc65edf3a4576ffe66922e5e87a5"
+    },
+    "public/media/ephemera/unterm-strich-en.avif": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "1e63bad7165a1a0bde358c4f7b0bd31610962b17"
+    },
+    "public/media/ephemera/unterm-strich-en.webp": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "2df4a7fc7004fc06982abb26358f6fb38881d956"
+    },
     "public/media/keimeno-party-2020.webp": {
       "created": "2026-10-18T22:00:05.000Z",
       "modified": "2026-10-18T22:00:05.000Z",
@@ -206,6 +391,41 @@
       "created": "2026-08-09T13:02:27.000Z",
       "modified": "2026-08-09T13:02:27.000Z",
       "blob": "7ac1b66f01e069b576f44e8882363495d38baf7c"
+    },
+    "scripts/gen/ephemera.mjs": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "e231b855b65b8760811186564c8dea95652b6dcd"
+    },
+    "scripts/gen/ephemera/apnoe.mjs": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "a0a7be09d5f6b7d63f73b18d1822e281d51133a9"
+    },
+    "scripts/gen/ephemera/common.mjs": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "8aca6218bb856f74c769f7913998a654515d8df3"
+    },
+    "scripts/gen/ephemera/segno.mjs": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "52bfe359d9c994402399df70c661bfb6a7338ee0"
+    },
+    "scripts/gen/ephemera/stet.mjs": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "71de674448a04379652eab89341d895a0e8f4fe2"
+    },
+    "scripts/gen/ephemera/travel-cost-calculator.mjs": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "fbaab6c4ab3336d59b03725169f0be00b9acdf07"
+    },
+    "scripts/gen/ephemera/unterm-strich.mjs": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "17797fb7a1fb4623572a08cb9c55c4705d9725d9"
     },
     "scripts/gen/fonts.mjs": {
       "created": "2026-10-15T19:02:17.000Z",
@@ -299,8 +519,8 @@
     },
     "src/components/home/HomeAfter.astro": {
       "created": "2026-10-03T13:47:21.000Z",
-      "modified": "2026-10-03T13:47:21.000Z",
-      "blob": "53913cc750d4dd9a4b90b44b0dc809868ec3b192"
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "dc83faf8a56d60e0e1435a0ba99c4ae2af350234"
     },
     "src/components/home/Thread.astro": {
       "created": "2026-10-03T13:47:21.000Z",
@@ -334,8 +554,8 @@
     },
     "src/components/pages/CaseStudy.astro": {
       "created": "2026-09-19T13:29:07.000Z",
-      "modified": "2026-10-16T20:58:52.000Z",
-      "blob": "003f69d9b91d4e041566341224610f91bc161144"
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "9d87ebe330acf1bc1d058d3582f49385d9f85ea2"
     },
     "src/components/pages/HistoryPage.astro": {
       "created": "2026-09-20T12:44:33.000Z",
@@ -354,8 +574,8 @@
     },
     "src/components/pages/WorkIndex.astro": {
       "created": "2026-09-19T16:06:41.000Z",
-      "modified": "2026-12-17T10:58:56.000Z",
-      "blob": "f075305d6398bbce2a7484d114fc419392a5016b"
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "8f1add7923e5abcce72288940d9dadbc9460f8d8"
     },
     "src/components/pages/WritingIndex.astro": {
       "created": "2026-09-26T09:41:05.000Z",
@@ -374,8 +594,8 @@
     },
     "src/content.config.ts": {
       "created": "2026-08-01T09:04:57.000Z",
-      "modified": "2026-08-01T09:04:57.000Z",
-      "blob": "2df0d61a69fbc16555c4a57c159dccccee202693"
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "523cfbb47907eca2203f01176a5b535551c8200b"
     },
     "src/content/posts/how-the-thread-works/de.mdx": {
       "created": "2026-10-13T17:26:14.000Z",
@@ -409,13 +629,13 @@
     },
     "src/content/projects/apnoe/de.mdx": {
       "created": "2026-12-06T23:35:19.000Z",
-      "modified": "2026-12-06T23:35:19.000Z",
-      "blob": "bca6e92f6e6185082853cfdb512fd31a2366db6c"
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "eb4a87df19eb3793c6ff0d52fa158a8cab7ce5de"
     },
     "src/content/projects/apnoe/en.mdx": {
       "created": "2026-12-06T23:35:19.000Z",
-      "modified": "2026-12-06T23:35:19.000Z",
-      "blob": "69ab9563a69a6dad59d18e7c8009e6edc1c7c139"
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "747c49b7d1047beb121a8562dae3b9b3bb6b05f4"
     },
     "src/content/projects/carcost/de.mdx": {
       "created": "2026-08-08T10:09:31.000Z",
@@ -459,13 +679,13 @@
     },
     "src/content/projects/segno/de.mdx": {
       "created": "2026-08-01T13:31:20.000Z",
-      "modified": "2026-10-15T20:51:13.000Z",
-      "blob": "cd2884e765bcf513c935095e876327d05506fcd7"
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "feedb6502bba401e0bf7d5cf84eba7f2d807afbb"
     },
     "src/content/projects/segno/en.mdx": {
       "created": "2026-08-01T13:31:20.000Z",
-      "modified": "2026-10-15T20:51:13.000Z",
-      "blob": "fa21685368987d551e55729e413d91c5b2f50a8f"
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "5ad6e63e094702e01e71f1adb4c6d8c294e10086"
     },
     "src/content/projects/signals/de.mdx": {
       "created": "2026-10-12T19:13:27.000Z",
@@ -479,23 +699,23 @@
     },
     "src/content/projects/stet/de.mdx": {
       "created": "2026-10-18T20:54:20.000Z",
-      "modified": "2026-10-18T20:54:20.000Z",
-      "blob": "d265d90a6556b5eb174a7b4db5b06c05747486aa"
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "42b114597358b28670333f75f1dcf8ae10208416"
     },
     "src/content/projects/stet/en.mdx": {
       "created": "2026-10-18T20:54:20.000Z",
-      "modified": "2026-10-18T20:54:20.000Z",
-      "blob": "f81b0886c5197cfa3caa7ad555c456fe1125202b"
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "e93fde45cd72c6c223e5ae6e0d8fc33e1f7a1fbf"
     },
     "src/content/projects/travel-cost-calculator/de.mdx": {
       "created": "2026-08-08T14:44:05.000Z",
-      "modified": "2026-10-15T20:51:13.000Z",
-      "blob": "99e7f01cc5292c3354b0ca58260b27428bac52f3"
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "3c0860b30585d190817c3bc7fe60d3ffabe47dfa"
     },
     "src/content/projects/travel-cost-calculator/en.mdx": {
       "created": "2026-08-08T14:44:05.000Z",
-      "modified": "2026-10-15T20:51:13.000Z",
-      "blob": "c2c5678993ea36bd076d957159865d780a30d564"
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "94c57179ecee9aee00a013552fd06b85f0db2017"
     },
     "src/content/projects/undercurrent/de.mdx": {
       "created": "2026-12-17T10:58:56.000Z",
@@ -509,13 +729,13 @@
     },
     "src/content/projects/unterm-strich/de.mdx": {
       "created": "2026-10-18T20:54:26.000Z",
-      "modified": "2026-10-18T20:54:26.000Z",
-      "blob": "f67858d708588329f16e7c2eccf57a8ca1b1b27a"
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "34d2dda80dd5d21db628f13943bf4fcdb6fd7db8"
     },
     "src/content/projects/unterm-strich/en.mdx": {
       "created": "2026-10-18T20:54:26.000Z",
-      "modified": "2026-10-18T20:54:26.000Z",
-      "blob": "c1f84197721dabe9bf832fbb0bc23e321a96ea1f"
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "e5248f2901befb2e76a4e0ee5277fc4e3345f1b5"
     },
     "src/content/projects/zenarios/de.mdx": {
       "created": "2026-10-03T09:19:46.000Z",
@@ -551,6 +771,11 @@
       "created": "2026-08-01T13:31:20.000Z",
       "modified": "2026-12-17T10:58:56.000Z",
       "blob": "f909128563a046dd757ba484d8092f9de88dcdb9"
+    },
+    "src/generated/ephemera.json": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "2a4f9e13e1f69f3dcd140aa45de860f57d0abf42"
     },
     "src/generated/zenarios-thread.json": {
       "created": "2026-08-16T09:28:39.000Z",
@@ -597,6 +822,11 @@
       "modified": "2026-12-09T16:32:05.000Z",
       "blob": "8ea18e40e769dae0eedf34b293a9e91295dc621e"
     },
+    "src/lib/ephemera.ts": {
+      "created": "2026-12-18T11:04:15.000Z",
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "80684e6d58695fffd101f058315562a486288ebe"
+    },
     "src/lib/files.ts": {
       "created": "2026-09-13T11:02:57.000Z",
       "modified": "2026-09-13T11:02:57.000Z",
@@ -609,18 +839,18 @@
     },
     "src/lib/og-render.ts": {
       "created": "2026-10-01T18:36:02.000Z",
-      "modified": "2026-10-01T18:36:02.000Z",
-      "blob": "5c3c5d44ac8ad1264d17fd861a5527c03f3e714f"
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "d151c0d6782e1ae711a25872b4d4e179ca80b201"
     },
     "src/lib/og.ts": {
       "created": "2026-09-13T11:02:57.000Z",
-      "modified": "2026-12-17T10:58:56.000Z",
-      "blob": "74ee6f2abe28ed3f2300d811c86b5ffc9f227395"
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "c27a9a7444a601b346b79fe9f5b4df6b61eae6c4"
     },
     "src/lib/pages.ts": {
       "created": "2026-09-29T19:09:37.000Z",
-      "modified": "2026-12-17T10:58:56.000Z",
-      "blob": "36a5544fff3c6c2434a9429729e650f8a3a210c4"
+      "modified": "2026-12-18T11:04:15.000Z",
+      "blob": "721de79ea1e4d48ac80cad617c16a3286c6b3867"
     },
     "src/lib/picture.ts": {
       "created": "2026-10-15T18:09:33.000Z",
