@@ -337,21 +337,22 @@ const stillOf = (station?: string) => {
     filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.55));
     transition:
       rotate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
-      top 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+      translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   .row__paper--portrait {
     width: 54%;
     top: 12%;
   }
-  .row:is(:hover, :focus-within) .row__plate {
+  /* Keyboard focus, or a pointer that moves over the row; not the page scrolling under a resting
+     one (data-pointing, src/layouts/Base.astro). */
+  .row:focus-within .row__plate,
+  :global(html:is(:not(.js), [data-pointing])) .row:hover .row__plate {
     border-color: color-mix(in srgb, var(--tint) 60%, transparent);
   }
-  .row:is(:hover, :focus-within) .row__paper {
+  .row:focus-within .row__paper,
+  :global(html:is(:not(.js), [data-pointing])) .row:hover .row__paper {
     rotate: 0deg;
-    top: 9%;
-  }
-  .row:is(:hover, :focus-within) .row__paper--portrait {
-    top: 6%;
+    translate: -50% -7px;
   }
   @media (prefers-reduced-motion: reduce) {
     .row__paper {

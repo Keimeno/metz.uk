@@ -192,21 +192,22 @@ const posts = await getPosts();
     filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.55));
     transition:
       rotate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
-      top 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+      translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   .index__paper--portrait {
     width: 54%;
     top: 12%;
   }
-  .index__item:is(:hover, :focus-within) .index__plate {
+  /* Keyboard focus, or a pointer that moves over the row; not the page scrolling under a resting
+     one (data-pointing, src/layouts/Base.astro). */
+  .index__item:focus-within .index__plate,
+  :global(html:is(:not(.js), [data-pointing])) .index__item:hover .index__plate {
     border-color: color-mix(in srgb, var(--tint) 60%, transparent);
   }
-  .index__item:is(:hover, :focus-within) .index__paper {
+  .index__item:focus-within .index__paper,
+  :global(html:is(:not(.js), [data-pointing])) .index__item:hover .index__paper {
     rotate: 0deg;
-    top: 9%;
-  }
-  .index__item:is(:hover, :focus-within) .index__paper--portrait {
-    top: 6%;
+    translate: -50% -6px;
   }
   @media (prefers-reduced-motion: reduce) {
     .index__paper {

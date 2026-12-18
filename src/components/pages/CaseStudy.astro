@@ -321,7 +321,8 @@ const heroAlt =
     mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
   }
   /* A smaller project's paper: tilted, lit from below by the project's colour, and squared up
-     under the pointer. */
+     under a moving pointer (data-pointing, src/layouts/Base.astro). The figure stays still and
+     takes the pointer; only the paper inside moves, so the hovered area never shifts under it. */
   .case__head--paper-landscape {
     grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
   }
@@ -335,10 +336,6 @@ const heroAlt =
     justify-self: center;
     width: min(var(--w), 100%);
     margin: 0;
-    rotate: var(--tilt);
-    transition:
-      rotate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
-      translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   /* A tall paper stays within the first screen. */
   .case__paper--portrait {
@@ -357,7 +354,14 @@ const heroAlt =
       transparent
     );
     filter: blur(18px);
-    rotate: calc(var(--tilt) * -1);
+  }
+  .case__paper picture {
+    display: block;
+    pointer-events: none;
+    rotate: var(--tilt);
+    transition:
+      rotate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+      translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   .case__paper img {
     display: block;
@@ -365,13 +369,14 @@ const heroAlt =
     height: auto;
     filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5)) drop-shadow(0 28px 34px rgba(0, 0, 0, 0.6));
   }
-  .case__paper:hover {
+  :global(html:is(:not(.js), [data-pointing])) .case__paper:hover picture {
     rotate: 0deg;
     translate: 0 -6px;
   }
+  /* It drops in once. Only the start is held (backwards), so hover transitions run afterwards. */
   @media (prefers-reduced-motion: no-preference) {
-    .case__paper {
-      animation: paper-down 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.05s both;
+    .case__paper picture {
+      animation: paper-down 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.05s backwards;
     }
   }
   @keyframes paper-down {
@@ -381,7 +386,7 @@ const heroAlt =
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .case__paper {
+    .case__paper picture {
       transition: none;
     }
   }

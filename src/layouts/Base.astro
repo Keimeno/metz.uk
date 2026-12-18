@@ -125,6 +125,27 @@ if (import.meta.env.DEV && alternates) {
     <script is:inline>
       document.documentElement.classList.add("js");
     </script>
+    <script>
+      // Hover motion (the projects' papers) follows a mouse that moves. A page scrolling under a
+      // resting mouse fires no pointermove, so rows passing beneath it stay still.
+      const root = document.documentElement;
+      addEventListener(
+        "pointermove",
+        (event) => {
+          if (event.pointerType === "mouse" && !root.hasAttribute("data-pointing")) {
+            root.setAttribute("data-pointing", "");
+          }
+        },
+        { passive: true }
+      );
+      addEventListener(
+        "scroll",
+        () => {
+          if (root.hasAttribute("data-pointing")) root.removeAttribute("data-pointing");
+        },
+        { passive: true }
+      );
+    </script>
     <slot name="head" />
   </head>
   <body>
