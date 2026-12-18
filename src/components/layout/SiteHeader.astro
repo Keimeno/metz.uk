@@ -1,4 +1,5 @@
 ---
+import { MARK } from "../../assets/mark.mjs";
 import { route, type Alternates, type Locale, type RouteKey } from "../../i18n/routes";
 import { useT } from "../../i18n/ui";
 import Arrow from "../ui/Arrow.astro";
@@ -21,17 +22,8 @@ const home = current === "home";
     class="site-header__mark"
     href={home ? "#main" : route("home", locale)}
     aria-label={t("site.name")}>
-    <svg
-      aria-hidden="true"
-      width="27"
-      height="27"
-      viewBox="-12 -10 130 134"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="9"
-      stroke-linecap="round">
-      <path d="M0 100V0L52.8 94.4 105.6 0v100" />
-      <circle cx="105.6" cy="100" r="10" stroke="none" fill="currentColor" />
+    <svg aria-hidden="true" width="45" height="30" viewBox="0 0 54 36" fill="currentColor">
+      <path d={MARK} />
     </svg>
     <span data-dock={home}>{t("site.name")}</span>
   </a>
@@ -170,8 +162,8 @@ const home = current === "home";
       gap: 20px;
     }
     .site-header__mark svg {
-      width: 23px;
-      height: 23px;
+      width: 36px;
+      height: 24px;
     }
     .desktop,
     .site-header__mark span {
