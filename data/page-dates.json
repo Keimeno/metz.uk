@@ -1,6 +1,6 @@
 {
   "about": "First and last commit of each file, for builds without the git history (src/lib/dates.ts). Written by `npm run gen:dates`; don't edit by hand.",
-  "commit": "1c2a353fbb198118141be3d5f6962a3152d4b395",
+  "commit": "c24437240c6964c07746c9b712b4593c7b963761",
   "files": {
     ".gitignore": {
       "created": "2026-07-17T18:42:18.000Z",
@@ -564,8 +564,8 @@
     },
     "src/i18n/home.ts": {
       "created": "2026-09-27T15:52:10.000Z",
-      "modified": "2026-12-17T10:58:56.000Z",
-      "blob": "bbda4f550dc87a01861bf746359bdf23a0790b81"
+      "modified": "2026-12-18T10:45:08.000Z",
+      "blob": "6dd02a811a485a7fb864c6d2875fdc0a1c47c82b"
     },
     "src/i18n/routes.ts": {
       "created": "2026-07-30T18:51:42.000Z",
