@@ -142,8 +142,8 @@ const en: HomeCopy = {
     spreadSource: "source",
   },
   ps: {
-    h2: "Journal and paper records",
-    body: "Records on 39,000 journals, and biomedical papers checked item by item against the reporting checklist for their design. Every answer quotes the paper word for word, and the score is counted in code.",
+    h2: "Does this study report what it should?",
+    body: "PaperScores checks biomedical papers against the reporting checklist for their kind of study. This olive oil study scores 79: it reports 18 of 25 items, misses one, and every item it reports comes with a quote from the paper.",
     note: "A real check · PREDIMED olive oil cohort, BMC Medicine 2014 · STROBE · checked 12 Dec 2026",
     parts: {
       methods: "Methods",
@@ -251,8 +251,8 @@ const de: HomeCopy = {
     spreadSource: "Quelle",
   },
   ps: {
-    h2: "Fachzeitschriften und Studien",
-    body: "Einträge zu 39.000 Fachzeitschriften und biomedizinische Studien, Punkt für Punkt gegen die Berichts-Checkliste ihres Studientyps geprüft. Jede Antwort zitiert die Studie wörtlich, der Score wird im Code ausgezählt.",
+    h2: "Berichtet diese Studie, was sie soll?",
+    body: "PaperScores prüft biomedizinische Studien anhand der Berichts-Checkliste ihres Studientyps. Diese Olivenöl-Studie kommt auf 79: Sie berichtet 18 von 25 Punkten, einer fehlt, und jeder berichtete Punkt ist mit einem Zitat aus der Studie belegt.",
     note: "Eine echte Prüfung · PREDIMED-Olivenölkohorte, BMC Medicine 2014 · STROBE · geprüft am 12.12.2026",
     parts: {
       methods: "Methodik",
