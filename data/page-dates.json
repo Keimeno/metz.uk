@@ -1,6 +1,6 @@
 {
   "about": "First and last commit of each file, for builds without the git history (src/lib/dates.ts). Written by `npm run gen:dates`; don't edit by hand.",
-  "commit": "b31f1ff1345d22070791272500d5fa4c8cbe1590",
+  "commit": "f21d10f1f14117ceca42334ff1b4d4af2710a849",
   "files": {
     ".gitignore": {
       "created": "2026-07-17T18:42:18.000Z",
@@ -779,13 +779,13 @@
     },
     "src/content/projects/paperscores/de.mdx": {
       "created": "2026-09-05T09:52:18.000Z",
-      "modified": "2026-12-18T13:21:53.000Z",
-      "blob": "58d528961212e07469f0a01242c065d8ee615f3a"
+      "modified": "2026-12-18T13:47:18.000Z",
+      "blob": "9eb5aea15532860284df2e6bca901d2785464ae1"
     },
     "src/content/projects/paperscores/en.mdx": {
       "created": "2026-09-05T09:52:18.000Z",
-      "modified": "2026-12-18T13:21:53.000Z",
-      "blob": "39980cd67dc9b425a660549e822ec6e9c479506a"
+      "modified": "2026-12-18T13:47:18.000Z",
+      "blob": "e132d2de105afee6d1244ddc80d8234ac4c70df9"
     },
     "src/content/projects/segno/de.mdx": {
       "created": "2026-08-01T13:31:20.000Z",
