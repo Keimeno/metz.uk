@@ -65,12 +65,17 @@ async function checkWidth(page, tag) {
 const ids = ["home", "zenarios", "undercurrent", "paperscores", "apnoe", "end"];
 async function jump(page, p) {
   await page.evaluate(
-    (v) => scrollTo(0, ((document.documentElement.scrollHeight - innerHeight) * v) / 5),
+    (v) =>
+      scrollTo(
+        0,
+        ((document.documentElement.scrollHeight - innerHeight) * v) /
+          Number(document.querySelector(".distance").style.getPropertyValue("--length"))
+      ),
     p
   );
   await page.waitForFunction(
     (n) => document.querySelector("#chapters [aria-current]")?.dataset.go === String(n),
-    Math.floor(p + 0.4)
+    p >= 9 ? p : Math.min(Math.floor(p + 0.4), 5)
   );
 }
 try {
@@ -196,11 +201,42 @@ try {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.waitForSelector("#cinema.ready");
   }
+  await page.click(".to-time");
+  await page.waitForSelector("#timeline:not([inert])");
+  const years = page.locator(".years button");
+  assert.equal(await years.count(), 11);
+  assert.equal(await page.textContent(".moment h2"), "Age 9");
+  await page.click(".later");
+  await page.waitForSelector(".years button:nth-of-type(2)[aria-current]");
+  assert.equal(await page.textContent(".moment h2"), "Age 13");
+  assert.equal(await page.getAttribute(".moment a", "href"), "/history/#plugins");
+  await page.keyboard.press("ArrowRight");
+  await page.waitForSelector(".years button:nth-of-type(3)[aria-current]");
+  assert.equal(await page.textContent(".moment h2"), "Python");
+  await years.last().click();
+  await page.waitForSelector(".years button:last-of-type[aria-current]");
+  assert.equal(await page.textContent(".moment h2"), "Today");
+  await page.click(".later");
+  await page.waitForSelector(".finish:not([inert])");
+  await page.click(".down");
+  await page.waitForSelector("#start:not([inert])");
+  console.log("Timeline navigation, arrow keys and contact transition checked.");
   await page.close();
   const accessible = await open(true);
   assert.equal(await accessible.isVisible("#cinema.ready"), false);
   await accessible.keyboard.press("ArrowDown");
   await accessible.waitForSelector('[data-id="zenarios"]:not([inert])');
+  await accessible.setViewportSize({ width: 390, height: 844 });
+  await accessible.click(".to-time");
+  await accessible.click(".later");
+  await accessible.waitForSelector(".years button:nth-of-type(2)[aria-current]");
+  await accessible.setViewportSize({ width: 844, height: 390 });
+  await accessible.evaluate(
+    () =>
+      new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+  );
+  assert.equal(await accessible.textContent(".moment h2"), "Age 13");
+  assert.equal(await accessible.isVisible("#timeline"), true);
   for (const [width, height] of [
     [320, 568],
     [390, 844],
@@ -211,8 +247,11 @@ try {
     [2560, 1080],
   ]) {
     await accessible.setViewportSize({ width, height });
+    await accessible.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => resolve()))
+    );
     for (let i = 0; i < 6; i++) {
-      await jump(accessible, i);
+      await jump(accessible, i === 5 ? 9.4 : i);
       const bounds = await accessible.locator(".frame:not([hidden])").evaluate((el) => {
         const r = el.getBoundingClientRect(),
           h = el.querySelector("h1,h2");
@@ -226,6 +265,32 @@ try {
       });
       if (bounds.some((v) => v < -1))
         issues.push(width + "x" + height + " " + ids[i] + " " + bounds.map((v) => v.toFixed(1)));
+    }
+    await jump(accessible, 5);
+    for (let i = 0; i < 11; i++) {
+      await accessible.locator(".years button").nth(i).click();
+      await accessible.waitForFunction(
+        (i) => document.querySelectorAll(".years button")[i].hasAttribute("aria-current"),
+        i
+      );
+      const bounds = await accessible.evaluate(() => {
+        const rect = (sel) => document.querySelector(sel).getBoundingClientRect();
+        return [
+          rect(".chronicle").top - rect("header").bottom,
+          rect(".timebar").top - rect(".moment a").bottom,
+          innerWidth - rect(".moment h2").right,
+          rect("header nav").left - rect(".signature").right,
+        ];
+      });
+      if (bounds.some((v) => v < -1))
+        issues.push(
+          width + "x" + height + " milestone " + i + " " + bounds.map((v) => v.toFixed(1))
+        );
+      if (i === 1)
+        assert.match(
+          await accessible.locator("#still").evaluate((el) => el.style.backgroundImage),
+          /time-plugins\.jpg/
+        );
     }
     if (width <= 768 || height < 400 || width === 1024)
       for (const id of ["work", "about", "contact", ...ids.slice(1, 5)]) {
@@ -243,6 +308,13 @@ try {
   assert.match(
     await fallback.locator("#still").evaluate((el) => el.style.backgroundImage),
     /zenarios/
+  );
+  await fallback.evaluate(() => (location.hash = "timeline/python"));
+  await fallback.waitForSelector("#timeline:not([inert])");
+  assert.equal(await fallback.textContent(".moment h2"), "Python");
+  assert.match(
+    await fallback.locator("#still").evaluate((el) => el.style.backgroundImage),
+    /time-python\.jpg/
   );
   await fallback.close();
   console.log("Seven viewport sizes, reduced motion and blocked WebGL checked.");

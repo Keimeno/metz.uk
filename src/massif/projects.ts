@@ -89,7 +89,7 @@ export const more = [
   ],
 ];
 export const icon = (name: string) => '<svg aria-hidden="true"><use href="#' + name + '"/></svg>';
-export const chapterNames = ["Home", ...projects.map((p) => p.name), "Contact"];
+export const chapterNames = ["Home", ...projects.map((p) => p.name), "Timeline", "Contact"];
 export const numbers = (n: number) => String(n).padStart(2, "0");
 export function titles() {
   return (

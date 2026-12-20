@@ -24,11 +24,29 @@ export interface HistoryEntry {
 export const HISTORY: HistoryEntry[] = [
   {
     id: "early",
-    when: { en: "Childhood", de: "Kindheit" },
-    title: { en: "Teaching myself to code", de: "Programmieren, selbst beigebracht" },
+    when: { en: "Age 9", de: "Mit 9" },
+    title: { en: "My first lines of code", de: "Meine ersten Zeilen Code" },
     body: {
-      en: "HTML, CSS and JavaScript first, building pages for the fun of it. Then Java, by writing Minecraft mods: the first real programs, and the first time code had to work for someone else.",
-      de: "Erst HTML, CSS und JavaScript, Webseiten aus Spaß an der Sache. Dann Java, über Minecraft-Mods: die ersten richtigen Programme, und das erste Mal, dass Code für jemand anderen funktionieren musste.",
+      en: "I started writing code when I was nine. I taught myself HTML and CSS by making pages for fun, and JavaScript to make them respond to what I did.",
+      de: "Mit neun schrieb ich meine ersten Zeilen Code. Ich brachte mir HTML und CSS bei und baute zum Spaß Webseiten. Mit JavaScript konnte ich sie auf meine Eingaben reagieren lassen.",
+    },
+  },
+  {
+    id: "plugins",
+    when: { en: "Age 13", de: "Mit 13" },
+    title: { en: "Java plugins for Minecraft", de: "Java-Plugins für Minecraft" },
+    body: {
+      en: "At thirteen I wrote plugins in Java to change how Minecraft worked. A few years later, I built a sign-in system for a Minecraft network.",
+      de: "Mit dreizehn schrieb ich Minecraft-Plugins in Java. Ein paar Jahre später baute ich für ein Minecraft-Netzwerk ein eigenes Anmeldesystem.",
+    },
+  },
+  {
+    id: "python",
+    when: { en: "School years", de: "Schulzeit" },
+    title: { en: "Python and the server side", de: "Python und die Serverseite" },
+    body: {
+      en: "Python came next. With Django, I started learning how the pieces of a web application fit together, from the request in the browser to the code on the server and the data underneath it.",
+      de: "Als Nächstes kam Python. Mit Django lernte ich, wie eine Webanwendung zusammenspielt, von der Anfrage im Browser über den Code auf dem Server bis zur Datenbank.",
     },
   },
   {

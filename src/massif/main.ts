@@ -1,11 +1,25 @@
 import { chapterNames, projects, titles } from "./projects";
+import {
+  createTimeline,
+  momentAt,
+  positionOf,
+  moments,
+  firstYear,
+  lastYear,
+  stride,
+  end,
+  compress,
+} from "./timeline";
 import { asset } from "./assets";
 import { read } from "./read";
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const root = $("#main"),
   canvas = $<HTMLCanvasElement>("#cinema");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-const names = ["home", ...projects.map((p) => p.id), "end"];
+const names = ["home", ...projects.map((p) => p.id), "timeline", "end"];
+const story = $("#timeline"),
+  renderTime = createTimeline();
+$(".distance").style.setProperty("--length", String(end));
 const grip = $(".track div");
 const dialog = $<HTMLDialogElement>("#reading");
 const down = $(".down"),
@@ -29,7 +43,8 @@ $("#practice").innerHTML = Array.from({ length: 18 }, (_, i) => {
 }).join("");
 $("#chapters").innerHTML = chapterNames
   .map(
-    (name, i) => `<button data-go="${i}" aria-label="${name}"><span>${name}</span><b></b></button>`
+    (name, i) =>
+      `<button data-go="${i === 6 ? end : i}" aria-label="${name}"><span>${name}</span><b></b></button>`
   )
   .join("");
 const marks = Array.from(document.querySelectorAll("#chapters button"));
@@ -52,7 +67,13 @@ function tick() {
 tick();
 setInterval(tick, 1000);
 let motion = reduced.matches;
-let trip: { start: number; duration: number; from: number; to: number } | undefined;
+const screenLayer = $(".screen");
+let trip:
+  { start: number; duration: number; from: number; to: number; distant: boolean } | undefined;
+function interrupt() {
+  if (trip?.distant) screenLayer.style.removeProperty("opacity");
+  trip = undefined;
+}
 let from = 0,
   current = 0,
   lastChapter = -1,
@@ -66,17 +87,32 @@ let from = 0,
   y = 0,
   velocity = 0;
 let view: ReturnType<typeof import("./scene/film").film> | undefined;
-const horizon = () => Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-const progress = () => clamp(scrollY / horizon()) * 5;
+let range = 1;
+function measure() {
+  range = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+}
+measure();
+const horizon = () => range;
+const progress = () => clamp(scrollY / horizon()) * end;
 function go(n: number) {
-  const to = clamp(n, 0, 5),
+  const to = clamp(n, 0, end),
     from = progress(),
     delta = Math.abs(to - from);
-  trip = undefined;
-  if (motion || reduced.matches || !view || delta > 1.3 || delta < 0.09) {
+  interrupt();
+  const inTimeline =
+    from >= firstYear - 0.05 && from <= lastYear + 0.05 && to >= firstYear && to <= lastYear;
+  const distant = delta > 1.3 || (inTimeline && delta > stride * 1.6);
+  if (motion || reduced.matches || !view || delta < 0.09) {
     current = to;
-    scrollTo({ top: (horizon() * to) / 5, behavior: "instant" });
-  } else trip = { start: performance.now(), duration: 1250 + delta * 350, from, to };
+    scrollTo({ top: (horizon() * to) / end, behavior: "instant" });
+  } else
+    trip = {
+      start: performance.now(),
+      duration: distant ? 420 : delta < 0.9 ? 410 + delta * 260 : 1250 + delta * 350,
+      from,
+      to,
+      distant,
+    };
   wake();
 }
 function setFrame(el: HTMLElement, opacity: number, offset: number) {
@@ -86,25 +122,30 @@ function setFrame(el: HTMLElement, opacity: number, offset: number) {
   el.inert = opacity < 0.45;
   el.style.transform = "translate3d(0," + (motion ? 0 : offset) + "px,0)";
 }
-function overlay(p: number) {
-  const index = clamp(Math.floor(p + 0.4), 0, 5);
+function overlay(raw: number) {
+  const p = compress(raw);
+  const index = clamp(Math.floor(p + 0.4), 0, 6);
   const d = p - index;
   if (lastChapter !== index) {
     marks.forEach((b, i) =>
       i === index ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")
     );
-    down.dataset.go = String((index + 1) % 6);
+    down.dataset.go = String(index === 6 ? 0 : index === 5 ? end : index + 1);
+    if (index === 5) $(".to-time").setAttribute("aria-current", "location");
+    else $(".to-time").removeAttribute("aria-current");
+    if (index !== 5 && lastChapter === 5 && location.hash.startsWith("#timeline"))
+      history.replaceState(null, "", location.pathname + location.search);
     $(".down span").textContent =
       index === 0
         ? "Explore work"
-        : index === 5
+        : index === 6
           ? "Back to top"
           : index === 4
-            ? "Contact"
+            ? "Timeline"
             : "Next project";
-    down.classList.toggle("up", index === 5);
-    if (!view || motion) {
-      const url = index === 0 ? "home" : index === 5 ? "end" : projects[index - 1].id;
+    down.classList.toggle("up", index === 6);
+    if ((!view || motion) && index !== 5) {
+      const url = names[index];
       $("#still").style.backgroundImage =
         "url(" +
         asset("/stills/" + (innerWidth / innerHeight < 0.87 ? "m-" : "") + url + ".jpg") +
@@ -114,21 +155,42 @@ function overlay(p: number) {
   }
   const episode = motion ? index : p;
   for (let j = 0; j < 6; j++) {
-    const local = episode - j;
+    const local = episode - (j === 5 ? 6 : j);
     const alpha =
-      ease(j === 1 ? -0.3 : -0.39, -0.15, local) *
-      (1 - ease(j ? 0.17 : 0.015, j ? 0.31 : 0.25, local));
+      ease(j === 1 ? -0.325 : -0.37, -0.135, local) *
+      (1 - ease(j ? 0.132 : 0.015, j ? 0.249 : 0.235, local));
     setFrame(frames[j], alpha, clamp(-local, -0.45, 0.55) * 110);
     if (j && j <= 4) {
-      const a = motion ? 0 : ease(0.23, 0.35, local) * (1 - ease(0.455, 0.593, local));
+      const a = motion ? 0 : ease(0.249, 0.362, local) * (1 - ease(0.45, 0.59, local));
       setFrame(stats[j - 1], a, (0.39 - local) * 154);
+    }
+  }
+  const visibility = ease(4.62, 4.87, episode) * (1 - ease(5.18, 5.5, episode));
+  setFrame(story, visibility, 0);
+  if (visibility > 0) {
+    const age = momentAt(raw);
+    renderTime(age, motion);
+    if (!view || motion) {
+      const url = asset(
+        "/stills/" +
+          (innerWidth <= innerHeight ? "m-" : "") +
+          "time-" +
+          moments[Math.round(age)].id +
+          ".jpg"
+      );
+      const el = $("#still");
+      if (el.dataset.timeline !== url || !el.style.backgroundImage.includes(url)) {
+        el.style.backgroundImage = "url(" + url + ")";
+        el.dataset.timeline = url;
+      }
     }
   }
   const reveal = motion ? 0 : ease(0.303, 0.357, d) * (1 - ease(0.45, 0.512, d));
   plate.style.opacity = String(reveal);
   plate.dataset.scene = String(index);
-  grip.style.transform = "scaleX(" + p / 5 + ")";
-  const strength = motion ? 1 : 1 - ease(0.16, 0.29, d) * (1 - ease(0.58, 0.78, d));
+  grip.style.transform = "scaleX(" + raw / end + ")";
+  const strength =
+    index === 5 ? 0 : motion ? 1 : ease(-0.27, -0.112, d) * (1 - ease(0.128, 0.244, d));
   down.style.opacity = String(strength);
   down.inert = strength < 0.4;
   $("#shade").style.setProperty(
@@ -137,7 +199,7 @@ function overlay(p: number) {
   );
   $("#shade").style.setProperty(
     "--stat",
-    String(motion ? 0 : ease(0.22, 0.32, d) * (1 - ease(0.45, 0.6, d)))
+    String(motion || index >= 5 ? 0 : ease(0.22, 0.32, d) * (1 - ease(0.45, 0.6, d)))
   );
 }
 let slow = 0,
@@ -152,19 +214,33 @@ function loop(ts: number) {
   prev = ts;
   time += motion ? 0 : dt;
   if (trip) {
-    const { start, duration, from, to } = trip;
-    const t = ease(0, duration, ts - start);
-    scrollTo({
-      top: (horizon() * (from + t * (to - from))) / 5,
-      behavior: "instant",
-    });
-    if (t === 1) trip = undefined;
+    const { start, duration, from, to, distant } = trip;
+    const t = clamp((ts - start) / duration);
+    if (distant) {
+      // Dissolve across distant chapters without racing through intervening text.
+      screenLayer.style.opacity = String(1 - ease(0, 0.29, t) + ease(0.32, 1, t));
+      if (t >= 0.3 && Math.abs(current - to) > 0.001) {
+        current = to;
+        scrollTo({ top: (horizon() * to) / end, behavior: "instant" });
+      }
+    } else
+      scrollTo({
+        top: (horizon() * (from + ease(0, 1, t) * (to - from))) / end,
+        behavior: "instant",
+      });
+    if (t === 1) interrupt();
   }
   const target = progress(),
     dif = target - current;
-  const follow = motion || Math.abs(dif) < 0.00015 ? 1 : 1 - Math.exp(-dt * 11.5);
-  velocity = motion ? 0 : Math.min(1, Math.abs(dif) * 3.1);
-  current += dif * follow;
+  const follow = motion || Math.abs(dif) < 0.00015 ? 1 : 1 - Math.exp(-dt * (trip ? 13 : 9.75));
+  // Ease abrupt momentum-scroll events without interfering with native touch.
+  const limit = 2.28 * dt + Math.max(0, Math.abs(dif) - 0.52) * follow;
+  const advance = motion ? dif : clamp(dif * follow, -limit, limit);
+  velocity = motion
+    ? 0
+    : velocity +
+      (Math.min(1, Math.abs(advance / dt) * 0.303) - velocity) * (1 - Math.exp(-dt * 12));
+  current += advance;
   x += (mouseX - x) * dt * 3.4;
   y += (mouseY - y) * dt * 3.4;
   if (phase !== current) {
@@ -174,10 +250,10 @@ function loop(ts: number) {
   if (!view && !motion && current !== target) wake();
   if (view && !motion) {
     view.draw(time, current, x, y, velocity, motion);
-    if (dt > 0.038) slow++;
+    if (dt > 0.026) slow += 2;
     else slow = Math.max(0, slow - 1);
-    if (slow > 35 && ratio > 0.65) {
-      ratio *= 0.8;
+    if (slow > 37 && ratio > 0.71) {
+      ratio *= 0.84;
       view.resize(ratio);
       slow = 0;
     }
@@ -185,13 +261,7 @@ function loop(ts: number) {
   }
 }
 for (const event of ["touchstart", "wheel", "pointerdown", "keydown"]) {
-  window.addEventListener(
-    event,
-    () => {
-      trip = undefined;
-    },
-    { passive: true, capture: true }
-  );
+  window.addEventListener(event, interrupt, { passive: true, capture: true });
 }
 window.addEventListener("pointermove", (e) => {
   if (e.pointerType === "mouse" && !motion) {
@@ -200,6 +270,14 @@ window.addEventListener("pointermove", (e) => {
   }
 });
 window.addEventListener("resize", () => {
+  // Keep the previous scene when a rotation changes the length of the page.
+  // Browser toolbar animations leave the svh-based scroll range unchanged.
+  const before = range;
+  measure();
+  if (Math.abs(range - before) > 1) {
+    if (dialog.open) from = (from * range) / before;
+    else scrollTo({ top: (range * current) / end, behavior: "instant" });
+  }
   if (!motion) view?.resize(ratio);
   lastChapter = -1;
   phase = -1;
@@ -229,15 +307,25 @@ document.addEventListener("click", (e) => {
   if (!target) return;
   e.preventDefault();
   if (dialog.open) dismiss();
+  if (target.matches(".to-time")) history.replaceState(null, "", "#timeline");
   go(Number(target.dataset.go));
 });
 window.addEventListener("keydown", (e) => {
   if (dialog.open || e.altKey || e.ctrlKey || e.metaKey) return;
-  let n = lastChapter;
-  if (e.key === "ArrowDown" || e.key === "ArrowRight") n++;
-  else if (e.key === "ArrowUp" || e.key === "ArrowLeft") n--;
-  else if (e.key === "Home") n = 0;
-  else if (e.key === "End") n = 5;
+  let n: number;
+  const forward = e.key === "ArrowDown" || e.key === "ArrowRight";
+  const back = e.key === "ArrowUp" || e.key === "ArrowLeft";
+  if (forward || back) {
+    const stops = [0, 1, 2, 3, 4, ...moments.map((_, i) => positionOf(i)), end];
+    const step =
+      lastChapter < 5
+        ? lastChapter
+        : lastChapter === 6
+          ? stops.length - 1
+          : 5 + Math.round(momentAt(current));
+    n = stops[clamp(step + (forward ? 1 : -1), 0, stops.length - 1)];
+  } else if (e.key === "Home") n = 0;
+  else if (e.key === "End") n = end;
   else return;
   e.preventDefault();
   go(n);
@@ -258,7 +346,7 @@ function route() {
   }
   if (["work", "contact", "about", ...names.slice(1, 5)].includes(id)) {
     if (!dialog.open) {
-      trip = undefined;
+      interrupt();
       from = scrollY;
       document.body.classList.add("reading-mode");
       dialog.showModal();
@@ -282,6 +370,15 @@ function route() {
       $("#book").replaceChildren();
       window.scrollTo({ top: from, behavior: "instant" });
     }
+    if (id === "timeline")
+      go(
+        positionOf(
+          Math.max(
+            0,
+            moments.findIndex((m) => m.id === level)
+          )
+        )
+      );
     document.title = "Constantin Metz — Software engineer";
     prev = 0;
     wake();
@@ -305,7 +402,7 @@ function fallback() {
   motion = true;
   lastChapter = -1;
   phase = -1;
-  trip = undefined;
+  interrupt();
   wake();
 }
 canvas.addEventListener("webglcontextlost", (event) => {
@@ -329,6 +426,9 @@ async function start() {
     prev = 0;
     view.draw(time, current, 0, 0, 0, motion);
     canvas.classList.add("ready");
+    void view.warm().catch(() => {
+      /* The draw loop can compile any pending programs on demand. */
+    });
     canvas.hidden = motion;
     wake();
   } catch (err) {

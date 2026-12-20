@@ -81,8 +81,10 @@ void main(){
  gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`;
 
 function terrain(data: ArrayBuffer, uniforms: object) {
-  const nx = 832,
-    ny = 640,
+  // Smaller displays sample the same terrain with fewer triangles.
+  const compact = matchMedia("(pointer:coarse) and (max-width:1024px)").matches;
+  const nx = compact ? 416 : 832,
+    ny = compact ? 426 : 640,
     src = new Uint8Array(data),
     pos = new Float32Array(nx * ny * 3),
     values = new Uint8Array(nx * ny * 2),
@@ -92,7 +94,9 @@ function terrain(data: ArrayBuffer, uniforms: object) {
     const z = 1.3 + 34 * (j / (ny - 1)) ** 1.95;
     for (let i = 0; i < nx; i++) {
       const a = j * nx + i,
-        b = a * 4,
+        b = compact
+          ? 4 * (Math.round((j * 639) / (ny - 1)) * 832 + Math.round((i * 831) / (nx - 1)))
+          : a * 4,
         x = ((i / (nx - 1)) * 2 - 1) * (1.6 + 1.12 * z),
         y = (src[b] + src[b + 1] * 256) / 9500 - 1;
       pos[a * 3] = x;
@@ -315,10 +319,10 @@ export function alpine(data: ArrayBuffer, through: T.Texture) {
       crest.scale.setScalar(scale);
       crest.rotation.set(-0.08, -0.315 + 0.022 * cos(0.13 * f.t), 0);
       crest.position.set(-0.08, 4.52 - 0.414 * mob + 0.027 * sin(f.t * 0.34), -6.64);
-      const a = clamp((travel - 4.1 + 1.12 * mob) / (2.3 + 1.12 * mob));
+      const a = ease(3.92 - 1.42 * mob, 6.12 - 0.33 * mob, travel);
       camera.position.x = mix(
         camera.position.x,
-        crest.position.x + 0.503 * scale + 0.32 * (travel - 6.64),
+        crest.position.x + 0.503 * scale + (0.32 - mob * 0.105) * (travel - 6.64),
         a
       );
       camera.position.y = mix(
@@ -327,7 +331,7 @@ export function alpine(data: ArrayBuffer, through: T.Texture) {
         a
       );
       const dir = vec(
-        -sway * 0.135 * (1 - fly) + 0.32 * fly * fly * fly,
+        -sway * 0.135 * (1 - fly) + (0.32 - mob * 0.105) * ease(0.29, 0.79, fly),
         0.008 - mob * 0.094 * (1 - fly) - 0.006 * f.y + 0.008 * fly - 0.078 * fly * fly,
         -1
       );

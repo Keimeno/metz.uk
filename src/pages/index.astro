@@ -61,6 +61,9 @@ import "../massif/style.css";
           <a href="#work">
             Work<sup>09</sup>
           </a>
+          <a class="to-time" href="#timeline" data-go="5">
+            Timeline
+          </a>
           <a href="#about">About</a>
           <a href="#contact">
             Contact{" "}
@@ -77,6 +80,32 @@ import "../massif/style.css";
           </div>
           <h1 data-name>Constantin Metz</h1>
           <p>Based in Munich, Germany</p>
+        </section>
+        <section id="timeline" aria-label="My timeline" hidden inert>
+          <div class="chronicle">
+            <div class="kicker mono">
+              <b></b>Timeline <span>/</span>
+              <span class="moment-index"></span>
+            </div>
+            <div class="moment" aria-live="polite" aria-atomic="true"></div>
+          </div>
+          <nav class="timebar" aria-label="Timeline milestones">
+            <div class="years">
+              <div class="elapsed"></div>
+            </div>
+            <div class="steps">
+              <button class="earlier" aria-label="Previous milestone">
+                <svg>
+                  <use href="#arrow" />
+                </svg>
+              </button>
+              <button class="later" aria-label="Next milestone">
+                <svg>
+                  <use href="#arrow" />
+                </svg>
+              </button>
+            </div>
+          </nav>
         </section>
       </main>
       <button class="down" data-go="1">
@@ -153,6 +182,7 @@ import "../massif/style.css";
       </style>
       <nav class="fallback">
         <a href="/work/">Work</a>
+        <a href="/history/">Timeline</a>
         <a href="/about/">About</a>
         <a href="/imprint/">Contact</a>
         <a href="/de/" lang="de">

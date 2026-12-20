@@ -91,7 +91,7 @@ svg {
   overflow: hidden;
 }
 .distance {
-  height: 980svh;
+  height: calc(100dvh + 176svh * var(--length, 5));
   pointer-events: none;
 }
 #still {
@@ -559,7 +559,7 @@ body.reading-mode {
     bottom: 21%;
   }
   .distance {
-    height: 940svh;
+    height: calc(100dvh + 168svh * var(--length, 5));
   }
 }
 @media (max-height: 540px) and (orientation: landscape) {
@@ -1531,6 +1531,16 @@ figcaption {
   right: var(--gutter);
   top: 1.75rem;
   font-size: clamp(12px, 3.8vw, 20px);
+  max-width: 88vw;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+@media (max-width: 540px) {
+  .fallback {
+    top: 5.25rem;
+    gap: 0.77em;
+    padding: 0.6em;
+  }
 }
 @media (max-aspect-ratio: 1/3) {
   #start {
@@ -1541,4 +1551,354 @@ figcaption {
 
 .email__addr.selectable::before {
   display: none;
+}
+
+/* Timeline */
+.to-time[aria-current]::after {
+  transform: none;
+}
+@media (min-aspect-ratio: 49/100) and (max-aspect-ratio: 1/1) {
+  #still:has(~ #main #timeline:not([hidden])) {
+    mask-image: linear-gradient(
+      to right,
+      transparent calc(50% - 24svh),
+      black calc(50% - 17svh),
+      black calc(50% + 17svh),
+      transparent calc(50% + 24svh)
+    );
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #still:has(~ #main #timeline:not([hidden])) {
+    height: 100svh;
+    background-size: auto 100%;
+    background-color: #080c13;
+  }
+  .screen:has(#timeline:not([inert])) #chapters {
+    visibility: hidden;
+  }
+}
+#timeline {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#timeline:not([inert]) :is(button, a) {
+  pointer-events: auto;
+}
+.chronicle {
+  position: absolute;
+  left: var(--gutter);
+  width: 40%;
+  top: 24%;
+}
+.chronicle .kicker {
+  color: #e6e2dc;
+  margin: 0 0 min(2.4vw, 4vh);
+}
+.chronicle .kicker span:first-child {
+  color: #ffffff66;
+}
+.moment h2 {
+  font-weight: 470;
+  font-size: min(9vw, 16vh);
+  letter-spacing: -0.07em;
+  margin-left: -0.06em;
+  line-height: 0.98;
+}
+.moment h3 {
+  margin-top: min(4.2vh, 2.1vw);
+  font-size: min(2.5vw, 4.7vh);
+  line-height: 1.04;
+  font-weight: 475;
+  letter-spacing: -0.044em;
+  text-wrap: balance;
+}
+.moment p {
+  font-size: clamp(16px, 1.34vw, 30px);
+  line-height: 1.43;
+  letter-spacing: -0.02em;
+  color: #e5e6e9;
+  max-width: 23em;
+  text-wrap: pretty;
+  font-weight: 385;
+  margin-top: 0.85em;
+}
+.moment .line {
+  margin-top: min(3.2vh, 1.9em);
+}
+.timebar,
+.steps,
+.steps button,
+.years {
+  display: flex;
+  align-items: center;
+}
+.timebar {
+  pointer-events: none;
+  position: absolute;
+  bottom: 7.6%;
+  left: var(--gutter);
+  right: var(--gutter);
+  gap: 6.4vw;
+}
+.years {
+  flex: 1;
+  position: relative;
+  height: 50px;
+  margin: 0 1.48vw;
+}
+.years::before,
+.elapsed {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #ffffff4d;
+  transform-origin: left;
+}
+.elapsed {
+  background: var(--orange);
+}
+.years button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  width: 10%;
+  max-width: 70px;
+  transform: translateX(-50%);
+}
+.years i {
+  position: absolute;
+  width: 7px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #c9cbd4;
+  transition:
+    background 0.3s,
+    transform 0.4s;
+}
+.years span {
+  position: absolute;
+  top: calc(50% + 17px);
+  color: #c3c4c6;
+  font: 450 clamp(11px, 0.85vw, 17px) var(--mono);
+  letter-spacing: 0.04em;
+}
+.years button.passed i,
+.years button[aria-current] i {
+  background: var(--orange);
+}
+.years [aria-current] i {
+  transform: scale(1.48);
+  box-shadow:
+    0 0 0 4px #0e0e11,
+    0 0 0 4.7px #ff7849,
+    0 0 22px 4px #ff612570;
+}
+.years :is(button[aria-current], button:hover) span {
+  color: white;
+}
+.years button:focus-visible {
+  outline: none;
+}
+.years button:focus-visible i {
+  outline: 2px solid #fff;
+  outline-offset: 7px;
+}
+.years button:hover i {
+  background: #fff;
+  transform: scale(1.4);
+}
+.steps {
+  gap: 0.7em;
+}
+.steps button {
+  width: clamp(46px, 4vw, 80px);
+  aspect-ratio: 1;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid #fff8;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.steps button:hover {
+  background: white;
+  color: var(--ink);
+}
+.steps svg {
+  width: 43%;
+  height: 43%;
+}
+.earlier svg {
+  transform: rotate(180deg);
+}
+@media (max-width: 800px), (max-aspect-ratio: 1) {
+  header nav {
+    gap: 4.15vw;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .chronicle {
+    top: 47%;
+    width: 84%;
+  }
+  .chronicle .kicker {
+    margin: 0 0 1.6svh;
+  }
+  .moment h2 {
+    font-size: min(14vw, 8.35svh);
+  }
+  .moment h3 {
+    font-size: min(6.7vw, 3.55svh);
+    margin-top: 1.62svh;
+  }
+  .moment p {
+    font-size: clamp(15px, 3.96vw, 23px);
+    line-height: 1.34;
+    max-width: 28em;
+    margin-top: 0.7em;
+  }
+  .moment .line {
+    margin-top: 1.98svh;
+  }
+  .timebar {
+    bottom: 4.8%;
+    gap: 5vw;
+  }
+  .steps {
+    gap: 1.6vw;
+  }
+  .steps button {
+    width: clamp(44px, 10.48vw, 58px);
+  }
+  .years span {
+    font-size: 10px;
+  }
+  .years i {
+    width: 5px;
+  }
+  .years {
+    margin: 0 1vw;
+  }
+}
+@media (max-width: 720px) {
+  .years span {
+    display: none;
+  }
+}
+@media (max-width: 375px) {
+  header nav {
+    font-size: 13px;
+    gap: 3.1vw;
+  }
+  .signature svg {
+    width: 35px;
+  }
+}
+@media (max-height: 760px) and (orientation: portrait) {
+  .chronicle {
+    top: 44.5%;
+  }
+  .timebar {
+    bottom: 2.4%;
+  }
+  .moment p {
+    font-size: clamp(14px, 2.15vh, 16px);
+  }
+  .moment h3 {
+    font-size: min(6vw, 3.3svh);
+    margin-top: 1.1svh;
+  }
+  .moment h2 {
+    font-size: 7.1svh;
+  }
+  .chronicle .kicker {
+    margin-bottom: 1.2svh;
+  }
+  .moment .line {
+    margin-top: 1.44svh;
+  }
+}
+@media (orientation: landscape) and (max-height: 640px) {
+  .timebar {
+    bottom: 3.25%;
+  }
+  .years span {
+    font-size: 9px;
+    top: calc(50% + 12px);
+  }
+  .steps button {
+    width: 40px;
+  }
+  .chronicle {
+    top: 21%;
+    width: 43%;
+  }
+  .chronicle .kicker {
+    font-size: 9px;
+    margin-bottom: 1.34vh;
+  }
+  .moment h2 {
+    font-size: 11.2vh;
+  }
+  .moment h3 {
+    margin-top: 2.1vh;
+    font-size: 4.6vh;
+  }
+  .moment p {
+    font-size: clamp(13px, 3.38vh, 17px);
+    line-height: 1.26;
+    margin-top: 1.8vh;
+  }
+  .moment .line {
+    margin-top: 2.2vh;
+    font-size: 13px;
+  }
+}
+
+/* The mobile browser controls can retract during a drag. Keep the GL buffer
+   stable while the text and controls stay inside the visible part of the page. */
+@media (pointer: coarse) {
+  #cinema,
+  #still,
+  #shade {
+    height: 100lvh;
+  }
+  #diagram {
+    bottom: auto;
+    top: 28.5lvh;
+    height: 43lvh;
+  }
+  .screen {
+    height: 100svh;
+  }
+}
+@media (pointer: coarse) and (max-aspect-ratio: 1/1) {
+  #diagram {
+    top: 17lvh;
+    height: 21lvh;
+  }
+  .project {
+    bottom: 8%;
+  }
+  .screen:has(.project:not([hidden])) .down {
+    bottom: 8%;
+  }
+}
+@media (pointer: coarse) and (max-height: 705px) and (orientation: portrait) {
+  #diagram {
+    top: 19lvh;
+    height: 18lvh;
+  }
+}
+@media (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
+  #diagram {
+    top: 34lvh;
+    height: 42lvh;
+  }
 }
