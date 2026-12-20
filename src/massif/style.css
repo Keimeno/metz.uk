@@ -2450,3 +2450,66 @@ figcaption {
     gap: 16px;
   }
 }
+
+/* Munich sky */
+#start:not([inert]) :is(button, input) {
+  pointer-events: auto;
+}
+#skyClock,
+#dayTrack {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  gap: 0.56em;
+  letter-spacing: -0.02em;
+  color: #fffe;
+  font-variant-numeric: tabular-nums;
+}
+.screen:not(.interactive) #start p:has(#skyClock)::before {
+  content: "Based in Munich, Germany";
+}
+.screen:not(.interactive) :is(#skyClock, #dayTrack) {
+  display: none;
+}
+#skyClock i {
+  border-radius: 50%;
+  width: 4px;
+  height: 4px;
+  background: var(--orange);
+}
+#skyClock svg {
+  width: 1.26em;
+  height: 1.26em;
+}
+#skyClock:hover svg {
+  color: #ff7849;
+}
+#degrees:empty {
+  display: none;
+}
+#dayTrack {
+  gap: 1em;
+}
+#dayTrack input:focus:not(:focus-visible) {
+  outline: none;
+}
+#dayTrack input {
+  accent-color: var(--orange);
+  width: min(27vw, 280px);
+  height: 34px;
+  cursor: ew-resize;
+}
+#dayTrack button {
+  padding: 0.35em 0.93em;
+  font-size: 0.81em;
+  border-radius: 20px;
+  border: 1px solid #fff9;
+}
+@media (max-width: 520px) {
+  #skyClock {
+    font-size: clamp(12px, 3.8vw, 16px);
+  }
+  #dayTrack input {
+    width: 46vw;
+  }
+}

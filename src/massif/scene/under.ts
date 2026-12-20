@@ -258,10 +258,15 @@ export function network() {
   return {
     scene,
     camera,
+    sphere,
+    arcs: g.getAttribute("position"),
     update(f: Frame) {
       const inbound = 1 - ease(-0.5, 0.1, f.p),
         out = ease(0.01, 0.75, f.p);
-      const dist = 10.6 + f.mobile * 2.75 - inbound * 3.8 - out * 5.7;
+      const reveal = ease(-0.43, -0.01, f.p) * (1 - ease(0.14, 0.41, f.p)) * f.mobile;
+      const distance = Math.min(24, 10.05 / f.ar);
+      const dist =
+        10.6 + f.mobile * 2.75 - inbound * 3.8 - out * 5.7 + reveal * Math.max(0, distance - 13.35);
       camera.position.set(
         f.x * 0.55 + inbound * 1.4 - 3 * out,
         1.33 + f.y * 0.51 + sin(f.t * 0.24) * 0.22 - 2 * out,
@@ -270,7 +275,11 @@ export function network() {
       camera.lookAt(
         vec(
           -2.37 * (1 - f.mobile) * (1 - out),
-          0.16 - 1.6 * f.mobile + inbound * 2.2 + out * 2.48,
+          0.16 -
+            1.6 * f.mobile +
+            inbound * 2.2 +
+            out * 2.48 -
+            reveal * Math.max(0, distance * 0.131 - 1.6),
           0
         )
       );

@@ -2,6 +2,7 @@ import * as T from "three";
 import type { FlightInput } from "../controls";
 import { reel } from "./reel";
 import { finale } from "./finale";
+import { zoom } from "./zoom";
 import { alpine } from "./alpine";
 import { market } from "./finance";
 import { network } from "./under";
@@ -26,10 +27,12 @@ export function film(canvas: HTMLCanvasElement, heights: ArrayBuffer, paths: Int
   const A = target(),
     B = target();
   const peak = alpine(heights, B.texture);
+  const street = zoom(peak.clock.uniforms, B.texture);
   const tape = reel(r, innerWidth < innerHeight, handheld);
   const history = chronos(paths, tape, B.texture);
   const finish = finale(tape, handheld, heights, paths, history.computer);
-  const scenes = [peak, market(paths), network(), archive(), sea(), history, peak];
+  const globe = network();
+  const scenes = [peak, market(paths, globe), globe, archive(), sea(), history, peak];
   const quad = new T.Scene(),
     lens = new T.Camera();
   const post = {
@@ -62,7 +65,7 @@ export function film(canvas: HTMLCanvasElement, heights: ArrayBuffer, paths: Int
  void main(){
  vec2 uv=vUv,offset=uv-.5;
  float d=length(offset);
- float transition=(chapter<1.?.38:1.)*4.*crossfade*(1.-crossfade);
+ float transition=(chapter<1.?.38:chapter<2.?.47:1.)*4.*crossfade*(1.-crossfade);
  float p=smoothstep(.0,1.,crossfade+transition*(.27-.57*d));
  vec3 col=layer(uv,p);
  if(transition>.01||speed>.001){
@@ -171,9 +174,11 @@ export function film(canvas: HTMLCanvasElement, heights: ArrayBuffer, paths: Int
     common.uMobile.value = mob;
     const chapter = compress(progress);
     const pos = reduce ? Math.min(6, Math.floor(chapter + 0.4)) : chapter;
+    // The mountain and Munich share a single solar model during the descent.
+    if (pos < 0.85 || pos > 4.5 || input.door > 0) peak.clock.tick(time, pos);
     const i = clamp(Math.floor(pos), 0, 6),
       local = pos - i;
-    const mixValue = i === 0 ? ease(0.575, 0.655, local) : ease(0.458, 0.74, local);
+    let mixValue = i === 1 ? ease(0.458, 0.785, local) : ease(0.458, 0.74, local);
     const drawScene = (index: number, target: T.WebGLRenderTarget, override?: number) => {
       const f = override ?? (index === 6 ? pos - 1 : pos - index);
       common.uPlay.value = input.project === index ? input.play : 0;
@@ -216,8 +221,24 @@ export function film(canvas: HTMLCanvasElement, heights: ArrayBuffer, paths: Int
       }
     }
     if (input.door > 0.001 && i === 5) drawScene(0, B, 0);
-    if (i < 6 && (mixValue > 0.0001 || (i === 0 && local > 0.18))) drawScene(i + 1, B);
-    if (mixValue < 1) drawScene(i, A);
+    if (i === 0) {
+      const crossCity = ease(0.213, 0.244, pos),
+        crossDie = ease(0.804, 0.844, pos);
+      if (pos >= 0.665) drawScene(1, B, (pos - 1) * 2.1);
+      if (pos > 0.069 && pos < 0.844) {
+        common.uFlow.value = pos;
+        common.uPlay.value = 0;
+        street.camera.aspect = ar;
+        street.update({ p: pos, t: time, x, y, ar, aspect: ar, mobile: mob, speed, reduce });
+        r.setRenderTarget(pos < 0.244 ? B : A);
+        r.render(street.scene, street.camera);
+      }
+      if (pos < 0.244) drawScene(0, A, pos * 2.83);
+      mixValue = pos < 0.244 ? crossCity : crossDie;
+    } else {
+      if (i < 6 && mixValue > 0) drawScene(i + 1, B);
+      if (mixValue < 1) drawScene(i, A);
+    }
     post.tick.value = Math.floor(time * 15) * 0.177;
     post.speed.value = speed;
     post.chapter.value = pos;
@@ -230,7 +251,7 @@ export function film(canvas: HTMLCanvasElement, heights: ArrayBuffer, paths: Int
   // Compile one scene at a time between frames. Set the same render target
   // used by draw so Three reuses these programs during the first transition.
   async function warm() {
-    for (const entry of [...scenes.slice(1, -1), finish]) {
+    for (const entry of [street, ...scenes.slice(1, -1), finish]) {
       await new Promise<void>((resolve) => {
         if (window.requestIdleCallback)
           window.requestIdleCallback(() => resolve(), { timeout: 320 });

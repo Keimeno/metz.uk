@@ -24,7 +24,9 @@ Tab, and that a lost WebGL context leaves the full document.
 
 ## Deploy
 
-Cloudflare Workers, static assets only (`wrangler.jsonc`): Cloudflare serves `dist/` with the
+The Cloudflare Worker in `weather.mjs` serves only `/api/munich.json` ahead of the assets. It reads the [DWD München-Stadt hourly report](https://opendata.dwd.de/weather/weather_reports/poi/10865-BEOB.csv), caches observations for ten minutes and returns JSON `null` during outages. Local static builds use that same fallback. Run `npx wrangler dev` after building to exercise the live adapter. The browser computes Munich daylight and sidereal time even when offline.
+
+Cloudflare serves `dist/` with the
 security and cache headers of `public/_headers` (the build fills in the CSP's script hashes) and
 the redirects of `public/_redirects` (the renamed projects' old addresses). A route sends every
 request for `metz.uk` to the Worker; its `workers.dev` address answers too, with

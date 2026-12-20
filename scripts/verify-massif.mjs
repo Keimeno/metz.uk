@@ -1,7 +1,23 @@
 import { strict as assert } from "node:assert";
+import { observation } from "../weather.mjs";
 import { chromium, webkit } from "playwright";
 import { serveDist } from "./lib/serve-dist.mjs";
 import { readFileSync } from "node:fs";
+// Missing DWD fields must stay unknown. Never report stale weather as current.
+const report = `surface observations;Parameter description;dry_bulb_temperature_at_2_meter_above_ground;precipitation_amount_last_hour;cloud_cover_total
+10865;Unit;Grad C;mm;%
+Datum;Uhrzeit (UTC)
+20.12.26;16:00;5,5;0,4;---
+`;
+const observed = Date.UTC(2026, 11, 20, 16);
+assert.equal(observation(report, observed).temperature, 5.5);
+assert.equal(observation(report, observed).clouds, null);
+assert.equal(observation(report, observed).rain, 0.4);
+assert.equal(observation(report, observed + 4 * 3600000), null);
+assert.equal(observation(report.replace("10865", "00000"), observed), null);
+assert.equal(observation(report.replace("5,5", "---"), observed), null);
+assert.equal(observation("bad gateway"), null);
+assert.equal(readFileSync("public/media/massif/stars.bin").length, 8404 * 6);
 const safari = !!process.env.WEBKIT;
 const local = process.env.LIVE
   ? null
@@ -68,14 +84,15 @@ async function jump(page, p) {
     (v) =>
       scrollTo(
         0,
-        ((document.documentElement.scrollHeight - innerHeight) * v) /
+        ((document.documentElement.scrollHeight - innerHeight) *
+          (v + Math.min(v, 1) * (Number(document.querySelector(".distance").dataset.intro) - 1))) /
           Number(document.querySelector(".distance").style.getPropertyValue("--length"))
       ),
     p
   );
   await page.waitForFunction(
     (n) => document.querySelector("#chapters [aria-current]")?.dataset.go === String(n),
-    p >= 9 ? p : Math.min(Math.floor(p + 0.4), 5)
+    p >= 9 ? p : p < 0.856 ? 0 : Math.min(Math.floor(p + 0.4), 5)
   );
 }
 try {
@@ -93,6 +110,14 @@ try {
   expectOk(gl || safari, "Chrome failed to launch WebGL");
   console.log(safari ? "WebKit" : "Chrome", address, gl ? "WebGL" : "fallback");
   assert.equal(await page.locator("audio").count(), 0);
+  if (gl) {
+    await page.click("#skyClock");
+    await page.keyboard.press("Home");
+    assert.equal(await page.inputValue("#solarTime"), "-720");
+    await page.click("#dayTrack button");
+    assert.equal(await page.inputValue("#solarTime"), "0");
+    assert.equal(await page.isVisible("#skyClock"), true);
+  }
   await page.click(".down");
   await page.waitForSelector('.project[data-id="zenarios"]:not([inert])');
   await page.click('.project[data-id="zenarios"] a');
@@ -205,6 +230,13 @@ try {
     await page.waitForSelector('#source[data-file="alpine"]:not([inert])');
     assert.match(await page.textContent("#source pre"), /contour/);
     await page.keyboard.press("Escape");
+    await jump(page, 0.75);
+    await page.evaluate(() => document.activeElement?.blur());
+    await page.keyboard.down("Space");
+    await page.waitForSelector('#source[data-file="zoom"]:not([inert])');
+    assert.match(await page.textContent("#source pre"), /conductor/);
+    await page.keyboard.up("Space");
+    await page.waitForSelector("#source[inert]", { state: "attached" });
     for (let n = 1; n <= 4; n++) {
       await jump(page, n);
       await page.click('[data-play="' + n + '"]');

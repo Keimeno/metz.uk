@@ -409,7 +409,14 @@ export function controls(screen: HTMLElement, go: (n: number) => void, home: () 
       if (!ready) return;
       if (active && Math.abs(raw - active) > 0.25) close(false);
       const scene = compress(raw),
-        n = scene > 5.22 ? 6 : Math.floor(scene + 0.4);
+        n =
+          scene > 0.64 && scene < 0.84
+            ? 7
+            : scene < 0.84
+              ? 0
+              : scene > 5.22
+                ? 6
+                : Math.floor(scene + 0.4);
       if (pinned || held || touch || input.inspect > 0.001) {
         showSource(n);
         if (time - stamp > 0.095 || stamp < 0) {

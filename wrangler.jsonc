@@ -1,10 +1,13 @@
-// Cloudflare Workers, static assets only: dist/ as built by `npm run build`. Deploy from a full clone
+// Cloudflare Workers, static portfolio and a cached DWD weather endpoint. dist/ as built by `npm run build`. Deploy from a full clone
 // (the build dates the pages from git, or from data/page-dates.json without it):
 //   npm run build && npm run verify && npx wrangler deploy
 {
   "name": "metz-uk",
   "compatibility_date": "2026-10-01",
+  "main": "./weather.mjs",
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/munich.json"],
     "directory": "./dist",
     // A miss gets the nearest 404.html with status 404: dist/de/404.html under /de/, else dist/404.html.
     "not_found_handling": "404-page",

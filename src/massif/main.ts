@@ -20,7 +20,12 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const names = ["home", ...projects.map((p) => p.id), "timeline", "end"];
 const story = $("#timeline"),
   renderTime = createTimeline();
-$(".distance").style.setProperty("--length", String(end));
+// Give the continuous camera move extra room for touch scrolling.
+const intro = reduced.matches ? 1 : 2.25;
+const length = end + intro - 1;
+const offsetOf = (pos: number) => (pos < 1 ? pos * intro : pos + intro - 1) / length;
+$(".distance").style.setProperty("--length", String(length));
+$(".distance").dataset.intro = String(intro);
 const grip = $(".track div");
 const dialog = $<HTMLDialogElement>("#reading");
 const down = $(".down"),
@@ -102,7 +107,10 @@ function measure() {
 }
 measure();
 const horizon = () => range;
-const progress = () => clamp(scrollY / horizon()) * end;
+const progress = () => {
+  const pos = clamp(scrollY / horizon()) * length;
+  return pos < intro ? pos / intro : pos - intro + 1;
+};
 function go(n: number) {
   const to = clamp(n, 0, end),
     from = progress(),
@@ -117,7 +125,7 @@ function go(n: number) {
     (inTimeline && delta > stride * 1.6);
   if (motion || reduced.matches || !view || delta < 0.09) {
     current = to;
-    scrollTo({ top: (horizon() * to) / end, behavior: "instant" });
+    scrollTo({ top: horizon() * offsetOf(to), behavior: "instant" });
   } else
     trip = {
       start: performance.now(),
@@ -126,9 +134,11 @@ function go(n: number) {
           ? 4800
           : distant
             ? 420
-            : delta < 0.9
-              ? 410 + delta * 260
-              : 1250 + delta * 350,
+            : from <= 1.002 && to <= 1
+              ? Math.max(850, delta * 8000)
+              : delta < 0.9
+                ? 410 + delta * 260
+                : 1250 + delta * 350,
       from,
       to,
       distant,
@@ -152,7 +162,7 @@ function setFrame(el: HTMLElement, opacity: number, offset: number) {
 }
 function overlay(raw: number) {
   const p = compress(raw);
-  const index = clamp(Math.floor(p + 0.4), 0, 6);
+  const index = !motion && p < 0.856 ? 0 : clamp(Math.floor(p + 0.4), 0, 6);
   const d = p - index;
   if (lastChapter !== index) {
     marks.forEach((b, i) =>
@@ -187,8 +197,12 @@ function overlay(raw: number) {
   for (let j = 0; j < 6; j++) {
     const local = episode - (j === 5 ? 6 : j);
     const alpha =
-      ease(j === 5 ? -0.145 : j === 1 ? -0.325 : -0.37, j === 5 ? -0.022 : -0.135, local) *
-      (1 - ease(j ? 0.132 : 0.015, j ? 0.249 : 0.235, local));
+      ease(
+        j === 5 ? -0.145 : j === 1 ? -0.16 : -0.37,
+        j === 5 ? -0.022 : j === 1 ? -0.042 : -0.135,
+        local
+      ) *
+      (1 - ease(j ? 0.132 : 0.01, j ? 0.249 : 0.095, local));
     setFrame(frames[j], alpha, clamp(-local, -0.45, 0.55) * 110);
     if (j && j <= 4) {
       const a = motion ? 0 : ease(0.249, 0.362, local) * (1 - ease(0.45, 0.59, local));
@@ -215,26 +229,30 @@ function overlay(raw: number) {
       }
     }
   }
-  const reveal = motion ? 0 : ease(0.303, 0.357, d) * (1 - ease(0.45, 0.512, d));
+  const reveal = motion || !index ? 0 : ease(0.303, 0.357, d) * (1 - ease(0.45, 0.512, d));
   plate.style.opacity = String(reveal);
   plate.dataset.scene = String(index);
-  grip.style.transform = "scaleX(" + raw / end + ")";
+  grip.style.transform = "scaleX(" + offsetOf(raw) + ")";
   const strength =
     index === 5
       ? 0
       : motion
         ? 1
-        : ease(index === 6 ? -0.12 : -0.27, index === 6 ? -0.012 : -0.112, d) *
-          (1 - ease(0.128, 0.244, d));
+        : index === 0
+          ? 1 - ease(0.02, 0.087, d)
+          : index === 1 && d < 0
+            ? ease(-0.135, -0.045, d)
+            : ease(index === 6 ? -0.12 : -0.27, index === 6 ? -0.012 : -0.112, d) *
+              (1 - ease(0.128, 0.244, d));
   down.style.opacity = String(strength);
   down.inert = strength < 0.4;
   $("#shade").style.setProperty(
     "--project",
-    String(ease(0.62, 0.95, p) * (1 - ease(4.5, 4.87, p)))
+    String((motion ? +!!index : ease(0.83, 0.976, p)) * (1 - ease(4.5, 4.87, p)))
   );
   $("#shade").style.setProperty(
     "--stat",
-    String(motion || index >= 5 ? 0 : ease(0.22, 0.32, d) * (1 - ease(0.45, 0.6, d)))
+    String(motion || !index || index >= 5 ? 0 : ease(0.22, 0.32, d) * (1 - ease(0.45, 0.6, d)))
   );
 }
 let slow = 0,
@@ -257,11 +275,17 @@ function loop(ts: number) {
       if (t >= 0.3 && Math.abs(current - to) > 0.001) {
         current = to;
         if (trip.reenter) deck.enter();
-        scrollTo({ top: (horizon() * to) / end, behavior: "instant" });
+        scrollTo({ top: horizon() * offsetOf(to), behavior: "instant" });
       }
     } else
       scrollTo({
-        top: (horizon() * (from + ease(0, 1, t) * (to - from))) / end,
+        top:
+          horizon() *
+          offsetOf(
+            from +
+              (from <= 1.002 && to <= 1 ? 0.55 * t + 0.45 * ease(0, 1, t) : ease(0, 1, t)) *
+                (to - from)
+          ),
         behavior: "instant",
       });
     if (t === 1) interrupt();
@@ -270,7 +294,9 @@ function loop(ts: number) {
     dif = target - current;
   const follow = motion || Math.abs(dif) < 0.00015 ? 1 : 1 - Math.exp(-dt * (trip ? 13 : 9.75));
   // Ease abrupt momentum-scroll events without interfering with native touch.
-  const limit = 2.28 * dt + Math.max(0, Math.abs(dif) - 0.52) * follow;
+  const touring = current < 1 && target <= 1.1;
+  const limit =
+    (touring ? 0.75 : 2.28) * dt + Math.max(0, Math.abs(dif) - (touring ? 0.34 : 0.52)) * follow;
   const advance = motion ? dif : clamp(dif * follow, -limit, limit);
   velocity = motion
     ? 0
@@ -313,7 +339,7 @@ window.addEventListener("resize", () => {
   measure();
   if (Math.abs(range - before) > 1) {
     if (dialog.open) from = (from * range) / before;
-    else scrollTo({ top: (range * current) / end, behavior: "instant" });
+    else scrollTo({ top: range * offsetOf(current), behavior: "instant" });
   }
   if (!motion) view?.resize(ratio);
   lastChapter = -1;

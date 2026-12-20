@@ -1,4 +1,5 @@
 import * as T from "three";
+import { skyClock, atmosphere, firmament } from "./sky";
 import { kernels } from "../kernels";
 import {
   common,
@@ -14,14 +15,42 @@ import {
   type Frame,
 } from "./base";
 
-const air = `
+const air =
+  atmosphere +
+  `
 varying vec3 wp;
 uniform vec3 sun;
-uniform float dusk;
+uniform float dusk,ending;
+float night(){return (1.-light)*(1.-ending);}
+vec3 nocturne(vec3 d,float cloud){
+ float horizon=exp(-max(.0,d.y)*6.7);
+ float blue=exp(-abs(solar.y+.092)*11.);
+ vec3 sky=mix(vec3(.012,.029,.081),vec3(.132,.223,.326),horizon);
+ sky+=vec3(.11,.18,.38)*blue*(.25+.75*horizon);
+ vec2 p=d.xy+vec2(.11,.0);
+ float glow=bell((p.x-.37)*3.1)*horizon;
+ sky+=vec3(.47,.153,.045)*(glow+.23*horizon)*(.76+climate.x*.46);
+ float cirrus=smoothstep(.35-climate.x*.17,.76,cloud);
+ sky=mix(sky,vec3(.039,.063,.133)+horizon*vec3(.18,.18,.204),cirrus*(.18+.65*climate.x));
+ sky+=vec3(.24,.26,.4)*cirrus*cirrus*(.44+glow*1.35);
+ // An occasional streak, more frequent around the annual shower peaks.
+ for(int i=0;i<3;i++){
+   float slot=uTime/(34.-shower*26.)+float(i)*.359+.008;
+   float epoch=floor(slot)+float(i)*43.;
+   float t=fract(slot)*(38.-shower*28.);
+   vec2 c=vec2((hash21(vec2(epoch,32.))-.5)*.81,.145+hash21(vec2(19.,epoch))*.22);
+   vec2 v=d.xy-c-vec2(.25,-.162)*t;
+   float x=dot(v,vec2(.84,-.544));
+   float y=dot(v,vec2(.544,.84));
+   float trail=exp(-abs(y)*1600.)*exp(-abs(x)*31.)*step(x,.001);
+   sky+=vec3(.74,.82,1.)*trail*(1.-smoothstep(.38,.82,t))*smoothstep(.01,.12,t)*(1.-climate.x);
+ }
+ return sky;
+}
 vec3 sky(vec3 d){
  float y=max(.0,d.y);
  vec2 p=d.xy*vec2(4.,4.7)/(max(.005,y)+.41);
- p+=vec2(.014*uTime,170.);
+ p+=vec2((.008+.015*climate.w)*uTime,170.);
  p+=vec2(.4,.45)*fbm(p*1.67);
  float grey=fbm(p*vec2(.73,2.)+13.);
  float cloud=fbm(p*vec2(1.3,3.8)+grey*1.72);
@@ -37,6 +66,13 @@ vec3 sky(vec3 d){
  col+=vec3(1.,.61,.3)*exp(-dist*6.)*.42;
  col+=vec3(1.,.89,.63)*exp(-dist*24.)*.78;
  col+=vec3(1.,.8,.5)*(1.-smoothstep(.015,.017,dist));
+ float over=climate.x*(1.-ending);
+ float noon=smoothstep(.04,.62,solar.y)*(1.-ending)*(1.-over);
+ vec3 blueSky=mix(vec3(.92,.878,.773),vec3(.124,.377,.619),smoothstep(-.088,.52,y));
+ float cumulus=smoothstep(.53,.765,grey*.31+cloud*.49+streak*.24);
+ col=mix(col,mix(blueSky,vec3(.931,.954,1.),cumulus),noon*.86);
+ col=mix(col,vec3(.64,.724,.792)*(.46+.78*cloud)*(.76+.3*exp(-y*3.)),over*.74);
+ col=mix(col,nocturne(d,cloud),night());
  return max(vec3(0.),col);
 }
 vec3 fog(vec3 col,vec3 w){
@@ -51,20 +87,20 @@ vec3 fog(vec3 col,vec3 w){
  vec3 air=mix(vec3(.285,.384,.489),haze,illum);
  col=mix(air,col,g);
  // Fine moving veils inside the valleys. Sample the segment between rock and eye.
- float s=.46+hash21(gl_FragCoord.xy)*.106,v=0.,light=0.;
+ float s=.46+hash21(gl_FragCoord.xy)*.106,v=0.,veil=0.;
  for(int k=0;k<12;k++){
  float t=1.-(float(k)+s)*.08333;
  vec3 q=cameraPosition+d*(t*min(len,19.));
- vec2 uv=vec2(q.x*.68+q.z*.38,q.z*.42+q.y*2.7)+vec2(.037*uTime,0.);
+ vec2 uv=vec2(q.x*.68+q.z*.38,q.z*.42+q.y*2.7)+vec2((.02+.025*climate.w)*uTime,0.);
  float cloud=noise(uv)*.52+noise(uv*2.7+.05*q.xy)*.27+noise(uv*6.)*.14+noise(uv*19.)*.07;
  float density=bell((q.y-1.82-cloud*.95)/.4)*smoothstep(.31,.77,cloud);
  float cover=bell((q.y-3.18-.6*cloud)/.18)*smoothstep(.42,.82,cloud);
  v+=density*.097+cover*.091;
- light+=cover;
+ veil+=cover;
  }
  vec3 mist=mix(vec3(.22,.31,.4),haze,.29+illum*.45);
- mist+=light*.03;
- col=mix(col,mist,1.-exp(-v*min(len,16.)*.68));
+ mist+=veil*.03;
+ col=mix(col,mist,1.-exp(-v*min(len,16.)*(.46+.76*climate.y)));
  // Wind-blown vapour on the nearer ridge
  if(len>2.&&w.y<4.29){
  vec3 a=cameraPosition+min(len,4.45)*d;
@@ -144,10 +180,10 @@ function terrain(data: ArrayBuffer, uniforms: object) {
  float fault=fbm(uv*vec2(.84,1.72));
  float rock=fbm(uv*vec2(3.2,2.)+4.*fault);
  n=normalize(n+vec3(fault-.47,(rock-.55)*1.2,fault-rock)*.55);
- vec3 L=normalize(vec3(.78,.32,-.626));
+ vec3 L=normalize(mix(vec3(.78,.32,-.626),vec3(solar.x,max(.26,solar.y),solar.z),.66*light*(1.-ending)));
  float direct=max(0.,dot(n,L));
  float shadow=ao.x;
- float ice=smoothstep(.375,.68,n.y+(smoothstep(2.15,3.77,wp.y)-.68)*.78+(.50-fault)*.87+.28*(rock-.38));
+ float ice=smoothstep(.375,.68,n.y+(smoothstep(2.15,3.77,wp.y)-.68)*.78+(.50-fault)*.87+.28*(rock-.38)+(climate.z-.4)*.36);
  float strata=smoothstep(-.5,.9,cos((wp.y+wp.z*.32+fault*.055)*223.+rock*3.));
  vec3 stone=vec3(.28,.276,.286)*(.45+.57*fault+rock*.39+.13*strata);
  vec3 col=mix(stone,vec3(.87,.914,.98)*(.73+.52*rock),ice);
@@ -157,6 +193,7 @@ function terrain(data: ArrayBuffer, uniforms: object) {
  col+=vec3(.025,.037,.053)*sc;
  col*=1.-.33*smoothstep(2.2,4.2,wp.y)*bell(wp.x*.54);
  col=fog(col,wp);
+ col=mix(col,col*vec3(.188,.297,.49)+vec3(.015,.029,.065)+ice*vec3(.038,.063,.097)*sc,night());
  if(uInspect>.001){
    float edge=contour(wp.y);
    vec2 lines=wp.xz*4.;
@@ -222,6 +259,11 @@ function emblem(uniforms: object) {
  float lamps=step(.97,rnd)*smoothstep(.38,.4,abs(fract(xy.x*145.)-.5))*bell((row-.035)*72.);
  color+=vec3(1.,.197,.02)*(side*lines*(.36+.56*facing)+lamps);
  color=fog(color,wp);
+ float neon=bell((p.z-.299)*87.)+.35*bell((p.z-.271)*13.);
+ vec3 metal=base*vec3(.58,.85,1.42)+vec3(.018,.035,.067)+rim*.51;
+ metal=mix(metal,wall*vec3(.88,.68,.71)+copper*(.11+neon*.88),side);
+ metal+=.33*copper*lamps;
+ color=mix(color,metal,night());
  color=mix(color,vec3(.012,.024,.044)+vec3(.18,.67,.95)*(seam+join+side*.24)+copper*lines,uInspect);
  gl_FragColor=vec4(color,1.);
  }`,
@@ -268,8 +310,11 @@ function emblem(uniforms: object) {
 
 export function alpine(data: ArrayBuffer, through: T.Texture) {
   const { scene, camera } = world();
+  const clock = skyClock();
   const uniforms = {
     ...common,
+    ...clock.uniforms,
+    ending: { value: 0 },
     sun: { value: vec(0.327, 0.041, -1).normalize() },
     dusk: { value: 0 },
   };
@@ -309,7 +354,9 @@ export function alpine(data: ArrayBuffer, through: T.Texture) {
   sky.renderOrder = -200;
   const crest = emblem(uniforms),
     rock = terrain(data, uniforms);
-  scene.add(sky, rock, crest, flight());
+  const birds = flight();
+  const weather = firmament(scene, clock.uniforms);
+  scene.add(sky, rock, crest, birds);
   crest.add(portal);
   const samples = new T.Points(
     new T.BufferGeometry().setAttribute("position", rock.geometry.getAttribute("position")),
@@ -334,16 +381,21 @@ export function alpine(data: ArrayBuffer, through: T.Texture) {
   return {
     scene,
     camera,
+    clock,
     update(f: Frame) {
       const end = f.p > 3;
+      uniforms.ending.value = end ? 1 : 0;
+      weather(end, f.p);
+      birds.visible = end || clock.uniforms.light.value > 0.12;
       samples.visible = common.uInspect.value > 0.001;
       const fly = end ? 0 : ease(-0.02, 0.91, f.p);
       portalUniforms.amount.value = end ? 0 : ease(0.19, 0.46, f.p);
       portal.visible = portalUniforms.amount.value > 0.0001;
       crest.visible = !end;
-      uniforms.dusk.value = end ? 0.93 : 0.14;
+      uniforms.dusk.value = end ? 0.93 : 1 - ease(0.0, 0.32, clock.uniforms.solar.value.y);
       const mob = f.mobile;
-      uniforms.sun.value.set(0.327 - (end ? 0 : mob * 0.141), 0.041, -1).normalize();
+      if (end) uniforms.sun.value.set(0.327, 0.041, -1).normalize();
+      else uniforms.sun.value.copy(clock.uniforms.solar.value).normalize();
       const travel = fly * 8.15;
       const sway = sin(f.t * 0.113) * 0.087 + f.x * 0.12;
       camera.fov = mix(43, 57, mob);

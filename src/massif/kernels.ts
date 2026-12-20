@@ -44,6 +44,12 @@ export const kernels = [
     mark * distanceToEye, z
   );
 }`,
+  `float conductor(float distanceIn,
+                float lane, float t) {
+  float phase = distanceIn * 2.2;
+  float wave = fract(phase + lane + t);
+  return exp(-wave * 6.0);
+}`,
 ];
 export const sources = [
   ["Zugspitze", "Elevation contours", "alpine", "fragment"],
@@ -53,4 +59,5 @@ export const sources = [
   ["Apnoe", "Light absorption", "sea", "fragment"],
   ["Timeline", "Surface interpolation", "chronos", "vertex"],
   ["Massif", "Perspective alignment", "finale", "vertex"],
+  ["Munich", "Copper traces", "zoom", "fragment"],
 ];
