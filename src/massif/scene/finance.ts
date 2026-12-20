@@ -1,0 +1,143 @@
+import * as T from "three";
+import {
+  world,
+  backdrop,
+  geometry,
+  particleMaterial,
+  motes,
+  rng,
+  ease,
+  mix,
+  sin,
+  vec,
+  type Frame,
+} from "./base";
+// Each luminous filament is a single household trajectory. Longitudinal position
+// follows time, and the coordinate perpendicular to the current follows wealth.
+const field = `
+varying vec3 tone;
+varying float energy;
+vec3 projectPath(vec3 a,vec3 b){
+ float t=a.x;
+ float depth=b.x;
+ float k=b.y;
+ float amp=smoothstep(.04,.55,t);
+ float spread=1.2+amp*1.6;
+ float x=(t-.52)*32.;
+ float ridge=sin(9.2*t-.32)*2.+cos(12.1*t)*.48;
+ float twist=5.*t+1.6+.17*sin(uTime*.26);
+ float z=depth*4.85+1.8*cos(t*6.+1.4);
+ float y=ridge+2.7*(t-.5)+.2;
+ y+=sin(depth*3.1+t*7.5+uTime*.19)*1.62+sin(z*1.37+t*11.54)*.28;
+ y+=depth*1.65*cos(twist);
+ float height=a.y*spread*.46;
+ y+=height+.34*(k-.5);
+ x+=sin(twist)*depth*1.14;
+ y+=sin(uTime*.6+k*2.4+t*8.)*.25;
+ return vec3(x,y,z);
+}
+`;
+export function market(net: Int32Array) {
+  const { scene, camera } = world(47);
+  const r = rng(5841);
+  backdrop(
+    scene,
+    `
+ void main(){vec2 p=vUv;float g=fbm(vec2(p.x*3.+uTime*.01,p.y*4.));
+ float light=exp(-length((p-vec2(.72,.58))*vec2(2.,2.8)));
+ vec3 haze=vec3(.39,.149,.063)*light*(g+.2)+vec3(.024,.031,.048)*(g+.5);
+ gl_FragColor=vec4(haze,1.);}`
+  );
+  const pos: number[] = [],
+    meta: number[] = [],
+    indices: number[] = [],
+    particles: number[] = [],
+    infos: number[] = [];
+  const medians = [];
+  for (let j = 0; j <= 54; j++) {
+    const sorted = Array.from({ length: 1000 }, (_, i) => net[i * 56 + j]).sort((a, b) => a - b);
+    medians.push(Math.asinh(sorted[500] / 230000));
+  }
+  for (let i = 0; i < 1000; i++) {
+    const lane = r() * 2 - 1,
+      shine = r(),
+      e = net[i * 56 + 55] === -1 ? 1 : -1;
+    for (let j = 0; j < 55; j++) {
+      const t = j / 54,
+        y = (Math.asinh(net[i * 56 + j] / 230000) - medians[j]) * 0.67;
+      const index = pos.length / 3;
+      const absolute = 0.18 + 0.102 * Math.asinh(net[i * 56 + j] / 120000);
+      pos.push(t, y, absolute);
+      meta.push(lane, shine, e);
+      if (j > 0) indices.push(index - 1, index);
+      if (r() < 0.37) {
+        particles.push(t, y, absolute);
+        infos.push(lane, shine, e);
+      }
+    }
+  }
+  const g = geometry(pos, { meta: [3, meta] });
+  g.setIndex(indices);
+  const vs =
+    field +
+    `
+ attribute vec3 meta;
+ void main(){
+ vec3 loc=projectPath(position,meta);
+ vec4 v=modelViewMatrix*vec4(loc,1.);
+ float focus=resolveData(.026*meta.y);
+ gl_Position=diagram(position.xz,projectionMatrix*v,focus);
+ float k=meta.y;
+ float mask=sin(19.*meta.x+6.6*position.x+uTime*.32);
+ tone=mix(vec3(.82,.114,.025),vec3(1.,.61,.248),smoothstep(-.86,.75,mask));
+ tone=mix(tone,vec3(.96,.887,.681),smoothstep(.885,1.,k));
+ if(meta.z<0.)tone=vec3(1.,.047,.015);
+ float pulse=fract(position.x*.83-uTime*.124+k*14.);
+ energy=(.058+pow(k,12.)*.66+.19*pow(mask*.5+.5,4.))*(.36+.83*smoothstep(-3.,9.,v.z+15.));
+ energy+=.89*smoothstep(.904,1.,pulse)*step(.62,k);
+ energy*=smoothstep(.4,2.,-v.z)*(1.-smoothstep(18.,31.,-v.z));
+ vec3 resolved=meta.z<0.?vec3(1.,.112,.045):vec3(1.,.57,.24);
+ tone=mix(tone,resolved,focus);
+ float intensity=meta.z<0.?.72:.041+pow(k,10.)*.048;
+ energy=mix(energy,intensity,focus);
+ `;
+  const lines = new T.LineSegments(
+    g,
+    particleMaterial(vs + `}`, field + `void main(){gl_FragColor=vec4(tone,energy);}`)
+  );
+  lines.frustumCulled = false;
+  scene.add(lines);
+  const particlesMesh = new T.Points(
+    geometry(particles, { meta: [3, infos] }),
+    particleMaterial(
+      vs +
+        `
+ gl_PointSize=clamp((.015+k*.034)*uRes.y/max(1.,-v.z),1.,21.);
+ energy*=.35+1.4*smoothstep(.79,1.,pulse);
+ gl_PointSize=mix(gl_PointSize,2.,focus);
+ energy*=1.-.6*focus;
+ }`,
+      field +
+        `
+ void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(tone,(1.-smoothstep(.04,.48,d))*energy);}`
+    )
+  );
+  particlesMesh.frustumCulled = false;
+  scene.add(particlesMesh);
+  motes(scene, 3600, 36, "#ffb777", 0.93);
+  return {
+    scene,
+    camera,
+    update(f: Frame) {
+      const inbound = 1 - ease(-0.46, 0.07, f.p),
+        out = ease(0.04, 0.74, f.p);
+      camera.position.set(
+        mix(-3.2, 6.6, out) + inbound * 2.9 + f.x * 0.48,
+        2.0 + f.y * 0.51 + sin(f.t * 0.28) * 0.41 - 4.9 * out - inbound * 2.2,
+        15.8 - out * 15.8 - 11.4 * inbound + f.mobile * 2.8
+      );
+      camera.lookAt(vec(1 + out * 13, -0.73 + out * 2 - inbound * 1.2 - f.mobile * 1.5, 0));
+      camera.rotateZ(0.42 + inbound * 0.57 - out * 0.76 + sin(f.t * 0.11) * 0.05);
+    },
+  };
+}

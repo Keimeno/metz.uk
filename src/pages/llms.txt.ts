@@ -46,7 +46,7 @@ export const GET: APIRoute = async ({ site }) => {
       "home",
       "Home",
       "Startseite",
-      "the thread, an interactive tour of four projects in WebGL, with a plain HTML version."
+      "a WebGL flight through the Alps and four software projects, with a reduced-motion view."
     ),
     both("about", "About Constantin Metz", "Über mich", "who he is, in short."),
     both(

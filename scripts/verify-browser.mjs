@@ -22,18 +22,10 @@
 // Usage: npm run build && node scripts/verify-browser.mjs   (CHROME=/path/to/chrome to choose)
 
 import { spawn, spawnSync } from "node:child_process";
-import {
-  createReadStream,
-  existsSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-} from "node:fs";
-import { createServer } from "node:http";
+import { existsSync, mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
+import { serveDist } from "./lib/serve-dist.mjs";
 import { tmpdir } from "node:os";
-import { extname, join, relative } from "node:path";
+import { join, relative } from "node:path";
 
 const DIST = process.env.DIST ?? new URL("../dist/", import.meta.url).pathname;
 const PHONES = [
@@ -43,68 +35,15 @@ const PHONES = [
 const DESKTOP = { width: 1440, height: 900, deviceScaleFactor: 1 };
 /** Google's smartphone renderer, before it grows the viewport to the page. */
 const GOOGLEBOT = { width: 412, height: 732, deviceScaleFactor: 1 };
-const HOMES = ["/", "/de/"];
+// The English flight has its own Playwright tests in verify-massif.mjs.
+const THREAD_PAGES = ["/de/"];
 
 const problems = [];
 const fail = (where, msg) => problems.push(`${where}: ${msg}`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ── A static server shaped like Cloudflare's asset handling ─────────────────────────────────
-const TYPES = {
-  ".html": "text/html; charset=utf-8",
-  ".css": "text/css",
-  ".js": "text/javascript",
-  ".mjs": "text/javascript",
-  ".json": "application/json",
-  ".xml": "application/xml",
-  ".txt": "text/plain; charset=utf-8",
-  ".svg": "image/svg+xml",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".webp": "image/webp",
-  ".avif": "image/avif",
-  ".ico": "image/x-icon",
-  ".woff2": "font/woff2",
-  ".webmanifest": "application/manifest+json",
-};
-/** The headers of the `/*` rule in _headers, minus the HTTPS upgrade (this server is plain HTTP). */
-const siteHeaders = (() => {
-  const file = join(DIST, "_headers");
-  if (!existsSync(file)) return {};
-  const block =
-    readFileSync(file, "utf8")
-      .split(/^\/\*\s*$/m)[1]
-      ?.split(/^\S/m)[0] ?? "";
-  return Object.fromEntries(
-    [...block.matchAll(/^\s+([\w-]+):\s*(.+)$/gm)].map(([, k, v]) => [
-      k,
-      k === "Content-Security-Policy" ? v.replace(/;\s*upgrade-insecure-requests/, "") : v,
-    ])
-  );
-})();
-const isFile = (p) => existsSync(p) && statSync(p).isFile();
-const server = createServer((req, res) => {
-  const url = new URL(req.url, "http://localhost");
-  const path = decodeURIComponent(url.pathname);
-  let file = join(DIST, path);
-  if (!file.startsWith(DIST)) return res.writeHead(400).end();
-  if (!path.endsWith("/") && !extname(path) && isFile(join(file, "index.html"))) {
-    return res.writeHead(308, { location: `${path}/${url.search}` }).end();
-  }
-  if (path.endsWith("/")) file = join(file, "index.html");
-  let status = 200;
-  if (!isFile(file)) {
-    status = 404;
-    file = path.startsWith("/de/") ? join(DIST, "de/404.html") : join(DIST, "404.html");
-  }
-  res.writeHead(status, {
-    "content-type": TYPES[extname(file)] ?? "application/octet-stream",
-    ...siteHeaders,
-  });
-  createReadStream(file).pipe(res);
-});
-await new Promise((r) => server.listen(0, "127.0.0.1", r));
-const ORIGIN = `http://127.0.0.1:${server.address().port}`;
+const { server, ORIGIN } = await serveDist(DIST);
 
 // ── Headless Chrome ─────────────────────────────────────────────────────────────────────────
 const which = (cmd) => spawnSync("which", [cmd], { encoding: "utf8" }).stdout.trim();
@@ -318,9 +257,9 @@ const OVERFLOW = `(() => {
 let overflowChecks = 0;
 for (const phone of PHONES) {
   await viewport(phone, true);
-  for (const path of [...pagePaths, ...HOMES.map((h) => `${h}?nothread`)]) {
+  for (const path of [...pagePaths, ...THREAD_PAGES.map((h) => `${h}?nothread`)]) {
     await open(path);
-    if (HOMES.includes(path)) await threadReady();
+    if (THREAD_PAGES.includes(path)) await threadReady();
     const o = await evaluate(OVERFLOW);
     overflowChecks++;
     if (o)
@@ -335,7 +274,7 @@ for (const phone of PHONES) {
 // Google's renderer loads a page at phone size, then grows the viewport once to the page's height
 // (up to about 12,000 px) and screenshots the top. The name has to stay on the first screen.
 const tallViewport = [];
-for (const home of HOMES) {
+for (const home of ["/", ...THREAD_PAGES]) {
   await viewport(GOOGLEBOT, true);
   await open(home);
   const grown = Math.min(await evaluate("document.documentElement.scrollHeight"), 12140);
@@ -362,7 +301,7 @@ const guideBox = () =>
 })()`);
 for (const view of [DESKTOP, PHONES[0]]) {
   await viewport(view, view !== DESKTOP);
-  await open(view === DESKTOP ? "/" : "/de/");
+  await open("/de/");
   const before = await guideBox();
   if (!before || before.opacity !== "1" || before.box[2] < view.width / 2)
     fail(here, "name missing before the animation loads");
@@ -381,11 +320,11 @@ let emailLinks = 0;
 const exposed = () =>
   evaluate(`document.documentElement.outerHTML.includes("${ADDRESS}") ||
   !!document.querySelector('a[href^="mailto:"]')`);
-for (const path of ["/", "/de/", "/about/", "/imprint/", "/de/impressum/", "/privacy/"]) {
+for (const path of ["/de/", "/about/", "/imprint/", "/de/impressum/", "/privacy/"]) {
   const mobile = path.startsWith("/de/");
   await viewport(mobile ? PHONES[0] : DESKTOP, mobile);
   await open(path);
-  if (HOMES.includes(path)) await threadReady();
+  if (THREAD_PAGES.includes(path)) await threadReady();
 
   // Capture the detached link before the OS can open a mail app. Ordinary links still work.
   const links = await evaluate(`(() => {
@@ -425,7 +364,7 @@ for (const path of ["/", "/de/", "/about/", "/imprint/", "/de/impressum/", "/pri
   if (mobile) {
     await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
     await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  } else if (path === "/") {
+  } else if (path === "/about/") {
     await key("Enter", "Enter", 13);
   } else {
     for (const type of ["mousePressed", "mouseReleased"])
@@ -446,7 +385,7 @@ const PRESS_PAGES = ["/", "/de/", "/about/", "/work/", "/work/stet/", "/writing/
 let pressed = 0;
 let sweeps = 0;
 await viewport(PHONES[0], true);
-for (const home of HOMES) {
+for (const home of THREAD_PAGES) {
   await open(home);
   await threadReady();
   const height = await evaluate("document.documentElement.scrollHeight");
@@ -483,7 +422,7 @@ for (const home of HOMES) {
 }
 for (const path of PRESS_PAGES) {
   await open(path);
-  if (HOMES.includes(path)) await threadReady();
+  if (THREAD_PAGES.includes(path)) await threadReady();
   const count = await evaluate(`document.querySelectorAll(${JSON.stringify(PRESSABLE)}).length`);
   for (let i = 0; i < count; i++) {
     const r = await evaluate(`(() => {
@@ -537,12 +476,12 @@ const settledScene = (id) =>
   );
 
 for (const [view, home, bookmark] of [
-  [DESKTOP, "/", "zenarios"],
+  [DESKTOP, "/de/", "zenarios"],
   [PHONES[1], "/de/", "signals"],
 ]) {
   const mobile = view !== DESKTOP;
   await viewport(view, mobile);
-  await open(home + "#" + bookmark);
+  await open(home + "?view=" + (mobile ? "phone" : "desktop") + "#" + bookmark);
   await threadReady();
   if (!(await settledScene(mobile ? "undercurrent" : "zenarios")))
     fail(home + "#" + bookmark, "the bookmarked scene was not visible");
@@ -563,7 +502,7 @@ for (const [view, home, bookmark] of [
 // ── 3. The thread, for assistive technology, the keyboard and find-in-page ─────────────────
 await viewport(DESKTOP, false);
 const summary = [];
-for (const home of HOMES) {
+for (const home of THREAD_PAGES) {
   await open(`${home}?nothread`);
   const doc = await headings();
   const docHeight = await evaluate("document.documentElement.scrollHeight");

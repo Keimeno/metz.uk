@@ -1,7 +1,6 @@
 # metz.uk
 
-The personal site of Constantin Metz. Static [Astro](https://astro.build) site in English and German;
-the home page is "The Thread", one line of light that the scroll drives through every project.
+Constantin Metz’s personal site, built with [Astro](https://astro.build). The English homepage features Massif. The German homepage retains The Thread.
 
 ## Run it
 
@@ -15,7 +14,7 @@ npm run build     # static site in dist/ (plus the CSP hashes in dist/_headers)
 npm run verify    # checks dist/, then the built site in headless Chrome (see below)
 ```
 
-`npm run verify` runs two scripts. `verify:dist` reads the files: hreflang, canonicals, one h1,
+`npm run verify` runs three checks. The Massif tests cover navigation, the project examples, the silent video, contact, reduced motion and unavailable WebGL at seven viewport sizes. `verify:dist` reads the files: hreflang, canonicals, one h1,
 links, content rules, SEO, no plain email, no GPS in images, a CSP covering every inline script,
 and font coverage. `verify:browser` loads every page in headless Chrome (Google Chrome, or
 `CHROME=/path`), served the way Cloudflare will serve it. It checks that no page is wider than a
@@ -75,22 +74,32 @@ Every page exists twice: English at `/`, German at `/de/` with German slugs.
 - `src/data/history.ts`: the history timeline (the only place employers are named; `npm run verify`
   fails if one shows up anywhere else).
 
-## The home page
+## Massif
+
+The English homepage at `/` lives in `src/pages/index.astro`. The interactive work index links to four cases and five additional projects. Use the scroll wheel, touch, arrow keys or chapter links. Escape closes a case. Direct links include `/#work`, `/#zenarios` and `/#zenarios/detail`.
+
+- Edit the chapter copy in `src/massif/projects.ts` and the reading views in `src/massif/read.ts`.
+- Three.js and custom shaders in `src/massif/scene` render the flight. Reduced motion and WebGL failure use still frames captured from these scenes. The application pauses rendering while reading.
+- `public/media/massif` contains all prepared assets. The terrain is an exaggerated view of the Zugspitze region, with Mapzen and source credits in About. To regenerate, set `MAPZEN` to the folder holding N47E010.hgt.gz and N47E011.hgt.gz and run `node scripts/gen/massif/bake.mjs`.
+- `node scripts/gen/massif/markets.mjs path/to/zen-engine.mjs` regenerates the 1,000 annual paths using the separate Zenarios engine module. The snapshot uses the October 2026 Beckers example from engine 5.7.0. The Undercurrent data comes from its synthetic demo, and the histogram uses the PaperScores report shared with The Thread.
+- `npm run verify:massif` tests the built site with production headers. Set `WEBKIT=1` for Playwright WebKit or `LIVE=1` to exercise metz.uk. The tests intercept the mail app and clipboard.
+
+## The German home page
 
 `src/components/home/Thread.astro` is all real HTML. With the thread running (`html.thread-on`) the
 sections only provide scroll length and the text sits in fixed layers over the canvas. Without it
 (no JS, reduced motion, Save-Data, no WebGL2, or before it has loaded) the same markup reads as an
 ordinary document; the intro is identical in both, so nothing moves when the thread starts.
 
-| URL parameter on `/` or `/de/` | What it does |
-| --- | --- |
-| `?nothread` / `?thread` | Turns the thread off / on even with reduced motion |
-| `?debug` | Timeline scrubber, frame-time graph, quality tier |
-| `?t=2.4` | Scrolls to that point of the timeline (in beats) |
-| `?hold=2.4` | Holds the timeline there without scrolling (design review, headless renders) |
-| `?freeze` | No clock-driven motion: for screenshots |
-| `?tier=high\|mid\|low` | Forces a quality tier |
-| `?skip=dust,fan,thread,sparks,nib` | Leaves layers out, for debugging |
+| URL parameter on `/de/`            | What it does                                                                 |
+| ---------------------------------- | ---------------------------------------------------------------------------- |
+| `?nothread` / `?thread`            | Turns the thread off / on even with reduced motion                           |
+| `?debug`                           | Timeline scrubber, frame-time graph, quality tier                            |
+| `?t=2.4`                           | Scrolls to that point of the timeline (in beats)                             |
+| `?hold=2.4`                        | Holds the timeline there without scrolling (design review, headless renders) |
+| `?freeze`                          | No clock-driven motion: for screenshots                                      |
+| `?tier=high\|mid\|low`             | Forces a quality tier                                                        |
+| `?skip=dust,fan,thread,sparks,nib` | Leaves layers out, for debugging                                             |
 
 Headless renders (work even when no browser window is visible):
 

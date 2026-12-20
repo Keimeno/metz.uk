@@ -11,14 +11,15 @@
     "check": "astro check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "verify": "node scripts/verify-dist.mjs && node scripts/verify-browser.mjs",
+    "verify": "npm run verify:dist && npm run verify:massif && npm run verify:browser",
     "verify:dist": "node scripts/verify-dist.mjs",
     "verify:browser": "node scripts/verify-browser.mjs",
     "gen:icons": "node scripts/gen/icons.mjs",
     "gen:stills": "node scripts/gen/stills.mjs",
     "gen:ephemera": "node scripts/gen/ephemera.mjs",
     "gen:dates": "node scripts/gen/page-dates.mjs",
-    "indexnow": "node scripts/deploy/indexnow.mjs"
+    "indexnow": "node scripts/deploy/indexnow.mjs",
+    "verify:massif": "node scripts/verify-massif.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.0",
@@ -28,12 +29,15 @@
     "@resvg/resvg-js": "2.6.2",
     "astro": "^7.4.0",
     "satori": "0.33.5",
-    "sharp": "0.35.5"
+    "sharp": "0.35.5",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@types/node": "^24.19.2",
+    "@types/three": "^0.187.0",
     "esbuild": "^0.28.2",
+    "playwright": "^1.64.0",
     "prettier": "^3.9.9",
     "prettier-plugin-astro": "^1.1.0",
     "typescript": "^6.0.3",

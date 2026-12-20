@@ -341,6 +341,15 @@ async function tree(card: OgCard): Promise<El> {
 
 /** The card as a PNG. Warns (doesn't fail) when the fonts lack a character the card uses. */
 export async function renderOgCard(card: OgCard): Promise<Uint8Array<ArrayBuffer>> {
+  if (card.home && card.path === "/") {
+    const source = fromRoot("src", "assets", "massif-card.jpg");
+    return new Uint8Array(
+      await sharp(source)
+        .resize(OG_WIDTH, OG_HEIGHT)
+        .png({ palette: true, dither: 0.72, effort: 8 })
+        .toBuffer()
+    );
+  }
   const svg = await satori((await tree(card)) as Parameters<typeof satori>[0], {
     width: OG_WIDTH,
     height: OG_HEIGHT,

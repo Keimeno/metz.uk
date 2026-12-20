@@ -44,12 +44,7 @@ export interface SitePage {
 
 /** The files each fixed page's words come from (folders end in "/"). */
 const STATIC_SOURCES: Record<RouteKey, string[]> = {
-  home: [
-    "src/components/home/",
-    "src/i18n/home.ts",
-    "src/generated/",
-    "data/sources/paperscores/",
-  ],
+  home: ["src/components/home/", "src/i18n/home.ts", "src/generated/", "data/sources/paperscores/"],
   work: ["src/components/pages/WorkIndex.astro", "src/data/projects.ts", "src/content/projects/"],
   about: [
     "src/components/pages/AboutPage.astro",
@@ -172,13 +167,19 @@ async function buildSitePages(): Promise<SitePage[]> {
             }
           : { path, ...STATIC_CARDS[key][locale] };
       const images =
-        key === "about" && publicFileExists(PERSON.portrait.src) ? [PERSON.portrait.src] : undefined;
+        key === "about" && publicFileExists(PERSON.portrait.src)
+          ? [PERSON.portrait.src]
+          : undefined;
       pages.push({
         locale,
         path,
         alternates,
         indexable: true,
-        dates: datesOf(STATIC_SOURCES[key]),
+        dates: datesOf(
+          key === "home" && locale === "en"
+            ? [...STATIC_SOURCES[key], "src/pages/index.astro", "src/massif/"]
+            : STATIC_SOURCES[key]
+        ),
         images,
         card,
       });
