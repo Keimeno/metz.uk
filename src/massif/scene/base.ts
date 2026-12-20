@@ -42,6 +42,10 @@ export type Frame = {
 };
 export const common = {
   uTime: { value: 0 },
+  uInspect: { value: 0 },
+  uPlay: { value: 0 },
+  uDial: { value: 0 },
+  uRank: { value: 500 },
   uFlow: { value: 0 },
   uRand: { value: texture() },
   uRes: { value: new T.Vector2() },
@@ -49,7 +53,7 @@ export const common = {
   uMobile: { value: 0 },
 };
 export const shader = `
-uniform float uTime,uFlow,uMobile;
+uniform float uTime,uFlow,uMobile,uInspect,uPlay,uDial,uRank;
 uniform vec4 uPlot;
 float resolveData(float delay){
  return smoothstep(.184+delay,.326+delay,uFlow)*(1.-smoothstep(.451+delay,.581+delay,uFlow));

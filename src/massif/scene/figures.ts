@@ -126,17 +126,6 @@ export function figure(id: string, net: Int32Array) {
       );
       for (let j = 0; j < 21; j++)
         line([1.22, -0.38 + j * 0.065, -1.05], [1.22, -0.38 + j * 0.065, -0.11], 1.27, 0.55);
-      for (let s of [-1, 1])
-        path(
-          [
-            [0.48 * s, 0.59, 0.965],
-            [0.824 * s, 0.31, 0.947],
-            [0.48 * s, 0.044, 0.924],
-          ],
-          5.2,
-          5.6
-        );
-      line([-0.184, -0.14, 0.955], [0.184, 0.8, 0.955], 5.2, 5.6);
       box(0, -0.934, -0.1, 2.67, 0.43, 1.94, 0.97);
       box(0, -1.194, -0.08, 2.25, 0.12, 1.76, 0.7);
       box(0.54, -0.95, 0.898, 1.14, 0.078, 0.073, 0.45);
@@ -333,59 +322,35 @@ export function figure(id: string, net: Int32Array) {
         path(curve, 0.51 + random() * 1.32, 0.25);
       }
       break;
-    default: {
-      // Extruded version of the same three strokes as the opening summit.
-      const m = (x: number, y: number, z: number): Point => [(x - 27) * 0.074, (18 - y) * 0.074, z];
-      const strokes = [
-        [
-          [0, 33],
-          [16.8, 4],
-          [24.6, 4],
-          [7.8, 33],
-        ],
-        [
-          [13, 33],
-          [30.4, 3],
-          [37.5, 3],
-          [54, 33],
-          [45.5, 33],
-          [33.8, 11.6],
-          [21.5, 33],
-        ],
-        [
-          [26.5, 33],
-          [33.8, 20.4],
-          [41.1, 33],
-        ],
-      ];
-      for (const stroke of strokes) {
-        for (let j = 0; j < stroke.length; j++) {
-          const [x, y] = stroke[j],
-            [X, Y] = stroke[(j + 1) % stroke.length];
-          for (const z of [-0.32, 0.32]) line(m(x, y, z), m(X, Y, z), z > 0 ? 3.2 : 1, 1.4);
+    case "mercura": {
+      // A machined part for industrial quoting. The inside and outside
+      // profiles share a central axis so the bore stays open as it turns.
+      const teeth = 14;
+      const rim = (a: number) =>
+        1.21 + 0.29 * Math.max(0, Math.min(1, 1.02 + 2.6 * Math.cos(teeth * a)));
+      for (let j = 0; j < teeth; j++) {
+        const a = (u: number) => ((u + j) * tau) / teeth;
+        const part = (theta: number, r: number, z: number): Point => [
+          r * cos(theta),
+          r * sin(theta),
+          z,
+        ];
+        for (const s of [-1, 1]) {
           patch(
-            0.047 * Math.hypot(X - x, Y - y),
-            (u, v) => m(x + u * (X - x), y + u * (Y - y), 0.64 * v - 0.32),
-            0.58
+            1.45,
+            (u, v) => part(a(u), 0.57 + v * (rim(a(u)) - 0.57), s * 0.25),
+            s === 1 ? 0.96 : 0.44
           );
-          line(m(x, y, -0.32), m(x, y, 0.32), 2.1);
+          patch(0.84, (u, v) => part(a(u), s === 1 ? rim(a(u)) : 0.57, (v - 0.5) * 0.51), 0.6);
+          patch(0.12, (u) => part(a(u), rim(a(u)), s * 0.25), 2.6);
         }
+        if (j % 2 === 0) ring(0.88 * cos(a(0.5)), 0.88 * sin(a(0.5)), 0.264, 0.095, 2.4);
       }
-      const face = (x0: number, x1: number, y: number, l: number, r: number) =>
-        patch(
-          2,
-          (u, v) =>
-            m(
-              (1 - u) * (x0 * (1 - v) + v * l) + u * (x1 * (1 - v) + v * r),
-              33 + (y - 33) * v,
-              0.32
-            ),
-          1.05
-        );
-      face(0, 7.8, 4, 16.8, 24.6);
-      face(13, 21.5, 3, 30.4, 37.5);
-      face(45.5, 54, 3, 30.4, 37.5);
-      face(26.5, 41.1, 20.4, 33.8, 33.8);
+      ring(0, 0, 0.26, 0.56, 4.4);
+      ring(0, 0, 0.27, 0.68, 2.1);
+      ring(0, 0, 0.27, 1.09, 2.9);
+      ring(0, 0, -0.26, 0.56, 1.8);
+      break;
     }
   }
   let total = 0;

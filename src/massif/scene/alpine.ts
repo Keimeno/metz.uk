@@ -1,4 +1,5 @@
 import * as T from "three";
+import { kernels } from "../kernels";
 import {
   common,
   shader,
@@ -122,11 +123,16 @@ function terrain(data: ArrayBuffer, uniforms: object) {
   const mat = new T.ShaderMaterial({
     uniforms: { ...uniforms },
     side: T.DoubleSide,
-    vertexShader: `attribute vec2 shade;varying vec2 ao;varying vec3 wp;varying vec3 N;
- void main(){N=normal;ao=shade;wp=position;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`,
+    vertexShader:
+      shader +
+      `attribute vec2 shade;varying vec2 ao;varying vec3 wp;varying vec3 N;
+ void main(){N=normal;ao=shade;wp=position;
+ wp.y+=uInspect*.065*sin(6.283*wp.x+.5*uTime);
+ gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`,
     fragmentShader:
       shader +
       air +
+      kernels[0] +
       `
  varying vec2 ao;varying vec3 N;
  void main(){
@@ -151,6 +157,15 @@ function terrain(data: ArrayBuffer, uniforms: object) {
  col+=vec3(.025,.037,.053)*sc;
  col*=1.-.33*smoothstep(2.2,4.2,wp.y)*bell(wp.x*.54);
  col=fog(col,wp);
+ if(uInspect>.001){
+   float edge=contour(wp.y);
+   vec2 lines=wp.xz*4.;
+   vec2 grid=abs(fract(lines)-.5)/max(fwidth(lines),vec2(.0001));
+   float lattice=1.-min(1.,min(grid.x,grid.y));
+   vec3 drafting=vec3(.008,.028,.052)+vec3(.24,.54,.73)*(.135+.54*lattice+edge*.85);
+   drafting+=vec3(.94,.24,.046)*edge*bell((wp.y-2.6-.98*sin(uTime*.8))*6.);
+   col=mix(col,drafting*min(1.,10./length(wp-cameraPosition)),uInspect);
+ }
  gl_FragColor=vec4(col,1.);
  }`,
   });
@@ -207,6 +222,7 @@ function emblem(uniforms: object) {
  float lamps=step(.97,rnd)*smoothstep(.38,.4,abs(fract(xy.x*145.)-.5))*bell((row-.035)*72.);
  color+=vec3(1.,.197,.02)*(side*lines*(.36+.56*facing)+lamps);
  color=fog(color,wp);
+ color=mix(color,vec3(.012,.024,.044)+vec3(.18,.67,.95)*(seam+join+side*.24)+copper*lines,uInspect);
  gl_FragColor=vec4(color,1.);
  }`,
   });
@@ -284,7 +300,7 @@ export function alpine(data: ArrayBuffer, through: T.Texture) {
         shader +
         air +
         `
- void main(){vec3 d=normalize(wp-cameraPosition);gl_FragColor=vec4(sky(d),1.);}`,
+ void main(){vec3 d=normalize(wp-cameraPosition);gl_FragColor=vec4(mix(sky(d),vec3(.012,.03,.067)+vec3(.044,.094,.15)*exp(-abs(d.y)*10.),uInspect),1.);}`,
       uniforms,
       side: T.BackSide,
       depthWrite: false,
@@ -295,11 +311,32 @@ export function alpine(data: ArrayBuffer, through: T.Texture) {
     rock = terrain(data, uniforms);
   scene.add(sky, rock, crest, flight());
   crest.add(portal);
+  const samples = new T.Points(
+    new T.BufferGeometry().setAttribute("position", rock.geometry.getAttribute("position")),
+    new T.ShaderMaterial({
+      uniforms,
+      transparent: true,
+      blending: T.AdditiveBlending,
+      depthWrite: false,
+      vertexShader:
+        shader +
+        `varying float strength;void main(){
+    vec3 p=position;
+    p.y+=uInspect*(.12+.57*hash21(position.xz)*(.51+.49*sin(p.x*3.+uTime)));
+    vec4 v=modelViewMatrix*vec4(p,1.);
+    gl_Position=projectionMatrix*v;
+    gl_PointSize=clamp(10./(-v.z),1.,4.);
+    strength=uInspect*min(1.,6./(-v.z))*(.25+.75*hash21(p.xz));}`,
+      fragmentShader: `varying float strength;void main(){gl_FragColor=vec4(.49,.85,1.,strength*exp(-9.*dot(gl_PointCoord-.5,gl_PointCoord-.5)));}`,
+    })
+  );
+  scene.add(samples);
   return {
     scene,
     camera,
     update(f: Frame) {
       const end = f.p > 3;
+      samples.visible = common.uInspect.value > 0.001;
       const fly = end ? 0 : ease(-0.02, 0.91, f.p);
       portalUniforms.amount.value = end ? 0 : ease(0.19, 0.46, f.p);
       portal.visible = portalUniforms.amount.value > 0.0001;

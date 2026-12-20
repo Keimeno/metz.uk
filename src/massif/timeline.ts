@@ -94,11 +94,12 @@ export const firstYear = 5;
 export const stride = 0.34;
 export const span = (moments.length - 1) * stride;
 export const lastYear = firstYear + span;
-export const end = lastYear + 1;
+export const end = lastYear + 2;
 export const momentAt = (p: number) =>
   Math.max(0, Math.min(moments.length - 1, (p - firstYear) / stride));
 export const positionOf = (i: number) => firstYear + stride * i;
-export const compress = (p: number) => (p < firstYear ? p : Math.max(firstYear, p - span));
+export const compress = (p: number) =>
+  p < firstYear ? p : firstYear + Math.max(0, p - lastYear) / (end - lastYear);
 
 export function createTimeline() {
   const stage = document.querySelector<HTMLElement>("#timeline")!;
@@ -127,7 +128,7 @@ export function createTimeline() {
       const action = m.link?.[0] ?? (i < 3 ? "Full timeline" : "Full work history");
       copy.innerHTML = `<h2>${m.when}</h2><h3>${m.title}</h3>
     <p>${m.text}</p>
-    <a class="line" href="${ref}" ${ref.startsWith("https") ? 'target="_blank" rel="noopener"' : ""}>${action}<svg aria-hidden="true"><use href="#${ref.startsWith("#") ? "arrow" : "out"}"/></svg></a>`;
+    <div class="moment-links"><a class="line" href="${ref}" ${ref.startsWith("https") ? 'target="_blank" rel="noopener"' : ""}>${action}<svg aria-hidden="true"><use href="#${ref.startsWith("#") ? "arrow" : "out"}"/></svg></a>${i === 0 ? '<button class="line return-flight" data-reenter>Enter screen <svg aria-hidden="true"><use href="#arrow"/></svg></button>' : ""}</div>`;
       count.textContent = m.until ?? ["First steps", "First players", "Going deeper"][i];
       stops.forEach((b, j) => {
         if (i === j) b.setAttribute("aria-current", "step");

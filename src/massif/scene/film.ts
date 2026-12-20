@@ -1,4 +1,7 @@
 import * as T from "three";
+import type { FlightInput } from "../controls";
+import { reel } from "./reel";
+import { finale } from "./finale";
 import { alpine } from "./alpine";
 import { market } from "./finance";
 import { network } from "./under";
@@ -23,7 +26,9 @@ export function film(canvas: HTMLCanvasElement, heights: ArrayBuffer, paths: Int
   const A = target(),
     B = target();
   const peak = alpine(heights, B.texture);
-  const history = chronos(paths);
+  const tape = reel(r, innerWidth < innerHeight, handheld);
+  const history = chronos(paths, tape, B.texture);
+  const finish = finale(tape, handheld, heights, paths, history.computer);
   const scenes = [peak, market(paths), network(), archive(), sea(), history, peak];
   const quad = new T.Scene(),
     lens = new T.Camera();
@@ -95,6 +100,19 @@ export function film(canvas: HTMLCanvasElement, heights: ArrayBuffer, paths: Int
  col+=vec3(.013,.014,.017);
  float grain=hash21(gl_FragCoord.xy+fract(tick)*82.);
  col+=(grain-.5)*.032;
+ if(chapter>5.){
+   float t=chapter-5.;
+   float night=smoothstep(.04,.31,t)*(1.-smoothstep(.80,.993,t));
+   vec2 axis=(uv-.5)*vec2(uRes.x/uRes.y,1.);
+   float dark=fbm(axis*4.+.033*uTime);
+   float heart=exp(-length(axis)*4.);
+   vec3 nebula=vec3(.015,.032,.059)+vec3(.18,.22,.35)*dark*dark*heart;
+   nebula+=vec3(.7,.19,.015)*pow(heart,2.)*smoothstep(.41,.69,t);
+   col=mix(col,nebula+col*.043,night);
+   float lift=smoothstep(.82,.99,t);
+   vec2 anchor=vec2(.5,.52)+lift*mix(vec2(.167,.081),vec2(0.,.177),uMobile);
+   col*=1.-lift*.68*bell(length((uv-anchor)*vec2(uRes.x/uRes.y,1.))*3.);
+ }
  gl_FragColor=vec4(col,1.);
  }`,
     })
@@ -140,20 +158,31 @@ export function film(canvas: HTMLCanvasElement, heights: ArrayBuffer, paths: Int
     x: number,
     y: number,
     speed: number,
-    reduce: boolean
+    reduce: boolean,
+    input: FlightInput
   ) {
     const ar = width / height,
       mob = clamp((1.26 - ar) / 0.62);
     common.uTime.value = time;
+    common.uInspect.value = input.inspect;
+    common.uDial.value = input.dial;
+    common.uRank.value = input.rank;
+    tape.play(time);
     common.uMobile.value = mob;
     const chapter = compress(progress);
     const pos = reduce ? Math.min(6, Math.floor(chapter + 0.4)) : chapter;
     const i = clamp(Math.floor(pos), 0, 6),
       local = pos - i;
     const mixValue = i === 0 ? ease(0.575, 0.655, local) : ease(0.458, 0.74, local);
-    const drawScene = (index: number, target: T.WebGLRenderTarget) => {
-      const f = index === 6 ? pos - 1 : pos - index;
-      if (index === 5) history.seek(momentAt(progress));
+    const drawScene = (index: number, target: T.WebGLRenderTarget, override?: number) => {
+      const f = override ?? (index === 6 ? pos - 1 : pos - index);
+      common.uPlay.value = input.project === index ? input.play : 0;
+      if (index === 5)
+        history.seek(
+          override === undefined ? momentAt(progress) : 1,
+          input.door,
+          target === A ? B.texture : A.texture
+        );
       const scene = scenes[index];
       common.uFlow.value = f;
       scene.camera.aspect = ar;
@@ -172,6 +201,21 @@ export function film(canvas: HTMLCanvasElement, heights: ArrayBuffer, paths: Int
       r.setRenderTarget(target);
       r.render(scene.scene, scene.camera);
     };
+    // Populate skipped chapters one per frame on direct links. Use the same
+    // renderer and camera, and replace these with the visitor's own views.
+    if (pos > 4.5) {
+      for (let j = 0; j < 6; j++) {
+        if (tape.missing(j)) {
+          drawScene(j, A, 0);
+          post.crossfade.value = 0;
+          post.chapter.value = j;
+          post.speed.value = 0;
+          tape.seed(j, quad, lens);
+          break;
+        }
+      }
+    }
+    if (input.door > 0.001 && i === 5) drawScene(0, B, 0);
     if (i < 6 && (mixValue > 0.0001 || (i === 0 && local > 0.18))) drawScene(i + 1, B);
     if (mixValue < 1) drawScene(i, A);
     post.tick.value = Math.floor(time * 15) * 0.177;
@@ -180,11 +224,13 @@ export function film(canvas: HTMLCanvasElement, heights: ArrayBuffer, paths: Int
     post.crossfade.value = mixValue;
     r.setRenderTarget(null);
     r.render(quad, lens);
+    tape.record(time, progress, x, y, input.play * input.dial, input.inspect, quad, lens);
+    if (pos > 5.09) finish.paint(r, pos - 5);
   }
   // Compile one scene at a time between frames. Set the same render target
   // used by draw so Three reuses these programs during the first transition.
   async function warm() {
-    for (const entry of scenes.slice(1, -1)) {
+    for (const entry of [...scenes.slice(1, -1), finish]) {
       await new Promise<void>((resolve) => {
         if (window.requestIdleCallback)
           window.requestIdleCallback(() => resolve(), { timeout: 320 });

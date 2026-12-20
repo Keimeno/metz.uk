@@ -12,6 +12,8 @@ import {
   cos,
   type Frame,
 } from "./base";
+import { kernels } from "../kernels";
+import { reelShader, type reel } from "./reel";
 import { count } from "./figures";
 import { moments } from "../timeline";
 
@@ -35,13 +37,14 @@ uniform float epoch;
 uniform vec2 center;
 uniform float scale;
 `;
-export function chronos(net: Int32Array) {
+export function chronos(net: Int32Array, replay: ReturnType<typeof reel>, opening: T.Texture) {
   const { scene, camera } = world();
   const params = {
     tint: { value: new T.Vector3() },
     epoch: { value: 0 },
     center: { value: new T.Vector2() },
     scale: { value: 1 },
+    portal: { value: 0 },
   };
   const colours = palettes.map((values) => new T.Vector3().fromArray(values));
   const r = rng(76113);
@@ -150,6 +153,53 @@ export function chronos(net: Int32Array) {
     rotate: { value: 0 },
     tilt: { value: 0 },
   };
+  const crt = new T.Mesh(
+    new T.PlaneGeometry(1, 1, 24, 16),
+    new T.ShaderMaterial({
+      uniforms: { ...common, ...uniforms, ...replay.uniforms, live: { value: opening } },
+      side: T.DoubleSide,
+      transparent: true,
+      depthWrite: false,
+      vertexShader:
+        shader +
+        projection +
+        `
+     uniform float rotate,tilt,portal;
+     varying vec2 coord;
+     void main(){
+       coord=uv;
+       vec3 p=vec3(position.xy*vec2(2.135,1.52)+vec2(0.,.28),.946-.28*dot(position.xy,position.xy));
+       p.xz=mat2(cos(rotate),sin(rotate),-sin(rotate),cos(rotate))*p.xz;
+       p.yz=mat2(cos(tilt),sin(tilt),-sin(tilt),cos(tilt))*p.yz;
+       p.y+=.047*sin(uTime*.49*1.421);
+       vec2 q=center+p.xy/(7.8-p.z)*scale*vec2(uRes.y/uRes.x,1.);
+       gl_Position=vec4(q*2.-1.,-.975,1.);
+     }`,
+      fragmentShader:
+        shader +
+        reelShader +
+        `
+     uniform sampler2D live;
+     uniform float frameA,frameB,frameMix,depart,shift,portal;
+     varying vec2 coord;
+     void main(){
+       vec2 uv=coord;
+       vec2 c=uv-.5;
+       uv+=c*dot(c,c)*.074*(1.-portal);
+       vec3 image=mix(frameAt(frameA,uv),frameAt(frameB,uv),frameMix);
+       vec2 pixel=gl_FragCoord.xy/uRes;
+       image=mix(image,texture2D(live,mix(uv,pixel,smoothstep(.57,.98,portal))).rgb,smoothstep(.05,.46,portal));
+       vec2 edge=smoothstep(vec2(0.),vec2(.027),min(coord,1.-coord));
+       float glass=(.90+.10*cos(uv.y*390.))*(1.17-.9*dot(c,c));
+       vec3 col=mix(sqrt(image)*vec3(.84,.99,1.08)*glass,image,smoothstep(.46,.93,portal));
+       col+=vec3(.25,.39,.45)*bell((c.y-.39+c.x*.35)*16.)*(1.-portal);
+       gl_FragColor=vec4(col,edge.x*edge.y*(1.-smoothstep(.0,.32,shift))*(1.-depart)*(1.-uInspect));
+     }`,
+    })
+  );
+  crt.frustumCulled = false;
+  crt.renderOrder = 10;
+  scene.add(crt);
   const solid = new T.Mesh(
     new T.BufferGeometry(),
     new T.ShaderMaterial({
@@ -180,7 +230,7 @@ export function chronos(net: Int32Array) {
   varying vec3 localPos,worldPos,uvl;
   uniform float shift,depart;
   void main(){
-    float disintegrate=1.-pow(1.-4.*shift*(1.-shift),1.93)*(1.-depart);
+    float disintegrate=1.-pow(1.-4.*shift*(1.-shift),1.93)*(1.-depart)*(1.-uInspect);
     if(hash21(gl_FragCoord.xy)<disintegrate)discard;
     vec3 n=normalize(cross(dFdx(worldPos),dFdy(worldPos)));
     vec3 look=normalize(vec3(0.,0.,7.8)-worldPos);
@@ -201,6 +251,7 @@ export function chronos(net: Int32Array) {
     form,
     particleMaterial(
       projection +
+        kernels[5] +
         `
  attribute vec4 origin,dest;
  attribute vec3 seed;
@@ -212,7 +263,8 @@ export function chronos(net: Int32Array) {
   float pulse=4.*move*(1.-move);
   float fog=pow(seed.z,22.);
   vec4 piece=mix(origin,dest,move);
-  vec3 p=piece.xyz;
+  vec3 p=transport(origin.xyz,dest.xyz,seed.x,shift);
+  p+=uInspect*.66*(dest.xyz-origin.xyz)*(floor(seed.z*6.)/6.);
   float s=seed.y;
   float age=uTime*.49;
   float phase=seed.x*62.8+age;
@@ -238,6 +290,7 @@ export function chronos(net: Int32Array) {
   strength*=1.-.8*depart;
   colour=mix(tint,vec3(1.,.933,.821),sat(.139*piece.w+.17*s+.131*facing-.26));
   colour+=.27*vec3(.65,.82,1.)*pow(seed.y,16.);
+  colour=mix(colour,mix(vec3(.07,.52,1.),vec3(1.,.32,.08),step(.8,seed.x)),uInspect);
  }`,
       `
  varying vec3 colour;
@@ -290,11 +343,16 @@ export function chronos(net: Int32Array) {
   return {
     scene,
     camera,
+    computer() {
+      return pool.get(0)?.cloud;
+    },
     fit(fraction: number) {
       available = fraction;
     },
-    seek(v: number) {
+    seek(v: number, door = 0, live = opening) {
       age = v;
+      params.portal.value = door;
+      crt.material.uniforms.live.value = live;
     },
     update(f: Frame) {
       const step = Math.round(age);
@@ -334,6 +392,19 @@ export function chronos(net: Int32Array) {
       uniforms.rotate.value =
         (0.38 + 0.104 * sin(f.t * 0.37) + f.x * 0.118) * (1 - 0.61 * ease(9, 10, age));
       uniforms.tilt.value = 0.211 + 0.067 * cos(f.t * 0.268) + f.y * 0.09;
+      crt.visible = i === 0 && source !== undefined && u < 0.325 && zoom < 0.998;
+      const door = params.portal.value;
+      if (door > 0) {
+        const level = ease(0, 0.61, door);
+        uniforms.rotate.value *= 1 - level;
+        uniforms.tilt.value *= 1 - level;
+        const rise = 0.28 + 0.047 * sin(f.t * 0.49 * 1.421);
+        const scale =
+          params.scale.value *
+          Math.pow(Math.max(5.5, f.ar * 3.76) / params.scale.value, door * door);
+        params.scale.value = scale;
+        params.center.value.lerp(new T.Vector2(0.5, 0.5 - (rise * scale) / 6.854), level);
+      }
     },
   };
 }

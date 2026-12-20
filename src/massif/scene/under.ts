@@ -1,4 +1,5 @@
 import * as T from "three";
+import { kernels } from "../kernels";
 import {
   reframe,
   common,
@@ -50,6 +51,8 @@ export function network() {
  vec3 col=vec3(.006,.011,.029)+vec3(.061,.115,.25)*clouds*lit*(.24+a);
  col+=vec3(.14,.37,.74)*pow(a,4.)*lit;
  col+=vec3(.76,.97,1.)*pow(a,19.)*lit;
+ vec2 grid=abs(fract(vUv*vec2(60.,30.))-.5)/max(fwidth(vUv*vec2(60.,30.)),vec2(.0001));
+ col=mix(col,vec3(.003,.011,.024)+(.5+a)*vec3(.06,.41,.69)*(1.-min(1.,min(grid.x,grid.y))),uInspect);
  gl_FragColor=vec4(col,1.);}`,
     })
   );
@@ -85,6 +88,63 @@ export function network() {
         .addScaledVector(up, 0.17 * Math.sin(t * Math.PI));
     })
   );
+  const relay = b
+    .clone()
+    .addScaledVector(normal, 1.08)
+    .addScaledVector(up, -2.14)
+    .addScaledVector(horizontal, -1.34);
+  const secondLeg = new T.CatmullRomCurve3([
+    b,
+    b.clone().lerp(relay, 0.45).addScaledVector(normal, 0.91),
+    relay,
+  ]);
+  const itinerary = (t: number) =>
+    t < 0.35 ? story.getPoint(t / 0.35) : secondLeg.getPoint((t - 0.35) / 0.65);
+  const pulsePath = new T.CatmullRomCurve3(
+    Array.from({ length: 101 }, (_, i) => itinerary(i / 100))
+  );
+  const distance = pulsePath.getLengths(200);
+  // Map the first 14 of 40 simulated hours to the first arc's actual length.
+  const split = distance[70] / distance[200];
+  const pathTime = { value: 0 };
+  const trace = new T.Mesh(
+    new T.TubeGeometry(pulsePath, 200, 0.032, 8, false),
+    new T.ShaderMaterial({
+      uniforms: { ...common, pathTime },
+      transparent: true,
+      blending: T.AdditiveBlending,
+      depthWrite: false,
+      vertexShader: `varying vec2 coord;void main(){coord=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader:
+        shader +
+        kernels[2] +
+        `varying vec2 coord;uniform float pathTime;
+    void main(){
+     float k=signal(coord.x,pathTime);
+     float pulse=signal(coord.x,fract(uTime*.17));
+     vec3 tone=vec3(1.,.32,.058);
+     float alpha=(.13+step(coord.x,pathTime)*.8+2.15*k)*uPlay+uInspect*(.48+pulse);
+     gl_FragColor=vec4(tone,alpha);
+    }`,
+    })
+  );
+  sphere.add(trace);
+  const pulse = new T.Group();
+  for (let n = 0; n < 6; n++) {
+    const outer = n > 0;
+    const mesh = new T.Mesh(
+      outer ? new T.RingGeometry(0.977, 1, 80) : new T.SphereGeometry(0.12, 24, 16),
+      new T.MeshBasicMaterial({
+        side: T.DoubleSide,
+        depthWrite: false,
+        transparent: true,
+        blending: T.AdditiveBlending,
+        color: outer ? 0xff8445 : 0xffeac6,
+      })
+    );
+    pulse.add(mesh);
+  }
+  sphere.add(pulse);
   const flow = new T.Mesh(
     new T.TubeGeometry(story, 128, 0.014, 7, false),
     new T.ShaderMaterial({
@@ -159,12 +219,12 @@ export function network() {
     `
  attribute vec3 weight;varying float a;varying float k;
  void main(){
- vec4 v=modelViewMatrix*vec4(position,1.);
+ vec4 v=modelViewMatrix*vec4(position*(1.+uInspect*.078),1.);
  a=weight.x*(.72+.28*sin(weight.y*122.+uTime*2.3));
  k=weight.z;
  gl_Position=projectionMatrix*v;
  gl_PointSize=clamp(weight.z*uRes.y*.072/max(.15,-v.z),1.2,92.);
- a*=smoothstep(.0,.68,-v.z);
+ a*=smoothstep(.0,.68,-v.z)*(1.-.7*uPlay);
  }`,
     `
  varying float a;varying float k;
@@ -182,7 +242,7 @@ export function network() {
       particleMaterial(
         `
  attribute vec3 path;varying vec3 info;
- void main(){info=path;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+ void main(){info=path;gl_Position=projectionMatrix*modelViewMatrix*vec4(position*(1.+uInspect*(.078+.18*sin(3.14159*path.x))),1.);}
  `,
         `
  varying vec3 info;
@@ -190,7 +250,7 @@ export function network() {
  float p=fract(info.y+uTime*mix(.06,.27,info.z)-info.x*.74);
  float packet=exp(-p*56.)*1.5;
  vec3 tint=mix(vec3(.156,.386,.965),vec3(.64,.884,1.),info.z);
- gl_FragColor=vec4(tint,packet+(.032+.157*info.z)*sin(info.x*3.14159));}`
+ gl_FragColor=vec4(tint,(packet+(.032+.157*info.z)*sin(info.x*3.14159))*(1.-.81*uPlay-.43*uInspect));}`
       )
     )
   );
@@ -221,7 +281,30 @@ export function network() {
         0.54 + f.p * 0.3
       );
       const amount = reframe(camera, f, a.distanceTo(b), a.dot(normal), 0.59, 2.4);
-      sphere.quaternion.slerp(pose, amount);
+      const play = common.uPlay.value,
+        t = common.uDial.value;
+      sphere.quaternion.slerp(pose, Math.max(amount, play, common.uInspect.value));
+      const travel = t < 0.35 ? (split * t) / 0.35 : split + ((1 - split) * (t - 0.35)) / 0.65;
+      pathTime.value = travel;
+      const marker = pulsePath.getPointAt(travel);
+      pulse.visible = trace.visible = play > 0.0001 || common.uInspect.value > 0.0001;
+      if (pulse.visible) {
+        pulse.position.copy(pulsePath.getPointAt(play > 0.01 ? travel : (f.t * 0.17) % 1));
+        pulse.quaternion.copy(sphere.quaternion).invert().multiply(camera.quaternion);
+        pulse.children.forEach((part, i) => {
+          const a = (f.t * 0.46 + 0.2 * i) % 1;
+          part.scale.setScalar(i ? a * 1.35 : 1);
+          (part as T.Mesh<T.BufferGeometry, T.MeshBasicMaterial>).material.opacity =
+            Math.max(play, common.uInspect.value) * (i ? 1 - a : 1);
+        });
+        const target = marker.applyQuaternion(pose);
+        camera.position.lerp(vec(target.x * 0.43, target.y * 0.55, 9.3 + f.mobile * 2.7), play);
+        const q = camera.quaternion.clone();
+        camera.lookAt(
+          vec(target.x * 0.65, target.y * 0.64 - 0.57 - 1.11 * f.mobile, target.z * 0.67)
+        );
+        camera.quaternion.slerp(q, 1 - play);
+      }
     },
   };
 }

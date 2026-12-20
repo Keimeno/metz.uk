@@ -1,4 +1,5 @@
 import * as T from "three";
+import { kernels } from "../kernels";
 import {
   reframe,
   common,
@@ -16,7 +17,9 @@ import {
   tau,
   type Frame,
 } from "./base";
-const water = `
+const water =
+  kernels[4] +
+  `
 vec3 water(vec3 d){
  vec3 sun=normalize(vec3(.26,.64,-.8));
  float a=length(d-sun);
@@ -33,6 +36,9 @@ vec3 water(vec3 d){
  tint+=vec3(.54,.91,1.)*pow(fresnel,2.1)*sky*1.24*exp(-a*1.8);
  tint+=vec3(.76,.98,1.)*exp(-a*5.)*(.45+fresnel*3.);
  tint+=vec3(.37,.84,1.)*sky*fresnel*smoothstep(.72,.79,glint)*2.1;
+ float depth=uPlay*uDial*40.;
+ tint*=transmit(depth);
+ tint+=uPlay*vec3(.012,.13,.21)*exp(-a*3.)*(1.-uDial*.7);
  return tint;
 }
 `;
@@ -56,6 +62,8 @@ export function sea() {
  beam+=.28*fbm(vec2(angle*147.,uTime*.48));
  col+=vec3(.014,.242,.344)*pow(beam,.0+3.)*exp(-length(q)*.77);
  col*=.83+.24*fbm(uv*1.1+uTime*.062);
+ col*=mix(vec3(1.),transmit(uDial*20.),uPlay);
+ col=mix(col,vec3(.002,.016,.034)+.055*col,uInspect);
  gl_FragColor=vec4(col,1.);
  }`,
     { dir, focal }
@@ -77,6 +85,7 @@ export function sea() {
  float jitter=(noise(p.xy*15.+p.z*7.-uTime*.37)-.5)*.49;
  p=center+(p-center)*(.79+wobble+jitter);
  p+=vec3(sin(4.*a+uTime),cos(a*3.+uTime*.54),sin(a*5.+uTime*.38))*.059;
+ p+=uInspect*normalize(p-center)*(.17+.14*cos(a*8.+uTime));
  wp=(modelMatrix*vec4(p,1.)).xyz;
  N=mat3(modelMatrix)*normal;
  gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}
@@ -97,6 +106,10 @@ export function sea() {
  col+=vec3(.36,.848,1.)*pow(f,1.5)*.28;
  col+=vec3(.9,.98,1.)*pow(max(0.,dot(ref,normalize(vec3(.26,.64,-.8)))),12.)*1.46;
  col+=vec3(.055,.105,.127);
+ vec2 grid=vec2(atan(wp.y,wp.x),atan(N.y,N.z))*vec2(23.,5.);
+ vec2 g=abs(fract(grid)-.5)/max(fwidth(grid),vec2(.001));
+ float wire=1.-min(1.,min(g.x,g.y));
+ col=mix(col,vec3(.002,.07,.111)+wire*vec3(.13,.52,.71)+f*vec3(.98,.44,.17),uInspect);
  gl_FragColor=vec4(col,1.);
  }`,
     });
@@ -118,6 +131,8 @@ export function sea() {
  attribute vec2 params;varying float alpha;
  void main(){
  vec3 p=position+.085*vec3(sin(params.y*11.+uTime),sin(7.*params.y+uTime*1.65),cos(19.*params.y+uTime));
+ p+=normalize(p)*params.y*params.y*uInspect*1.3;
+ p.y+=uPlay*params.y*2.*uDial;
  vec4 v=modelViewMatrix*vec4(p,1.);
  gl_Position=projectionMatrix*v;gl_PointSize=clamp(params.x*uRes.y/max(1.,-v.z),1.,56.);
  alpha=(.54+.46*sin(params.y*18.+uTime))*smoothstep(.0,1.6,-v.z);}
@@ -148,13 +163,21 @@ export function sea() {
         vec(-1.84 * (1 - f.mobile) * (1 - out), 0.08 - f.mobile * 1.25, 0.25 - out * 2)
       );
       camera.rotateZ(inbound * 0.57 - 0.18 - out * 0.3);
+      const a = common.uPlay.value,
+        t = common.uDial.value;
+      camera.position.lerp(vec(sin(t * 4) * 1.4, -1.7 - t, 6.6 + f.mobile * 4 + t * 1.34), a);
+      const initial = camera.quaternion.clone();
+      camera.lookAt(vec(0, -1.04 - f.mobile * 0.68, 0));
+      camera.quaternion.slerp(initial, 1 - a);
       const focus = reframe(camera, f, 5.12, 0, 0.68, 1.27);
       camera.updateMatrixWorld();
       dir.value.setFromMatrix4(camera.matrixWorld);
       focal.value = Math.tan((camera.fov * Math.PI) / 360);
       bubbles.rotation.set(0.66 + sin(f.t * 0.24) * 0.16, 0.52 + cos(f.t * 0.3) * 0.25, f.t * 0.1);
       bubbles.scale.setScalar(1 + sin(f.t * 0.85) * 0.09 * (1 - focus));
-      bubbles.quaternion.slerp(new T.Quaternion(), focus);
+      bubbles.quaternion.slerp(new T.Quaternion(), Math.max(focus, a * 0.57));
+      bubbles.scale.multiplyScalar(1 - a + a * Math.pow(1 + 4 * t, -1 / 3));
+      bubbles.rotation.y += t * a * 0.59;
     },
   };
 }

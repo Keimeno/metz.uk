@@ -10,6 +10,7 @@ import {
   end,
   compress,
 } from "./timeline";
+import { controls } from "./controls";
 import { asset } from "./assets";
 import { read } from "./read";
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -69,7 +70,15 @@ setInterval(tick, 1000);
 let motion = reduced.matches;
 const screenLayer = $(".screen");
 let trip:
-  { start: number; duration: number; from: number; to: number; distant: boolean } | undefined;
+  | {
+      start: number;
+      duration: number;
+      from: number;
+      to: number;
+      distant: boolean;
+      reenter?: boolean;
+    }
+  | undefined;
 function interrupt() {
   if (trip?.distant) screenLayer.style.removeProperty("opacity");
   trip = undefined;
@@ -101,20 +110,39 @@ function go(n: number) {
   interrupt();
   const inTimeline =
     from >= firstYear - 0.05 && from <= lastYear + 0.05 && to >= firstYear && to <= lastYear;
-  const distant = delta > 1.3 || (inTimeline && delta > stride * 1.6);
+  const distant =
+    (delta > 1.3 &&
+      !(from > lastYear - 0.45 && to === end) &&
+      !(from > lastYear && to === lastYear)) ||
+    (inTimeline && delta > stride * 1.6);
   if (motion || reduced.matches || !view || delta < 0.09) {
     current = to;
     scrollTo({ top: (horizon() * to) / end, behavior: "instant" });
   } else
     trip = {
       start: performance.now(),
-      duration: distant ? 420 : delta < 0.9 ? 410 + delta * 260 : 1250 + delta * 350,
+      duration:
+        to === end && from > lastYear - 0.45
+          ? 4800
+          : distant
+            ? 420
+            : delta < 0.9
+              ? 410 + delta * 260
+              : 1250 + delta * 350,
       from,
       to,
       distant,
     };
   wake();
 }
+const deck = controls(screenLayer, go, () => {
+  interrupt();
+  current = 0;
+  phase = -1;
+  velocity = 0;
+  scrollTo({ top: 0, behavior: "instant" });
+  history.replaceState(null, "", location.pathname + location.search);
+});
 function setFrame(el: HTMLElement, opacity: number, offset: number) {
   if (opacity === 0 && el.hidden) return;
   el.hidden = opacity === 0;
@@ -139,7 +167,9 @@ function overlay(raw: number) {
       index === 0
         ? "Explore work"
         : index === 6
-          ? "Back to top"
+          ? motion
+            ? "Back to top"
+            : "Fly again"
           : index === 4
             ? "Timeline"
             : "Next project";
@@ -157,7 +187,7 @@ function overlay(raw: number) {
   for (let j = 0; j < 6; j++) {
     const local = episode - (j === 5 ? 6 : j);
     const alpha =
-      ease(j === 1 ? -0.325 : -0.37, -0.135, local) *
+      ease(j === 5 ? -0.145 : j === 1 ? -0.325 : -0.37, j === 5 ? -0.022 : -0.135, local) *
       (1 - ease(j ? 0.132 : 0.015, j ? 0.249 : 0.235, local));
     setFrame(frames[j], alpha, clamp(-local, -0.45, 0.55) * 110);
     if (j && j <= 4) {
@@ -165,7 +195,7 @@ function overlay(raw: number) {
       setFrame(stats[j - 1], a, (0.39 - local) * 154);
     }
   }
-  const visibility = ease(4.62, 4.87, episode) * (1 - ease(5.18, 5.5, episode));
+  const visibility = ease(4.62, 4.87, episode) * (1 - ease(5.038, 5.185, episode));
   setFrame(story, visibility, 0);
   if (visibility > 0) {
     const age = momentAt(raw);
@@ -190,7 +220,12 @@ function overlay(raw: number) {
   plate.dataset.scene = String(index);
   grip.style.transform = "scaleX(" + raw / end + ")";
   const strength =
-    index === 5 ? 0 : motion ? 1 : ease(-0.27, -0.112, d) * (1 - ease(0.128, 0.244, d));
+    index === 5
+      ? 0
+      : motion
+        ? 1
+        : ease(index === 6 ? -0.12 : -0.27, index === 6 ? -0.012 : -0.112, d) *
+          (1 - ease(0.128, 0.244, d));
   down.style.opacity = String(strength);
   down.inert = strength < 0.4;
   $("#shade").style.setProperty(
@@ -221,6 +256,7 @@ function loop(ts: number) {
       screenLayer.style.opacity = String(1 - ease(0, 0.29, t) + ease(0.32, 1, t));
       if (t >= 0.3 && Math.abs(current - to) > 0.001) {
         current = to;
+        if (trip.reenter) deck.enter();
         scrollTo({ top: (horizon() * to) / end, behavior: "instant" });
       }
     } else
@@ -249,7 +285,8 @@ function loop(ts: number) {
   }
   if (!view && !motion && current !== target) wake();
   if (view && !motion) {
-    view.draw(time, current, x, y, velocity, motion);
+    deck.tick(dt, current, time);
+    view.draw(time, current, x, y, velocity, motion, deck.input);
     if (dt > 0.026) slow += 2;
     else slow = Math.max(0, slow - 1);
     if (slow > 37 && ratio > 0.71) {
@@ -286,6 +323,7 @@ window.addEventListener("resize", () => {
 window.addEventListener("scroll", wake, { passive: true });
 reduced.addEventListener("change", () => {
   motion = reduced.matches;
+  deck.enable(!!view && !motion);
   // Finish a keyboard or button navigation even if motion changes mid-flight.
   if (motion && trip) go(trip.to);
   trip = undefined;
@@ -308,10 +346,13 @@ document.addEventListener("click", (e) => {
   e.preventDefault();
   if (dialog.open) dismiss();
   if (target.matches(".to-time")) history.replaceState(null, "", "#timeline");
-  go(Number(target.dataset.go));
+  if (target === down && lastChapter === 6 && view && !motion) {
+    go(firstYear);
+    if (trip) trip.reenter = true;
+  } else go(Number(target.dataset.go));
 });
 window.addEventListener("keydown", (e) => {
-  if (dialog.open || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (deck.owns(e) || dialog.open || e.altKey || e.ctrlKey || e.metaKey) return;
   let n: number;
   const forward = e.key === "ArrowDown" || e.key === "ArrowRight";
   const back = e.key === "ArrowUp" || e.key === "ArrowLeft";
@@ -347,6 +388,7 @@ function route() {
   if (["work", "contact", "about", ...names.slice(1, 5)].includes(id)) {
     if (!dialog.open) {
       interrupt();
+      deck.close(false);
       from = scrollY;
       document.body.classList.add("reading-mode");
       dialog.showModal();
@@ -399,6 +441,7 @@ overlay(current);
 route();
 function fallback() {
   canvas.hidden = true;
+  deck.enable(false);
   motion = true;
   lastChapter = -1;
   phase = -1;
@@ -412,6 +455,7 @@ canvas.addEventListener("webglcontextlost", (event) => {
 canvas.addEventListener("webglcontextrestored", () => {
   motion = reduced.matches;
   canvas.hidden = motion;
+  deck.enable(!!view && !motion);
   if (view && !motion) view.resize(ratio);
   wake();
 });
@@ -424,7 +468,8 @@ async function start() {
     ]);
     view = module.film(canvas, alps, paths);
     prev = 0;
-    view.draw(time, current, 0, 0, 0, motion);
+    deck.enable(!motion, paths);
+    view.draw(time, current, 0, 0, 0, motion, deck.input);
     canvas.classList.add("ready");
     void view.warm().catch(() => {
       /* The draw loop can compile any pending programs on demand. */

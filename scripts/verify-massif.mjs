@@ -193,6 +193,50 @@ try {
       await page.click("#close");
     }
   if (gl) {
+    await page.evaluate(() => document.activeElement?.blur());
+    await page.keyboard.down("Space");
+    await page.waitForSelector("#source:not([inert])");
+    assert.match(await page.textContent("#source pre"), /transmit/);
+    await page.keyboard.up("Space");
+    await page.waitForSelector("#source[inert]", { state: "attached" });
+    await jump(page, 0);
+    await page.waitForSelector("#start:not([inert])");
+    await page.click("#inspect");
+    await page.waitForSelector('#source[data-file="alpine"]:not([inert])');
+    assert.match(await page.textContent("#source pre"), /contour/);
+    await page.keyboard.press("Escape");
+    for (let n = 1; n <= 4; n++) {
+      await jump(page, n);
+      await page.click('[data-play="' + n + '"]');
+      await page.waitForSelector("#experiment:not([inert])");
+      await page.click(".ticks button:nth-child(2)");
+      const h = page.locator(".readout h2");
+      assert.equal(
+        await h.textContent(),
+        ["", "€1,383,906", "r/singularity", "Methods", "20.0 m"][n]
+      );
+      assert.equal(await page.getAttribute("#run", "aria-label"), "Play");
+      if (n === 1) {
+        await page.click(".variants button:last-child");
+        assert.notEqual(await h.textContent(), "€1,383,906");
+      }
+      await page.focus("#dial");
+      await page.keyboard.press("End");
+      if (n === 2) assert.equal(await h.textContent(), "r/all");
+      if (n === 3) assert.equal(await h.textContent(), "Results");
+      if (n === 4) assert.equal(await h.textContent(), "40.0 m");
+      await page.click("#run");
+      await page.click("#experiment .leave");
+      await page.waitForSelector("#experiment[inert]", { state: "attached" });
+    }
+    await page.click(".to-time");
+    await page.waitForSelector("#timeline:not([inert])");
+    await page.click(".return-flight");
+    await page.waitForSelector(".screen.entering");
+    await page.waitForSelector("#start:not([inert])");
+    console.log(
+      "Inspected live shaders, scrubbed all four projects and re-entered the opening through the CRT."
+    );
     await jump(page, 1);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.keyboard.press("Home");
@@ -218,12 +262,15 @@ try {
   assert.equal(await page.textContent(".moment h2"), "Today");
   await page.click(".later");
   await page.waitForSelector(".finish:not([inert])");
+  await page.waitForSelector(".down:not([inert])");
   await page.click(".down");
+  if (gl) await page.waitForSelector(".screen.entering");
   await page.waitForSelector("#start:not([inert])");
   console.log("Timeline navigation, arrow keys and contact transition checked.");
   await page.close();
   const accessible = await open(true);
   assert.equal(await accessible.isVisible("#cinema.ready"), false);
+  assert.equal(await accessible.isVisible("#inspect"), false);
   await accessible.keyboard.press("ArrowDown");
   await accessible.waitForSelector('[data-id="zenarios"]:not([inert])');
   await accessible.setViewportSize({ width: 390, height: 844 });
@@ -251,7 +298,7 @@ try {
       () => new Promise((resolve) => requestAnimationFrame(() => resolve()))
     );
     for (let i = 0; i < 6; i++) {
-      await jump(accessible, i === 5 ? 9.4 : i);
+      await jump(accessible, i === 5 ? 10.4 : i);
       const bounds = await accessible.locator(".frame:not([hidden])").evaluate((el) => {
         const r = el.getBoundingClientRect(),
           h = el.querySelector("h1,h2");
@@ -305,6 +352,7 @@ try {
   await fallback.waitForSelector("#cinema[hidden]", { state: "attached" });
   await fallback.click(".down");
   await fallback.waitForSelector(".project:not([inert])");
+  assert.equal(await fallback.isVisible(".experience"), false);
   assert.match(
     await fallback.locator("#still").evaluate((el) => el.style.backgroundImage),
     /zenarios/
@@ -312,6 +360,7 @@ try {
   await fallback.evaluate(() => (location.hash = "timeline/python"));
   await fallback.waitForSelector("#timeline:not([inert])");
   assert.equal(await fallback.textContent(".moment h2"), "Python");
+  assert.equal(await fallback.isVisible(".experience"), false);
   assert.match(
     await fallback.locator("#still").evaluate((el) => el.style.backgroundImage),
     /time-python\.jpg/

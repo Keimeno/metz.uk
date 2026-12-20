@@ -1,5 +1,7 @@
 import * as T from "three";
+import { kernels } from "../kernels";
 import {
+  common,
   world,
   backdrop,
   geometry,
@@ -14,7 +16,9 @@ import {
 } from "./base";
 // Each luminous filament is a single household trajectory. Longitudinal position
 // follows time, and the coordinate perpendicular to the current follows wealth.
-const field = `
+const field =
+  kernels[1] +
+  `
 varying vec3 tone;
 varying float energy;
 vec3 projectPath(vec3 a,vec3 b){
@@ -52,7 +56,9 @@ export function market(net: Int32Array) {
     meta: number[] = [],
     indices: number[] = [],
     particles: number[] = [],
-    infos: number[] = [];
+    infos: number[] = [],
+    ranks: number[] = [],
+    randomRanks: number[] = [];
   const medians = [];
   for (let j = 0; j <= 54; j++) {
     const sorted = Array.from({ length: 1000 }, (_, i) => net[i * 56 + j]).sort((a, b) => a - b);
@@ -69,21 +75,28 @@ export function market(net: Int32Array) {
       const absolute = 0.18 + 0.102 * Math.asinh(net[i * 56 + j] / 120000);
       pos.push(t, y, absolute);
       meta.push(lane, shine, e);
+      ranks.push(i);
       if (j > 0) indices.push(index - 1, index);
       if (r() < 0.37) {
         particles.push(t, y, absolute);
         infos.push(lane, shine, e);
+        randomRanks.push(i);
       }
     }
   }
-  const g = geometry(pos, { meta: [3, meta] });
+  const g = geometry(pos, { meta: [3, meta], rank: [1, ranks] });
   g.setIndex(indices);
   const vs =
     field +
     `
- attribute vec3 meta;
+ attribute vec3 meta;attribute float rank;
  void main(){
  vec3 loc=projectPath(position,meta);
+ float selected=1.-step(.1,abs(uRank-rank));
+ float ring=wave(position.x,uDial);
+ loc.y+=uPlay*ring*meta.x*.82;
+ loc.z+=uPlay*selected*2.35;
+ loc=mix(loc,vec3((position.x-.5)*24.,(position.z-.5)*11.,meta.x*5.),uInspect*.93);
  vec4 v=modelViewMatrix*vec4(loc,1.);
  float focus=resolveData(.026*meta.y);
  gl_Position=diagram(position.xz,projectionMatrix*v,focus);
@@ -100,6 +113,11 @@ export function market(net: Int32Array) {
  tone=mix(tone,resolved,focus);
  float intensity=meta.z<0.?.72:.041+pow(k,10.)*.048;
  energy=mix(energy,intensity,focus);
+ tone=mix(tone,vec3(.57,.93,1.),selected*uPlay);
+ energy*=mix(1.,.21+.89*ring+selected*4.,uPlay);
+ energy+=uPlay*(.027*ring+selected*.92);
+ tone=mix(tone,mix(vec3(.096,.49,.79),vec3(1.,.21,.04),step(.88,k)),uInspect);
+ energy=mix(energy,.052+.3*ring+.28*step(.88,k),uInspect);
  `;
   const lines = new T.LineSegments(
     g,
@@ -108,13 +126,15 @@ export function market(net: Int32Array) {
   lines.frustumCulled = false;
   scene.add(lines);
   const particlesMesh = new T.Points(
-    geometry(particles, { meta: [3, infos] }),
+    geometry(particles, { meta: [3, infos], rank: [1, randomRanks] }),
     particleMaterial(
       vs +
         `
  gl_PointSize=clamp((.015+k*.034)*uRes.y/max(1.,-v.z),1.,21.);
  energy*=.35+1.4*smoothstep(.79,1.,pulse);
  gl_PointSize=mix(gl_PointSize,2.,focus);
+ gl_PointSize+=uPlay*ring*(1.9+selected*5.);
+ gl_PointSize=mix(gl_PointSize,2.4,uInspect);
  energy*=1.-.6*focus;
  }`,
       field +
@@ -137,6 +157,18 @@ export function market(net: Int32Array) {
         15.8 - out * 15.8 - 11.4 * inbound + f.mobile * 2.8
       );
       camera.lookAt(vec(1 + out * 13, -0.73 + out * 2 - inbound * 1.2 - f.mobile * 1.5, 0));
+      const a = common.uPlay.value,
+        t = common.uDial.value;
+      const center = (t - 0.52) * 32;
+      camera.position.lerp(
+        vec(center - 5 + 2 * f.x, 3.8 + 1.15 * sin(t * 9) + f.y, 8.2 + f.mobile * 3.4),
+        a
+      );
+      const normal = camera.quaternion.clone();
+      camera.lookAt(
+        vec(center + 0.85, Math.sin(9.2 * t - 0.32) * 1.5 + 2.7 * (t - 0.5) - f.mobile * 2, 0)
+      );
+      camera.quaternion.slerp(normal, 1 - a);
       camera.rotateZ(0.42 + inbound * 0.57 - out * 0.76 + sin(f.t * 0.11) * 0.05);
     },
   };

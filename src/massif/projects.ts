@@ -99,14 +99,15 @@ export function titles() {
  <section class="frame project" data-id="${p.id}" inert>
  <div class="mono kicker"><b></b>${numbers(j + 1)} &nbsp; / &nbsp; ${p.category}</div>
  <h2>${p.name}</h2><p>${p.intro}</p>
- <a class="open" href="#${p.id}">View project ${icon("arrow")}</a>
+ <div class="project-actions"><a class="open" href="#${p.id}">View project ${icon("arrow")}</a>
+ <button class="experience line" data-play="${j + 1}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4Z" fill="currentColor" stroke="none"/></svg>${["Fly the paths", "Follow a story", "Typeset it", "Dive in"][j]}</button></div>
  </section>`
       )
       .join("") +
     `
  <section class="frame finish" inert>
  <div class="mono kicker"><b></b>Munich &nbsp; / &nbsp; <time></time></div>
- <h2>Let’s talk.</h2><div class="pair"><a class="open" href="#contact">Get in touch ${icon("out")}</a><a class="line" href="#work">All nine projects</a></div>
+ <h2>Let’s build<br>something.</h2><div class="pair"><a class="open" href="#contact">Get in touch ${icon("out")}</a><a class="line" href="#work">All nine projects</a></div>
  </section>` +
     projects
       .map(
