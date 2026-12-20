@@ -1,6 +1,6 @@
 {
   "about": "First and last commit of each file, for builds without the git history (src/lib/dates.ts). Written by `npm run gen:dates`; don't edit by hand.",
-  "commit": "7162f8d56f1a53c8f25ddaadc1f07dd966c95a79",
+  "commit": "911eb4b45125b7b094f2a1a4c30ad32b6885c4fe",
   "files": {
     ".gitignore": {
       "created": "2026-07-17T18:42:18.000Z",
@@ -1739,8 +1739,8 @@
     },
     "weather.mjs": {
       "created": "2026-12-20T17:01:05.000Z",
-      "modified": "2026-12-20T17:01:05.000Z",
-      "blob": "945499c4d00c1474bc73576ce3652bc382ef174e"
+      "modified": "2026-12-20T23:42:03.000Z",
+      "blob": "bc3c09a12300d42d39724a31b65cddef68e20ed4"
     },
     "wrangler.jsonc": {
       "created": "2026-10-15T20:24:51.000Z",
