@@ -1,6 +1,6 @@
 {
   "about": "First and last commit of each file, for builds without the git history (src/lib/dates.ts). Written by `npm run gen:dates`; don't edit by hand.",
-  "commit": "13302332afefa7c270f7ad7f66047ce288768307",
+  "commit": "0cc6c3661be455e5a2976519e316bba4b606fff5",
   "files": {
     ".gitignore": {
       "created": "2026-07-17T18:42:18.000Z",
@@ -354,8 +354,8 @@
     },
     "public/media/massif/stills/end.jpg": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T04:35:02.000Z",
-      "blob": "b4877d38c7693fd6c47905d258c92f493316f0df"
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "cb4e4b74bed18d49fba6592f54b5f5eae6727917"
     },
     "public/media/massif/stills/home.jpg": {
       "created": "2026-12-20T04:35:02.000Z",
@@ -369,8 +369,8 @@
     },
     "public/media/massif/stills/m-end.jpg": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T04:35:02.000Z",
-      "blob": "ac1f3e2df591a6d86ca3bc6169fa05687685f702"
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "cc47b87597a5583222ab4e9ca0ea13e54ba60cbc"
     },
     "public/media/massif/stills/m-home.jpg": {
       "created": "2026-12-20T04:35:02.000Z",
@@ -399,8 +399,8 @@
     },
     "public/media/massif/stills/m-time-early.jpg": {
       "created": "2026-12-20T16:03:21.000Z",
-      "modified": "2026-12-20T16:03:21.000Z",
-      "blob": "f9fbd82e5a9bca71722e03e952dc92c413932c13"
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "bf740613eae2de48b29fec0f48e147069639ce3b"
     },
     "public/media/massif/stills/m-time-internships.jpg": {
       "created": "2026-12-20T16:03:21.000Z",
@@ -414,8 +414,8 @@
     },
     "public/media/massif/stills/m-time-mercura.jpg": {
       "created": "2026-12-20T16:03:21.000Z",
-      "modified": "2026-12-20T16:03:21.000Z",
-      "blob": "0151588651cdd64dbbdec0090f219eee0213b440"
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "de5cc2627edc9b55cf26210fbcbbd01e9adc6bb5"
     },
     "public/media/massif/stills/m-time-plugins.jpg": {
       "created": "2026-12-20T16:03:21.000Z",
@@ -469,8 +469,8 @@
     },
     "public/media/massif/stills/time-early.jpg": {
       "created": "2026-12-20T16:03:21.000Z",
-      "modified": "2026-12-20T16:03:21.000Z",
-      "blob": "9ef3feb01a3025c29a3f9f9fa7f74d513a1eb5e7"
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "06fee1bc367f0e0652e3529c2ea55c11a3f20f78"
     },
     "public/media/massif/stills/time-internships.jpg": {
       "created": "2026-12-20T16:03:21.000Z",
@@ -484,8 +484,8 @@
     },
     "public/media/massif/stills/time-mercura.jpg": {
       "created": "2026-12-20T16:03:21.000Z",
-      "modified": "2026-12-20T16:03:21.000Z",
-      "blob": "34a7396f06d66644fb09a45572b263de21731d94"
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "85906b7b825d4cdbcd1165f2a5fc6d5a0caa546b"
     },
     "public/media/massif/stills/time-plugins.jpg": {
       "created": "2026-12-20T16:03:21.000Z",
@@ -869,8 +869,8 @@
     },
     "scripts/verify-massif.mjs": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T16:03:21.000Z",
-      "blob": "5742e8a0f8b16ef509e7a731ec33ff551256457d"
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "8064adbff8ecf758a41e529d451f636e96d70b94"
     },
     "src/assets/fonts/fonts.json": {
       "created": "2026-10-15T19:02:17.000Z",
@@ -1287,6 +1287,11 @@
       "modified": "2026-12-20T04:35:02.000Z",
       "blob": "d0a36a1ed132ba6ca7c491b9c8f83e6aac57fa80"
     },
+    "src/massif/controls.ts": {
+      "created": "2026-12-20T16:38:43.000Z",
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "4af7252ccf305f9830679d71799f22bad60a0bd1"
+    },
     "src/massif/data/channels.json": {
       "created": "2026-12-20T04:35:02.000Z",
       "modified": "2026-12-20T04:35:02.000Z",
@@ -1297,15 +1302,20 @@
       "modified": "2026-12-20T04:35:02.000Z",
       "blob": "83ae3a3e43abcf21cb21abcfd302dfa618d423e4"
     },
+    "src/massif/kernels.ts": {
+      "created": "2026-12-20T16:38:43.000Z",
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "732c96a6ac41799dc03283ee59eee238fe2fcaf4"
+    },
     "src/massif/main.ts": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T16:03:21.000Z",
-      "blob": "00d7a47212976b1b601ed280d24519b05d1b4791"
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "51e777bbaf39567c6eecfcd29fd10a3ac1f9292e"
     },
     "src/massif/projects.ts": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T16:03:21.000Z",
-      "blob": "368d3d70b9761f1a990c75282d69aae3ca9c61c7"
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "d0b48f025249e415fab87a0ed456c111ccef92fd"
     },
     "src/massif/read.ts": {
       "created": "2026-12-20T04:35:02.000Z",
@@ -1314,23 +1324,23 @@
     },
     "src/massif/scene/alpine.ts": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T16:03:21.000Z",
-      "blob": "dfbd67457cf29f1eb735f566f94fa6cb725e03a6"
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "ac0b1ffaa6a6fca826847d5e9056f417ae55595a"
     },
     "src/massif/scene/base.ts": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T04:35:02.000Z",
-      "blob": "0dc190e0b0c6cbd42803665bd3b06001d1094635"
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "de047be92abc969117708ebee92d650647b25fc2"
     },
     "src/massif/scene/chronos.ts": {
       "created": "2026-12-20T16:03:21.000Z",
-      "modified": "2026-12-20T16:03:21.000Z",
-      "blob": "deec9277c88432b88a7fcf0006a5b0eb01bfcf8b"
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "b9a4b4bbfb37ff49413d0aa9be5d6063ebb6d3dc"
     },
     "src/massif/scene/figures.ts": {
       "created": "2026-12-20T16:03:21.000Z",
-      "modified": "2026-12-20T16:03:21.000Z",
-      "blob": "8ab00a38d4c9956c4431e73e144661e0eb5e2bb2"
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "68655b5d44541c017cfce749260f400fe68665b5"
     },
     "src/massif/scene/figures.worker.ts": {
       "created": "2026-12-20T16:03:21.000Z",
@@ -1339,38 +1349,48 @@
     },
     "src/massif/scene/film.ts": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T16:03:21.000Z",
-      "blob": "8de5f512dd528b925f072baf6579f802b3d42840"
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "0780cac8acff275e60dd07a4b8c244b46aa819cb"
+    },
+    "src/massif/scene/finale.ts": {
+      "created": "2026-12-20T16:38:43.000Z",
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "bd1273f6c6648019a6b2bb75f77d8e3963e6821e"
     },
     "src/massif/scene/finance.ts": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T04:35:02.000Z",
-      "blob": "04f65e292ff96448ac5bb25dc31e956ecaaabf4f"
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "1424f0c67edec814e1bdf0fe7c99050f7471246a"
     },
     "src/massif/scene/paper.ts": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T04:35:02.000Z",
-      "blob": "b6456373af1ff142a14df37f2c6bcbd09c08e431"
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "067d910621bab6047a92ddd522f25d033f8d02a8"
+    },
+    "src/massif/scene/reel.ts": {
+      "created": "2026-12-20T16:38:43.000Z",
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "48c3f28644006ce46c8db6ef2cc43fd047f84d64"
     },
     "src/massif/scene/sea.ts": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T04:35:02.000Z",
-      "blob": "ed03c8a585f08d830d8688f89d24b796cbf640b2"
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "ad2408a97c316ae42d32cbfb2c51fbb06626ad5f"
     },
     "src/massif/scene/under.ts": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T04:35:02.000Z",
-      "blob": "70c6f4ccabccb2376f073367cdc6f375fb4b3328"
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "ae9726b02ca054da1978e679cc31c30899f87d26"
     },
     "src/massif/style.css": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T16:03:21.000Z",
-      "blob": "52bf596519dda55007c68afcaf5a24c15794e056"
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "fef1268709683f7faccf2ed5c4f74c5686280eac"
     },
     "src/massif/timeline.ts": {
       "created": "2026-12-20T16:03:21.000Z",
-      "modified": "2026-12-20T16:03:21.000Z",
-      "blob": "2ef212b0a912bc3166c6487e27deaa27a411c732"
+      "modified": "2026-12-20T16:38:43.000Z",
+      "blob": "caa813f2faa450c83b89b68317f69f4ecf988ae6"
     },
     "src/pages/404.astro": {
       "created": "2026-09-24T18:54:38.000Z",
