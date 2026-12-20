@@ -1,6 +1,6 @@
 {
   "about": "First and last commit of each file, for builds without the git history (src/lib/dates.ts). Written by `npm run gen:dates`; don't edit by hand.",
-  "commit": "911eb4b45125b7b094f2a1a4c30ad32b6885c4fe",
+  "commit": "6f392d3321e77f0eda1c8b1ddfa0379ac0b14bcc",
   "files": {
     ".gitignore": {
       "created": "2026-07-17T18:42:18.000Z",
@@ -1394,8 +1394,8 @@
     },
     "src/massif/scene/sky.ts": {
       "created": "2026-12-20T17:01:05.000Z",
-      "modified": "2026-12-20T17:01:05.000Z",
-      "blob": "d5770d0425810eeedc69a1919bda2e1913ace030"
+      "modified": "2026-12-20T23:43:58.000Z",
+      "blob": "7d29a48b06deb78387cb1aa8b1be50f3814b02ec"
     },
     "src/massif/scene/under.ts": {
       "created": "2026-12-20T04:35:02.000Z",
@@ -1739,8 +1739,8 @@
     },
     "weather.mjs": {
       "created": "2026-12-20T17:01:05.000Z",
-      "modified": "2026-12-20T23:42:03.000Z",
-      "blob": "bc3c09a12300d42d39724a31b65cddef68e20ed4"
+      "modified": "2026-12-20T23:43:58.000Z",
+      "blob": "b41cdc6a63fad8f4af9cd94cc58639cb8405047d"
     },
     "wrangler.jsonc": {
       "created": "2026-10-15T20:24:51.000Z",
