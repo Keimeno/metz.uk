@@ -48,7 +48,7 @@ export default {
       try {
         const upstream = await fetch(station, {
           signal: AbortSignal.timeout(4200),
-          redirect: "error",
+          redirect: "manual",
         });
         if (upstream.ok) data = observation(await upstream.text());
       } catch {
