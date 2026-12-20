@@ -40,7 +40,9 @@ export default {
     if (url.pathname !== "/api/munich.json") return env.ASSETS.fetch(request);
     if (!["GET", "HEAD"].includes(request.method))
       return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
-    const key = new Request(url.origin + url.pathname);
+    // Share at the edge for at most ten minutes, even under a longer zone TTL.
+    const bucket = Math.floor(Date.now() / 600000);
+    const key = new Request(url.origin + url.pathname + "?window=" + bucket);
     const cache = caches.default;
     let response = await cache.match(key);
     if (!response) {
@@ -65,6 +67,10 @@ export default {
       });
       ctx.waitUntil(cache.put(key, response.clone()));
     }
-    return request.method === "HEAD" ? new Response(null, { headers: response.headers }) : response;
+    // The site's minimum browser TTL outlasts the station report. Keep it
+    // out of the browser cache while retaining the shared edge copy.
+    const headers = new Headers(response.headers);
+    headers.set("Cache-Control", "no-store");
+    return new Response(request.method === "HEAD" ? null : response.body, { headers });
   },
 };

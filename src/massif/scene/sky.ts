@@ -98,6 +98,7 @@ export function skyClock() {
     try {
       const response = await fetch("/api/munich.json", {
         credentials: "omit",
+        cache: "no-store",
         referrerPolicy: "no-referrer",
         signal: AbortSignal.timeout(6000),
       });
