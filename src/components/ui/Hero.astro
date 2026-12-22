@@ -1,0 +1,138 @@
+---
+// The first screen of a page: words in the lower left over the world behind the page, as in the flight, and
+// a picture on the right if the project has one of its own. A case study ends with the first screen of the
+// next one, in the same place, so that walking through the doorway changes nothing but the page.
+interface Props {
+  title: string;
+  line?: string;
+  /** Written small above the title. */
+  kicker: string;
+  kickerHref?: string;
+  as?: "h1" | "h2";
+  /** Titles as long as a sentence are set smaller. */
+  size?: "name" | "long" | "sentence";
+}
+const { title, line, kicker, kickerHref, as: Title = "h1", size } = Astro.props;
+const set = size ?? (title.length > 26 ? "sentence" : title.length > 12 ? "long" : "name");
+const main = Title === "h1";
+/** One long German word gets the width it needs instead of a hyphen. */
+const word = !/\s/.test(title) && title.length > 14;
+---
+
+<div
+  class:list={[
+    "hero",
+    `hero--${set}`,
+    { "hero--word": word },
+    { "hero--pictured": Astro.slots.has("picture") },
+  ]}
+  data-hero={main || undefined}>
+  <div class="hero__words">
+    <p class="kicker">
+      <b aria-hidden="true"></b>
+      {kickerHref ? <a href={kickerHref}>{kicker}</a> : kicker}
+      <slot name="kicker" />
+    </p>
+    <Title class="hero__title">{title}</Title>
+    {line && <p class="hero__line">{line}</p>}
+    <slot />
+  </div>
+  {Astro.slots.has("picture") && (
+    <div class="hero__picture">
+      <slot name="picture" />
+    </div>
+  )}
+</div>
+
+<style>
+  .hero {
+    position: relative;
+    display: grid;
+    align-items: end;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100svh;
+    padding: 120px var(--gutter) clamp(56px, 12.5vh, 170px);
+  }
+  .hero--pictured {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--gutter);
+  }
+  .hero__title {
+    margin: 0 0 0 -0.055em;
+    font-size: min(8.7vw, 15vh);
+    font-weight: 482;
+    letter-spacing: -0.067em;
+    line-height: 0.96;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .hero--long .hero__title {
+    max-width: 11em;
+    font-size: min(6.6vw, 12.4vh);
+    letter-spacing: -0.06em;
+  }
+  .hero--sentence .hero__title {
+    max-width: 13.5em;
+    font-size: min(5.6vw, 10.6vh);
+    letter-spacing: -0.055em;
+    line-height: 1;
+  }
+  .hero__line {
+    max-width: 24em;
+    margin: 1.16em 0 0;
+    color: #fcfcfad9;
+    font-size: clamp(18px, 1.5vw, 30px);
+    font-weight: 390;
+    letter-spacing: -0.029em;
+    line-height: 1.38;
+    text-wrap: pretty;
+  }
+  .hero__picture {
+    align-self: center;
+    justify-self: center;
+    width: 100%;
+    display: grid;
+    justify-items: center;
+    /* It hangs in the room and turns a little towards the visitor. */
+    perspective: 1100px;
+  }
+  .hero__picture > :global(*) {
+    transform: rotateY(calc(var(--mx, 0) * 5deg)) rotateX(calc(var(--my, 0) * -4deg))
+      translate3d(calc(var(--mx, 0) * -10px), calc(var(--my, 0) * -8px), 0);
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  @media (max-width: 860px), (max-aspect-ratio: 1/1) {
+    .hero {
+      padding-bottom: clamp(44px, 9vh, 100px);
+    }
+    .hero--pictured {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 34px;
+    }
+    .hero--pictured .hero__picture {
+      grid-row: 1;
+      align-self: end;
+    }
+    .hero__title {
+      font-size: min(15.4vw, 11vh);
+    }
+    .hero--long .hero__title {
+      font-size: min(11.6vw, 9vh);
+    }
+    .hero--sentence .hero__title {
+      font-size: min(10vw, 7.4vh);
+    }
+    .hero--word .hero__title {
+      font-size: min(9.7vw, 9vh);
+    }
+    .hero__line {
+      max-width: 27em;
+      font-size: clamp(17px, 2.3vw, 24px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero__picture > :global(*) {
+      transform: none;
+    }
+  }
+</style>

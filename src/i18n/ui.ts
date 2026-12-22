@@ -8,13 +8,13 @@ const en = {
   "site.role": "Software engineer in Munich",
   "site.description":
     "Constantin Metz is a self-taught software engineer in Munich who builds products end to end: engines, interfaces, and the films that launch them.",
-  "skip": "Skip to content",
+  skip: "Skip to content",
 
   "nav.label": "Main",
   "nav.home": "Home",
   "nav.work": "Work",
   "nav.about": "About",
-  "nav.history": "History",
+  "nav.history": "Timeline",
   "nav.writing": "Writing",
   "nav.menu": "Menu",
   "nav.email": "Email",
@@ -34,7 +34,7 @@ const en = {
   "footer.note": "Built by hand in Munich. No cookies, no tracking.",
 
   "work.title": "Work",
-  "work.featured": "Stations on the thread",
+  "work.featured": "Projects",
   "work.more": "More things I've built",
   "work.case": "Case study",
   "work.all": "All work",
@@ -42,7 +42,8 @@ const en = {
   "work.stack": "Stack",
   "work.years": "When",
   "work.links": "Links",
-  "work.next": "Next",
+  "work.next": "Next project",
+  "work.enter": "View project",
   "work.back": "All work",
 
   "link.appStore": "App Store",
@@ -80,7 +81,7 @@ const en = {
   "home.toTop": "Back to the top",
 
   "date.present": "today",
-  "notFound.title": "Not found",
+  "notFound.title": "Lost in the fog",
   "notFound.body": "This page doesn't exist, or it has moved.",
   "notFound.home": "Go to the home page",
 } as const;
@@ -92,7 +93,7 @@ const de = {
   "site.role": "Softwareentwickler in München",
   "site.description":
     "Constantin Metz ist ein autodidaktischer Softwareentwickler aus München, der Produkte von Anfang bis Ende baut: Engines, Oberflächen und die Filme, mit denen sie starten.",
-  "skip": "Zum Inhalt springen",
+  skip: "Zum Inhalt springen",
 
   "nav.label": "Hauptnavigation",
   "nav.home": "Start",
@@ -118,7 +119,7 @@ const de = {
   "footer.note": "Von Hand gebaut in München. Keine Cookies, kein Tracking.",
 
   "work.title": "Projekte",
-  "work.featured": "Stationen des Threads",
+  "work.featured": "Projekte",
   "work.more": "Weitere Projekte",
   "work.case": "Fallstudie",
   "work.all": "Alle Projekte",
@@ -126,7 +127,8 @@ const de = {
   "work.stack": "Stack",
   "work.years": "Zeitraum",
   "work.links": "Links",
-  "work.next": "Weiter",
+  "work.next": "Nächstes Projekt",
+  "work.enter": "Projekt ansehen",
   "work.back": "Alle Projekte",
 
   "link.appStore": "App Store",
@@ -137,11 +139,13 @@ const de = {
   "link.pr": "Pull Request",
 
   "writing.title": "Texte",
-  "writing.lede": "Notizen zu Dingen, die ich gebaut habe: wie sie funktionieren und wie ich sie heute bauen würde.",
+  "writing.lede":
+    "Notizen zu Dingen, die ich gebaut habe: wie sie funktionieren und wie ich sie heute bauen würde.",
   "writing.read": "Lesen",
   "writing.all": "Alle Texte",
   "writing.draft": "Entwurf",
-  "writing.draftNote": "Dies ist ein Entwurf. Der Text wird noch überarbeitet und kann sich ändern.",
+  "writing.draftNote":
+    "Dies ist ein Entwurf. Der Text wird noch überarbeitet und kann sich ändern.",
   "writing.published": "Veröffentlicht",
   "writing.minutes": "Min. Lesezeit",
   "writing.otherLang": "Read in English",
@@ -164,7 +168,7 @@ const de = {
   "home.toTop": "Zurück nach oben",
 
   "date.present": "heute",
-  "notFound.title": "Nicht gefunden",
+  "notFound.title": "Im Nebel verlaufen",
   "notFound.body": "Diese Seite gibt es nicht, oder sie ist umgezogen.",
   "notFound.home": "Zur Startseite",
 } as const satisfies Record<UiKey, string>;

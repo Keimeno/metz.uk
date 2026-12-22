@@ -16,6 +16,7 @@ import {
 } from "./base";
 import { atmosphere, type skyClock } from "./sky";
 import { kernels } from "../kernels";
+import { say } from "../words";
 
 // Metres throughout. The open window is z=0, the display is 2.4 m behind it.
 // Batch static architecture by distance so the entire city is one draw.
@@ -360,8 +361,21 @@ function terminal() {
   }
   c.font = "24px monospace";
   c.fillStyle = "#b6d2e7";
-  c.fillText("zenarios    /    finance.vert", 530, 37);
-  c.font = "37px monospace";
+  c.fillText("finance.vert", 170, 38);
+  // The other half of the screen shows the site itself, as it is at this moment (`pane`).
+  c.fillStyle = "#05090f";
+  c.fillRect(806, 60, 730, 800);
+  c.fillStyle = "#0c1a26";
+  c.beginPath();
+  c.roundRect(842, 12, 660, 36, 18);
+  c.fill();
+  c.fillStyle = "#ff6a38";
+  c.beginPath();
+  c.arc(868, 30, 6, 0, tau);
+  c.fill();
+  c.fillStyle = "#d3e4ef";
+  c.fillText("metz.uk", 890, 38);
+  c.font = "31px monospace";
   const lines = [
     "// 1,000 possible futures",
     "",
@@ -370,13 +384,18 @@ function terminal() {
     "vec3 projectPath(vec3 a, vec3 b) {",
     "  float t = a.x;",
     "  float depth = b.x;",
-    "  float amp = smoothstep(.04, .55, t);",
+    "  float amp = smoothstep(.04,",
+    "    .55, t);",
     "  float spread = 1.2 + amp * 1.6;",
   ];
+  c.save();
+  c.beginPath();
+  c.rect(0, 60, 800, 800);
+  c.clip();
   lines.forEach((s, i) => {
-    let x = 156;
+    let x = 112;
     c.fillStyle = "#587184";
-    c.fillText(String(i + 1).padStart(2, "0"), 48, 144 + i * 54);
+    c.fillText(String(i + 1).padStart(2, "0"), 36, 132 + i * 52);
     for (const token of s.split(/(float|vec3|return|exp|smoothstep|[0-9.]+)/)) {
       c.fillStyle =
         i === 0
@@ -386,10 +405,23 @@ function terminal() {
             : /^[a-z0-9]+$/.test(token)
               ? "#ff8b52"
               : "#d9edfd";
-      c.fillText(token, x, 144 + i * 54);
+      c.fillText(token, x, 132 + i * 52);
       x += c.measureText(token).width;
     }
   });
+  c.restore();
+  // Below it, where the format of the visitor's screen leaves room, the server's log.
+  c.font = "24px monospace";
+  [
+    ["$ npm run dev", "#d3e4ef"],
+    ["  metz.uk is live", "#3ed691"],
+    ["  drawing 60 pictures a second", "#7f9db0"],
+    [say("  1 visitor: you", "  1 visitor: du"), "#ff8b52"],
+  ].forEach(([line, colour], i) => {
+    c.fillStyle = colour;
+    c.fillText(line, 838, 640 + i * 46);
+  });
+  // One dives into the cursor: it is the centre of the screen.
   c.fillStyle = "#ff712e";
   c.fillRect(754, 407, 27, 46);
   return new T.CanvasTexture(canvas);
@@ -490,7 +522,8 @@ export function zoom(weather: ReturnType<typeof skyClock>["uniforms"], through: 
       col=base*(vec3(.069,.096,.136)+vec3(1.,.443,.139)*amber*(.34+max(0.,dot(n,normalize(l))))+vec3(.21,.56,1.)*blue*(.35+max(0.,dot(n,normalize(m)))));
       col+=vec3(.55,.22,.07)*amber*pow(max(0.,dot(eye,reflect(-normalize(l),n))),17.)*.35;
     }
-    if(k==3.)col=base*1.64;
+    // Bright lamps are nearly white; coloured ones keep their colour.
+    if(k==3.)col=mix(base*1.5,vec3(1.12,.84,.55),smoothstep(.3,.5,base.g));
     if(dist<.23){
       vec3 die=base*(.39+abs(n.z)*.57)+vec3(.65,.24,.048)*pow(abs(dot(eye,n)),25.);
       col=mix(col,die,1.-smoothstep(.13,.21,dist));
@@ -601,6 +634,44 @@ export function zoom(weather: ReturnType<typeof skyClock>["uniforms"], through: 
   );
   glass.position.z = -2.4;
   scene.add(glass);
+  // The site on its own monitor: the picture on the visitor's screen, what is written on it, and their mouse.
+  const screen = {
+    live: { value: null as T.Texture | null },
+    page: { value: null as T.Texture | null },
+    cursor: { value: new T.Vector3(0.5, 0.5, 0) },
+    ratio: { value: 1.6 },
+  };
+  const pane = new T.Mesh(
+    new T.PlaneGeometry(1, 1),
+    new T.ShaderMaterial({
+      uniforms: screen,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+      vertexShader: `varying vec2 coord;void main(){coord=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      // It has been through the darkroom already; alpha 0 tells film.ts to leave it as it is.
+      fragmentShader: `varying vec2 coord;uniform sampler2D live,page;uniform vec3 cursor;uniform float ratio;
+   float side(vec2 p,vec2 a,vec2 b){vec2 e=b-a,w=p-a;return (e.x*w.y-e.y*w.x)/length(e);}
+   float arrow(vec2 p){
+    vec2 a=vec2(0.),b=vec2(0.,-1.),c=vec2(.70,-.68);
+    return -min(side(p,a,b),min(side(p,b,c),side(p,c,a)));
+   }
+   void main(){
+    vec3 col=texture2D(live,coord).rgb;
+    vec4 ink=texture2D(page,coord);
+    col=col*(1.-ink.a)+ink.rgb;
+    if(cursor.z>0.){
+     vec2 p=(coord-cursor.xy)*vec2(ratio,1.)*34.;
+     float d=arrow(p),w=fwidth(p.y);
+     col=mix(col,vec3(.03),smoothstep(.12+w,.12,d));
+     col=mix(col,vec3(1.),smoothstep(w,0.,d));
+    }
+    gl_FragColor=vec4(col,0.);
+   }`,
+    })
+  );
+  pane.position.set(0.276, 0, -2.3994);
+  scene.add(pane);
   const die = new T.Mesh(
     new T.PlaneGeometry(0.0162, 0.0162),
     new T.ShaderMaterial({
@@ -636,16 +707,43 @@ export function zoom(weather: ReturnType<typeof skyClock>["uniforms"], through: 
   );
   die.position.z = -2.3988;
   scene.add(die);
+  const depthAt = (t: number) => {
+    const p = clamp((t - 0.186) / 0.65);
+    return 91 * Math.exp(-5.84 * p - 3.78 * p * p * p);
+  };
+  /** The part of the monitor the site has, in the visitor's own format. */
+  const fit = (ar: number) => {
+    const w = Math.min(0.468, 0.505 * ar);
+    pane.scale.set(w, w / ar, 1);
+    pane.position.y = 0.246 - w / ar / 2;
+    screen.ratio.value = ar;
+  };
   return {
     scene,
     camera,
-    update(f: Frame) {
+    screen,
+    /** Where on the way in the site fills the picture: the way back out begins here. */
+    brink(ar: number, mobile: number) {
+      fit(ar);
+      const near = pane.scale.y / 2 / Math.tan((mix(51, 66, mobile) * Math.PI) / 360);
+      let a = 0.3,
+        b = 0.836;
+      for (let i = 0; i < 26; i++) {
+        const m = (a + b) / 2;
+        if (depthAt(m) > near) a = m;
+        else b = m;
+      }
+      return a;
+    },
+    update(f: Frame & { out?: boolean }) {
       const t = f.p;
-      uniforms.flight.value = t;
+      fit(f.aspect);
+      // On the way out nobody goes into the chip.
+      uniforms.flight.value = f.out ? Math.min(t, 0.6) : t;
       const p = clamp((t - 0.186) / 0.65);
       const approach = 1 - ease(0.062, 0.239, p);
       // Exponential dolly. The logarithmic speed increases after the window.
-      const z = 91 * Math.exp(-5.84 * p - 3.78 * p * p * p);
+      const z = depthAt(t);
       const lean = 1 - ease(0.35, 0.8, p);
       const yaw = 0.104 * Math.sin(p * 8.15 - 0.8) * lean + 0.018 * f.x * lean;
       const pitch = 0.314 * (1 - ease(0, 0.61, p)) + 0.052 * Math.sin(13 * p) + 0.017 * f.y * lean;
@@ -654,14 +752,22 @@ export function zoom(weather: ReturnType<typeof skyClock>["uniforms"], through: 
       camera.far = z < 0.28 ? 6 : 420;
       camera.position.set(yaw * z, pitch * z, -2.4 + z);
       const bank = (0.125 * Math.sin(8.7 * p) - 0.048) * (1 - ease(0.72, 1, p));
-      camera.lookAt(vec(-6.3 * approach, 7.6 * approach, -2.4));
-      camera.rotateZ(bank + 0.92 * ease(0.576, 0.935, p));
+      const aim = vec(-6.3 * approach, 7.6 * approach, -2.4);
+      // Out of the middle of the site, straight back, and from the window on along the old way.
+      const straight = f.out ? 1 - ease(Math.log(0.55), Math.log(3.4), Math.log(z)) : 0;
+      if (straight) {
+        camera.position.lerp(vec(pane.position.x, pane.position.y, -2.4 + z), straight);
+        aim.lerp(vec(pane.position.x, pane.position.y, -2.4), straight);
+      }
+      camera.lookAt(aim);
+      camera.rotateZ((bank + (f.out ? 0 : 0.92 * ease(0.576, 0.935, p))) * (1 - straight));
       camera.updateProjectionMatrix();
       city.visible = z > 1.92;
       room.visible = z < 68 && z > 0.168;
       lights.visible = z > 0.3 && z < 96;
-      chips.visible = t > 0.67 && t < 0.84;
-      die.visible = t > 0.679;
+      chips.visible = !f.out && t > 0.67 && t < 0.84;
+      die.visible = !f.out && t > 0.679;
+      pane.visible = z < 30 && (f.out || t < 0.66) && !!screen.live.value;
       sky.visible = z > 0.32;
     },
   };

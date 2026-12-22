@@ -16,24 +16,21 @@ const t = useT(locale);
 const other = otherLocale(locale);
 ---
 
-{
-  alternates && (
-    <a
-      class:list={["lang-switch", className]}
-      href={alternates[other]}
-      hreflang={other}
-      lang={other}
-      title={t("lang.otherTitle")}
-      data-lang-switch
-    >
-      {size === "short" ? (
-        <>
-          <span class="visually-hidden">{t("lang.other")}</span>
-          <span aria-hidden="true">{t("lang.otherShort")}</span>
-        </>
-      ) : (
-        t("lang.other")
-      )}
-    </a>
-  )
-}
+{alternates && (
+  <a
+    class:list={["lang-switch", className]}
+    href={alternates[other]}
+    hreflang={other}
+    lang={other}
+    title={t("lang.otherTitle")}
+    data-lang-switch>
+    {size === "short" ? (
+      <>
+        <span class="visually-hidden">{t("lang.other")}</span>
+        <span aria-hidden="true">{t("lang.otherShort")}</span>
+      </>
+    ) : (
+      t("lang.other")
+    )}
+  </a>
+)}

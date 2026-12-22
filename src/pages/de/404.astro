@@ -1,6 +1,7 @@
 ---
 // The 404 for everything under /de/ (Cloudflare serves the nearest 404.html; the build moves this
 // page to dist/de/404.html). German first, with a way to the English site.
+import Hero from "../../components/ui/Hero.astro";
 import Page from "../../layouts/Page.astro";
 import { route } from "../../i18n/routes";
 import { useT } from "../../i18n/ui";
@@ -14,23 +15,26 @@ const en = useT("en");
   description={de("notFound.body")}
   locale="de"
   alternates={null}
+  world={{ place: "fog", still: "home" }}
   noindex>
-  <div class="wrap">
-    <header class="page-head">
-      <p class="eyebrow">404</p>
-      <h1>{de("notFound.title")}</h1>
-      <p class="lede">
-        {de("notFound.body")}{" "}
-        <a class="text-link" href={route("home", "de")}>
-          {de("notFound.home")}
-        </a>
-      </p>
-      <p class="lede" lang="en">
-        {en("notFound.body")}{" "}
-        <a class="text-link" href={route("home", "en")}>
-          {en("notFound.home")}
-        </a>
-      </p>
-    </header>
-  </div>
+  <Hero title={de("notFound.title")} line={de("notFound.body")} kicker="404" size="long">
+    <p class="ways">
+      <a class="pill" href={route("home", "de")}>
+        {de("notFound.home")}
+      </a>
+      <a class="text-link" href={route("home", "en")} lang="en">
+        {en("notFound.home")}
+      </a>
+    </p>
+  </Hero>
 </Page>
+
+<style>
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px 28px;
+    margin: clamp(26px, 4vh, 60px) 0 0;
+  }
+</style>

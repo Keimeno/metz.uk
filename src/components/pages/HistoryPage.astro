@@ -1,6 +1,8 @@
 ---
-// The long-form history, in either language. The only page that names employers.
+// The long-form history, in either language. The only page that names employers. The figures of the flight's
+// timeline stand next to it and change with the entry being read (src/massif/pages/page.ts).
 import Page from "../../layouts/Page.astro";
+import Hero from "../ui/Hero.astro";
 import { HISTORY, OLD_SITE } from "../../data/history";
 import { publicFileExists } from "../../lib/files";
 import { IDS } from "../../lib/seo";
@@ -76,22 +78,21 @@ const related: Record<string, { href: string; label: string }[]> = {
   locale={locale}
   alternates={alternatesOf("history")}
   section="history"
+  world={{ place: "years", still: "time-early", age: 0 }}
   ld={{
     about: IDS.person,
     employers: true,
     crumbs: [[t("nav.history"), route("history", locale)]],
   }}>
-  <div class="wrap">
-    <header class="page-head">
-      <p class="eyebrow">{t("history.title")}</p>
-      <h1>{copy.h1}</h1>
-      <p class="lede">{copy.lede}</p>
-    </header>
-
+  <Hero size="sentence" title={copy.h1} line={copy.lede} kicker={t("history.title")} />
+  <div class="years">
     <ol class="timeline">
-      {HISTORY.map((e) => (
-        <li class="entry" id={e.id}>
-          <p class="entry__when">{e.when[locale]}</p>
+      {HISTORY.map((e, i) => (
+        <li class="entry" id={e.id} data-age={i}>
+          <p class="kicker entry__when">
+            <b aria-hidden="true"></b>
+            {e.when[locale]}
+          </p>
           <div class="entry__main">
             <h2>{e.title[locale]}</h2>
             {e.org && (
@@ -124,7 +125,8 @@ const related: Record<string, { href: string; label: string }[]> = {
         </li>
       ))}
     </ol>
-
+  </div>
+  <div class="wrap" data-ending>
     <section class="old" aria-labelledby="old-site">
       <div class="old__text">
         <p class="eyebrow">{OLD_SITE.year}</p>
@@ -167,43 +169,46 @@ const related: Record<string, { href: string; label: string }[]> = {
 </Page>
 
 <style>
+  .years {
+    padding: 0 var(--gutter);
+  }
   .timeline {
     margin: 0;
     padding: 0;
     list-style: none;
   }
+  /* Half of the width is for the figure. */
   .entry {
     display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
-    gap: 12px var(--gutter);
-    padding: 40px 0 44px;
-    border-top: 1px solid var(--hair);
+    align-content: center;
+    width: min(47vw, 760px);
+    min-height: 74svh;
+    padding: 9svh 0;
+    transition: opacity 0.45s;
+  }
+  :global([data-live="on"]) .entry:not([data-on]) {
+    opacity: 0.3;
+  }
+  .entry:focus-within {
+    opacity: 1 !important;
   }
   .entry__when {
-    margin: 0;
-    padding-top: 8px;
-    color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: 12px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-  .entry__main {
-    max-width: 720px;
+    margin-bottom: 1.6em;
   }
   .entry h2 {
-    margin: 0;
-    font-size: clamp(26px, 2.6vw, 36px);
-    font-weight: 500;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
+    margin: 0 0 0 -0.04em;
+    font-size: min(4.6vw, 8.6vh);
+    font-weight: 482;
+    letter-spacing: -0.06em;
+    line-height: 1;
     text-wrap: balance;
   }
   .entry__org {
-    margin: 10px 0 0;
+    margin: 18px 0 0;
     color: var(--text);
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 500;
+    letter-spacing: -0.02em;
   }
   .entry__org span {
     color: var(--muted);
@@ -247,15 +252,14 @@ const related: Record<string, { href: string; label: string }[]> = {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     align-items: center;
     gap: 40px var(--gutter);
-    margin-top: clamp(72px, 12vh, 140px);
-    padding-top: 48px;
-    border-top: 1px solid var(--hair);
+    padding: clamp(90px, 20vh, 260px) 0 clamp(40px, 8vh, 90px);
   }
   .old h2 {
-    margin: 12px 0 16px;
-    font-size: clamp(26px, 2.6vw, 36px);
-    font-weight: 500;
-    letter-spacing: -0.03em;
+    margin: 12px 0 20px;
+    font-size: clamp(30px, 3.8vw, 60px);
+    font-weight: 482;
+    letter-spacing: -0.055em;
+    line-height: 1.02;
   }
   .old p {
     color: var(--text-2);
@@ -292,16 +296,25 @@ const related: Record<string, { href: string; label: string }[]> = {
     gap: 12px 32px;
     margin: clamp(56px, 9vh, 96px) 0 0;
   }
-  @media (max-width: 760px) {
-    .entry,
+  @media (max-width: 860px), (max-aspect-ratio: 1/1) {
     .old {
       grid-template-columns: minmax(0, 1fr);
     }
     .entry {
-      padding: 32px 0 36px;
+      width: auto;
+      align-content: start;
+      min-height: 62svh;
+      padding: 4svh 0 7svh;
     }
-    .entry__when {
-      padding-top: 0;
+    .entry h2 {
+      font-size: min(9.6vw, 7vh);
+    }
+    /* The figure stands above the text, which passes beneath it. */
+    :global([data-live="on"] .world) {
+      z-index: 2;
+    }
+    :global([data-live="on"] .world__shade) {
+      display: none;
     }
   }
 </style>

@@ -1,7 +1,21 @@
 import * as T from "three";
 import { kernels } from "../kernels";
-import { common, shader, world, backdrop, motes, rng, ease, vec, type Frame } from "./base";
+import {
+  common,
+  shader,
+  world,
+  backdrop,
+  motes,
+  rng,
+  clamp,
+  ease,
+  sin,
+  vec,
+  type Frame,
+} from "./base";
 import report from "../../../data/sources/paperscores/check.json";
+
+const DRY = 1e4;
 
 function typeset(featured = false) {
   const c = document.createElement("canvas");
@@ -70,14 +84,19 @@ function typeset(featured = false) {
 }
 export function archive() {
   const { scene, camera } = world(51);
+  // The water behind the pages, in the last part of the flight: everything further away than this has gone
+  // under. The alpha channel says how much of the paper is left; film.ts puts the sea behind it.
+  const tide = { value: DRY };
   backdrop(
     scene,
     `
+ uniform float tide;
  void main(){vec2 p=vUv;
  float m=fbm(vec2(p.x*3.+uTime*.016,p.y*4.));
  float light=exp(-length((p-vec2(.52,.72))*vec2(2.,2.8)));
  vec3 haze=vec3(.39,.326,.284)*light*(m+.2)+vec3(.041,.032,.036)*(m+.5);
- gl_FragColor=vec4(haze,1.);}`
+ gl_FragColor=vec4(haze,smoothstep(20.,44.,tide));}`,
+    { tide }
   );
   const count = report.field.n;
   const cut = new T.InstancedBufferGeometry();
@@ -160,12 +179,12 @@ export function archive() {
   const lines = new T.Mesh(
     g,
     new T.ShaderMaterial({
-      uniforms: { ...common, ink: { value: typeset() } },
+      uniforms: { ...common, tide, ink: { value: typeset() } },
       side: T.DoubleSide,
       vertexShader:
         shader +
         `
- attribute vec3 slot;
+ attribute vec3 slot;uniform float tide;
  varying vec2 coord;
  varying vec3 local;
  varying float shade,accent,depth,id,focus,bin;
@@ -188,6 +207,10 @@ export function archive() {
  p.x+=sin(t*14.+1.8)*.64;
  p.y+=sin(t*17.)*1.15;
  vec4 v=modelViewMatrix*vec4(p,1.);
+ // Pages in the lens's way step aside, each as a whole.
+ vec4 heart=modelViewMatrix*vec4((rad-leaf*2.95)*cos(a)+sin(t*14.+1.8)*.64,(rad-leaf*2.95)*sin(a)+sin(t*17.)*1.15,z,1.);
+ float part=1.-smoothstep(36.,51.,tide);
+ v.xy+=normalize(heart.xy+vec2(1e-3))*part*4.2*smoothstep(6.5,.4,-heart.z);
  focus=resolveData(.027*seed);
  bin=slot.x;
  vec2 mark=vec2((bin+.5+position.x*.78)*.05,slot.y*slot.z+position.y*.0042);
@@ -201,7 +224,7 @@ export function archive() {
       fragmentShader:
         shader +
         `
- uniform sampler2D ink;
+ uniform sampler2D ink;uniform float tide;
  varying vec2 coord;
  varying vec3 local;
  varying float shade,accent,depth,id,focus,bin;
@@ -223,7 +246,12 @@ export function archive() {
  vec3 layer=mix(color,graphite,smoothstep(.28,1.,focus));
  layer*=1.-uPlay*.78;
  layer=mix(layer,vec3(.021,.055,.086)+edge*vec3(.22,.62,.85)+step(.5,accent)*vec3(.81,.17,.047),uInspect);
- gl_FragColor=vec4(layer,1.);
+ // Under water the far pages are blue shapes, then only water. What still touches the lens crumbles.
+ float loose=1.-focus;
+ if(tide<1000.&&hash21(gl_FragCoord.xy)>smoothstep(.12,.7,depth)+focus)discard;
+ float wet=smoothstep(tide*.16,tide*.85,depth)*loose;
+ layer=mix(layer,layer*vec3(.10,.50,.70)+vec3(0.,.020,.042),wet);
+ gl_FragColor=vec4(layer,1.-smoothstep(tide*.55,tide,depth)*loose);
  }`,
     })
   );
@@ -242,8 +270,21 @@ export function archive() {
         1.4 + f.y * 0.35 - out * 1.9,
         9.5 + f.mobile * 2.8 + inbound * 4 - out * 12
       );
-      camera.lookAt(vec(-2.7 * (1 - f.mobile) * (1 - out), 0.35 - 2.1 * f.mobile, -3 - 8 * out));
+      const aim = vec(-2.7 * (1 - f.mobile) * (1 - out), 0.35 - 2.1 * f.mobile, -3 - 8 * out);
+      const z = clamp((f.p - 0.45) / 0.32);
+      if (z > 0) {
+        // Down the middle of the spiral, faster and faster, to the light at its end.
+        const middle = (far: number) => {
+          const t = (1.86 - far) / 38;
+          return vec(sin(t * 14 + 1.8) * 0.64, sin(t * 17) * 1.15, far);
+        };
+        camera.position.z -= 11 * z * z;
+        camera.position.lerp(middle(camera.position.z), ease(0.05, 0.55, z));
+        aim.lerp(middle(camera.position.z - 8), ease(0, 0.5, z));
+      }
+      camera.lookAt(aim);
       camera.rotateZ(0.34 - inbound * 0.74 + out * 1.6);
+      tide.value = z > 0 ? 52 * Math.pow(1 - z, 1.9) + 0.001 : DRY;
     },
   };
 }

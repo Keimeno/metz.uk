@@ -1,6 +1,6 @@
 // Draws the social cards (see og.ts) at build time: satori lays the card out as SVG, resvg turns it
 // into a PNG, sharp shrinks it. Satori reads neither WOFF2 nor variable fonts, so the cards use the static Geist cuts;
-// it doesn't read WebP either, so the thread's stills are re-encoded as JPEG first (sharp).
+// it doesn't read WebP either, so the papers are re-encoded first (sharp).
 
 import { readFileSync } from "node:fs";
 
@@ -11,17 +11,12 @@ import sharp from "sharp";
 import { fromRoot, publicFileExists } from "./files";
 import { OG_HEIGHT, OG_WIDTH, type OgCard } from "./og";
 
-const INK = "#0B0B0C";
-const TEXT = "#EDEBE6";
-const TEXT_2 = "#C8C5BE";
-const MUTED = "#8C8A85";
-/** The four stations' colours, in thread order (src/data/projects.ts). */
-const STATION_TINTS = ["#34d07f", "#ffbd52", "#ff6b57", "#b9a9ff"];
+const INK = "#07090D";
+const TEXT = "#FBFAF7";
+const TEXT_2 = "#DADCE2";
+const ORANGE = "#FF5424";
 const PAD_X = 80;
 const PAD_Y = 68;
-/** The stills are 1800 × 1126; on the card they sit right of the text, their edges masked off. */
-const STILL_H = 580;
-const STILL_W = Math.round((STILL_H / 1126) * 1800);
 
 type El = { type: string; props: Record<string, unknown> };
 const h = (
@@ -61,23 +56,22 @@ function loadFonts(): SatoriOptions["fonts"] {
   return fonts;
 }
 
-/** A station's still as a JPEG data URI, sized for the card. Null until the still is rendered. */
+/** The page's world, filling the card, as a JPEG data URI. */
 const stills = new Map<string, Promise<string | null>>();
-function still(station: string): Promise<string | null> {
-  const src = `/media/thread/${station}.webp`;
-  if (!stills.has(station)) {
+function still(src: string): Promise<string | null> {
+  if (!stills.has(src)) {
     stills.set(
-      station,
+      src,
       publicFileExists(src)
         ? sharp(fromRoot("public", src))
-            .resize({ height: STILL_H })
-            .jpeg({ quality: 84 })
+            .resize({ width: OG_WIDTH, height: OG_HEIGHT, fit: "cover" })
+            .jpeg({ quality: 86 })
             .toBuffer()
             .then((jpeg) => `data:image/jpeg;base64,${jpeg.toString("base64")}`)
         : Promise.resolve(null)
     );
   }
-  return stills.get(station)!;
+  return stills.get(src)!;
 }
 
 /** An ephemeron as a PNG data URI (satori reads no WebP), from its 2× file, at the card's size. */
@@ -163,10 +157,10 @@ const titleSize = (title: string) =>
 
 async function tree(card: OgCard): Promise<El> {
   const tint = card.tint ?? TEXT;
-  const image = card.station ? await still(card.station) : null;
+  const image = card.still ? await still(card.still) : null;
   const box = !image && card.paper ? paperBox(card.paper) : null;
   const paper = box && card.paper ? await paperImage(card.paper, box.width, box.height) : null;
-  const textWidth = image || paper ? 580 : 780;
+  const textWidth = paper ? 580 : image ? 640 : 780;
 
   const background: El[] =
     paper && box && card.paper
@@ -193,24 +187,26 @@ async function tree(card: OgCard): Promise<El> {
         ]
       : image
         ? [
-            h(
-              "img",
-              {
-                position: "absolute",
-                top: (OG_HEIGHT - STILL_H) / 2,
-                right: -210,
-                maskImage: "radial-gradient(closest-side, black 55%, transparent 100%)",
-              },
-              undefined,
-              { src: image, width: STILL_W, height: STILL_H }
-            ),
+            h("img", { position: "absolute", top: 0, left: 0 }, undefined, {
+              src: image,
+              width: OG_WIDTH,
+              height: OG_HEIGHT,
+            }),
             h("div", {
               position: "absolute",
               top: 0,
               left: 0,
               width: OG_WIDTH,
               height: OG_HEIGHT,
-              backgroundImage: `linear-gradient(90deg, ${INK} 0%, ${INK} 44%, ${rgba(INK, 0.85)} 56%, ${rgba(INK, 0)} 72%)`,
+              backgroundImage: `linear-gradient(90deg, ${rgba(INK, 0.82)} 0%, ${rgba(INK, 0.55)} 42%, ${rgba(INK, 0)} 74%)`,
+            }),
+            h("div", {
+              position: "absolute",
+              top: 0,
+              left: 0,
+              width: OG_WIDTH,
+              height: OG_HEIGHT,
+              backgroundImage: `linear-gradient(0deg, ${rgba(INK, 0.8)} 0%, ${rgba(INK, 0)} 46%)`,
             }),
           ]
         : [
@@ -223,12 +219,9 @@ async function tree(card: OgCard): Promise<El> {
               backgroundImage: `radial-gradient(circle at 78% 46%, ${rgba(tint, card.tint ? 0.16 : 0.08)} 0%, ${rgba(tint, 0)} 52%)`,
             }),
             h("img", { position: "absolute", top: 0, left: 0 }, undefined, {
-              src: `data:image/svg+xml;base64,${Buffer.from(
-                threadSvg(
-                  tint,
-                  card.home ? STATION_TINTS.map((color, i) => ({ t: 0.3 + i * 0.16, color })) : []
-                )
-              ).toString("base64")}`,
+              src: `data:image/svg+xml;base64,${Buffer.from(threadSvg(tint, [])).toString(
+                "base64"
+              )}`,
               width: OG_WIDTH,
               height: OG_HEIGHT,
             }),
@@ -239,8 +232,8 @@ async function tree(card: OgCard): Promise<El> {
       width: 10,
       height: 10,
       borderRadius: 10,
-      background: tint,
-      boxShadow: `0 0 14px ${tint}`,
+      background: ORANGE,
+      boxShadow: `0 0 14px ${ORANGE}`,
     }),
     h(
       "div",
@@ -249,7 +242,7 @@ async function tree(card: OgCard): Promise<El> {
         fontSize: 21,
         letterSpacing: 2.6,
         textTransform: "uppercase",
-        color: MUTED,
+        color: TEXT_2,
       },
       card.eyebrow
     ),
@@ -261,20 +254,12 @@ async function tree(card: OgCard): Promise<El> {
       {
         fontSize: titleSize(card.title),
         fontWeight: 500,
-        letterSpacing: "-0.045em",
-        lineHeight: 1.02,
+        letterSpacing: "-0.06em",
+        lineHeight: 0.98,
         color: TEXT,
       },
       card.title
     ),
-    h("div", {
-      width: 72,
-      height: 3,
-      marginTop: 30,
-      borderRadius: 3,
-      background: tint,
-      boxShadow: `0 0 18px ${tint}`,
-    }),
     ...(card.subtitle
       ? [
           h(
@@ -306,7 +291,11 @@ async function tree(card: OgCard): Promise<El> {
             "Constantin Metz"
           ),
         ]),
-    h("div", { fontFamily: "Geist Mono", fontSize: 20, letterSpacing: 0.5, color: MUTED }, address),
+    h(
+      "div",
+      { fontFamily: "Geist Mono", fontSize: 20, letterSpacing: 0.5, color: TEXT_2 },
+      address
+    ),
   ]);
 
   return h(

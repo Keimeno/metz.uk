@@ -27,24 +27,30 @@ const year = new Date().getFullYear();
       <div>
         <p class="eyebrow">{t("footer.elsewhere")}</p>
         <ul>
-          {
-            PERSON.profiles.map((p) => (
-              <li>
-                <a href={p.href} rel="me noopener">
-                  {p.label}
-                </a>
-              </li>
-            ))
-          }
+          {PERSON.profiles.map((p) => (
+            <li>
+              <a href={p.href} rel="me noopener">
+                {p.label}
+              </a>
+            </li>
+          ))}
         </ul>
       </div>
       <div>
         <p class="eyebrow">{t("footer.site")}</p>
         <ul>
-          <li><a href={route("work", locale)}>{t("nav.work")}</a></li>
-          <li><a href={route("about", locale)}>{t("nav.about")}</a></li>
-          <li><a href={route("history", locale)}>{t("nav.history")}</a></li>
-          <li><a href={route("writing", locale)}>{t("nav.writing")}</a></li>
+          <li>
+            <a href={route("work", locale)}>{t("nav.work")}</a>
+          </li>
+          <li>
+            <a href={route("about", locale)}>{t("nav.about")}</a>
+          </li>
+          <li>
+            <a href={route("history", locale)}>{t("nav.history")}</a>
+          </li>
+          <li>
+            <a href={route("writing", locale)}>{t("nav.writing")}</a>
+          </li>
         </ul>
       </div>
     </nav>
@@ -64,9 +70,9 @@ const year = new Date().getFullYear();
   .site-footer {
     position: relative;
     width: 100%;
-    max-width: var(--page-max);
-    margin: 0 auto;
-    padding: 0 var(--gutter) calc(28px + env(safe-area-inset-bottom));
+    padding: clamp(72px, 12vh, 140px)
+      max(var(--gutter), (100% - var(--page-max)) / 2 + var(--gutter))
+      calc(28px + env(safe-area-inset-bottom));
   }
   .site-footer__inner {
     display: grid;
@@ -77,10 +83,10 @@ const year = new Date().getFullYear();
   }
   .site-footer__name {
     margin: 0;
-    font-size: clamp(28px, 3vw, 40px);
-    font-weight: 500;
-    letter-spacing: -0.035em;
-    line-height: 1.05;
+    font-size: clamp(36px, 4.6vw, 72px);
+    font-weight: 482;
+    letter-spacing: -0.06em;
+    line-height: 1;
   }
   .site-footer__role {
     margin: 8px 0 28px;

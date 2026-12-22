@@ -258,6 +258,7 @@ export function network() {
   return {
     scene,
     camera,
+    door: b,
     sphere,
     arcs: g.getAttribute("position"),
     update(f: Frame) {

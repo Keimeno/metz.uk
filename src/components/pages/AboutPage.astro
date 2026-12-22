@@ -1,10 +1,12 @@
 ---
 // Who Constantin Metz is, in either language: the page search engines should take as the answer,
 // so its h1 is his name, and "In short" answers what people ask about him in plain sentences
-// (visible text, no FAQ markup). The facts and the answers live in src/data/about.ts, the canonical
+// (visible text, no FAQ markup). Behind the first screen stand the mountains from the opening of the flight,
+// in the light Munich has now. The facts and the answers live in src/data/about.ts, the canonical
 // statement that llms.txt shares. Employers are not named here (that's the history page's job).
 import Page from "../../layouts/Page.astro";
 import Email from "../ui/Email.astro";
+import Hero from "../ui/Hero.astro";
 import { ABOUT } from "../../data/about";
 import { PERSON } from "../../data/person";
 import { publicFileExists } from "../../lib/files";
@@ -47,19 +49,14 @@ const copy = {
   alternates={alternatesOf("about")}
   section="about"
   ogType="profile"
+  world={{ place: "alps", still: "end" }}
   ld={{
     type: "ProfilePage",
     mainEntity: IDS.person,
     crumbs: [[t("nav.about"), route("about", locale)]],
   }}>
-  <div class="wrap about">
-    <header class="page-head about__head">
-      <p class="eyebrow">{t("about.title")}</p>
-      <h1>{PERSON.name}</h1>
-      <p class="about__lead">{copy.lead}</p>
-    </header>
-
-    <figure class="portrait">
+  <Hero title={PERSON.name} size="long" line={copy.lead} kicker={t("about.title")}>
+    <figure slot="picture" class="portrait">
       {hasPortrait ? (
         <img
           src={PERSON.portrait.src}
@@ -87,7 +84,8 @@ const copy = {
         </div>
       )}
     </figure>
-
+  </Hero>
+  <div class="wrap about">
     <div class="about__body prose">
       {locale === "en" ? (
         <>
@@ -108,11 +106,10 @@ const copy = {
           <p>
             Outside work I build my own products. The largest is{" "}
             <a href={projectPath("zenarios", locale)}>Zenarios</a>, a financial planner for iPhone,
-            Mac and the web that I designed and built alone: a month-by-month simulation engine
-            with a thousand market futures, tax rules for 38 countries, the app, the website and a
-            launch film with a soundtrack synthesized in code. It's{" "}
-            <a href={appStore}>on the App Store</a> and{" "}
-            <a href="https://app.zenarios.com/">in the browser</a>.
+            Mac and the web that I designed and built alone: a month-by-month simulation engine with
+            a thousand market futures, tax rules for 38 countries, the app, the website and a launch
+            film with a soundtrack synthesized in code. It's <a href={appStore}>on the App Store</a>{" "}
+            and <a href="https://app.zenarios.com/">in the browser</a>.
           </p>
           <p>
             I like problems where both the engine and the interface are hard: numerical code that
@@ -229,32 +226,19 @@ const copy = {
   .about {
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    grid-template-areas:
-      "head portrait"
-      "body side";
+    grid-template-areas: "body side";
     gap: 0 var(--gutter);
-  }
-  .about__head {
-    grid-area: head;
-    align-self: end;
-  }
-  .about__lead {
-    max-width: 30ch;
-    margin: 30px 0 0;
-    color: var(--text);
-    font-size: clamp(22px, 2.2vw, 30px);
-    letter-spacing: -0.02em;
-    line-height: 1.3;
-    text-wrap: pretty;
+    padding-top: clamp(64px, 13vh, 170px);
+    padding-bottom: clamp(48px, 9vh, 110px);
   }
   .portrait {
-    grid-area: portrait;
-    align-self: end;
-    margin: clamp(56px, 12vh, 140px) 0 clamp(40px, 7vh, 72px);
+    width: min(100%, 62svh, 560px);
+    margin: 0;
     aspect-ratio: 4 / 5;
     overflow: hidden;
-    border-radius: 22px;
+    border-radius: 6px;
     background: var(--ink-2);
+    box-shadow: 0 50px 110px -20px #000000d9;
   }
   .portrait img {
     display: block;
@@ -341,11 +325,10 @@ const copy = {
   @media (max-width: 900px) {
     .about {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: "head" "portrait" "body" "side";
+      grid-template-areas: "body" "side";
     }
     .portrait {
-      width: min(360px, 100%);
-      margin-top: 0;
+      width: min(74vw, 33svh);
     }
     .about__side {
       margin-top: 56px;

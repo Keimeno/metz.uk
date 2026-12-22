@@ -32,7 +32,7 @@ const log = [],
 function expectOk(condition, message) {
   if (!condition) issues.push(message);
 }
-async function open(reduced, failWebGL = false) {
+async function open(reduced, failWebGL = false, path = "") {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 900 },
     reducedMotion: reduced ? "reduce" : "no-preference",
@@ -56,12 +56,14 @@ async function open(reduced, failWebGL = false) {
         return name.startsWith("webgl") ? null : original.call(this, name, ...args);
       };
     });
-  await page.goto(address);
+  await page.goto(address + path);
   await page.waitForSelector("#start:not([inert])");
   await page.evaluate(() => document.fonts.ready);
   return page;
 }
 async function checkWidth(page, tag) {
+  // A pointer resting on a row would swap the preview while it is being read.
+  await page.mouse.move(1, 1);
   const problems = await page.evaluate(async () => {
     const dialog = document.querySelector("dialog");
     const tests = [...document.images].map(async (img) => {
@@ -117,6 +119,63 @@ try {
     await page.click("#dayTrack button");
     assert.equal(await page.inputValue("#solarTime"), "0");
     assert.equal(await page.isVisible("#skyClock"), true);
+  }
+  if (gl) {
+    // The fog leaves the valley and the name comes out of it whole.
+    const opening = await open(false);
+    await opening.waitForFunction(() => document.documentElement.dataset.arrive === "fly");
+    await opening.waitForFunction(() => !document.documentElement.dataset.arrive);
+    await opening.waitForFunction(
+      () => !document.querySelector("[data-name]").childElementCount,
+      null,
+      { timeout: 20000 }
+    );
+    assert.equal(await opening.textContent("[data-name]"), "Constantin Metz");
+    assert.equal(await opening.getAttribute("[data-name]", "aria-label"), null);
+    await opening.close();
+    // Sound is off until it is asked for. Then something is heard, in the opening and further on, until it
+    // is turned off again; asking for it leaves the opening alone.
+    const concert = await open(false);
+    await concert.evaluate(() => {
+      const connect = AudioNode.prototype.connect;
+      AudioNode.prototype.connect = function (to, ...rest) {
+        if (to instanceof AudioDestinationNode) {
+          window.ear = this.context.createAnalyser();
+          connect.call(this, window.ear);
+        }
+        return connect.call(this, to, ...rest);
+      };
+      window.loud = () => {
+        if (!window.ear || window.ear.context.state !== "running") return 0;
+        const wave = new Float32Array(2048);
+        window.ear.getFloatTimeDomainData(wave);
+        return Math.max(...wave.map(Math.abs));
+      };
+    });
+    await concert.waitForFunction(() => document.documentElement.dataset.arrive === "fly");
+    assert.equal(await concert.getAttribute("#sound", "aria-pressed"), "false");
+    assert.equal(await concert.evaluate(() => window.loud()), 0);
+    await concert.click("#sound");
+    await concert.waitForSelector('#sound[aria-pressed="true"]');
+    assert.equal(await concert.evaluate(() => document.documentElement.dataset.arrive), "fly");
+    await concert.waitForFunction(() => window.loud() > 0.01);
+    for (const chapter of [1, 2, 3, 4, 5]) {
+      await jump(concert, chapter);
+      // Long enough for the last world to have died away.
+      await concert.waitForTimeout(1200);
+      await concert.waitForFunction(() => window.loud() > 0.01);
+    }
+    await concert.click("#sound");
+    await concert.waitForSelector('#sound[aria-pressed="false"]');
+    await concert.waitForFunction(() => window.loud() === 0);
+    await concert.close();
+    // Scrolling away ends it at once.
+    const hasty = await open(false);
+    await hasty.waitForFunction(() => document.documentElement.dataset.arrive === "fly");
+    await hasty.mouse.wheel(0, 900);
+    await hasty.waitForFunction(() => !document.documentElement.dataset.arrive);
+    await hasty.close();
+    console.log("The opening, its sound button and leaving it early checked.");
   }
   await page.click(".down");
   await page.waitForSelector('.project[data-id="zenarios"]:not([inert])');
@@ -237,16 +296,13 @@ try {
     assert.match(await page.textContent("#source pre"), /conductor/);
     await page.keyboard.up("Space");
     await page.waitForSelector("#source[inert]", { state: "attached" });
-    for (let n = 1; n <= 4; n++) {
+    for (let n = 1; n <= 3; n++) {
       await jump(page, n);
       await page.click('[data-play="' + n + '"]');
       await page.waitForSelector("#experiment:not([inert])");
       await page.click(".ticks button:nth-child(2)");
       const h = page.locator(".readout h2");
-      assert.equal(
-        await h.textContent(),
-        ["", "€1,383,906", "r/singularity", "Methods", "20.0 m"][n]
-      );
+      assert.equal(await h.textContent(), ["", "€1,383,906", "r/singularity", "Methods"][n]);
       assert.equal(await page.getAttribute("#run", "aria-label"), "Play");
       if (n === 1) {
         await page.click(".variants button:last-child");
@@ -256,18 +312,44 @@ try {
       await page.keyboard.press("End");
       if (n === 2) assert.equal(await h.textContent(), "r/all");
       if (n === 3) assert.equal(await h.textContent(), "Results");
-      if (n === 4) assert.equal(await h.textContent(), "40.0 m");
       await page.click("#run");
       await page.click("#experiment .leave");
       await page.waitForSelector("#experiment[inert]", { state: "attached" });
     }
+    // One breath: a tap isn't one, a held one is timed, and it can be done again and left.
+    await jump(page, 4);
+    await page.click('[data-play="4"]');
+    const phase = (p) => page.waitForSelector(`#breath[data-phase="${p}"]:not([inert])`);
+    await phase("ready");
+    await page.click("#hold");
+    await phase("ready");
+    assert.match(await page.textContent("#breath .lead p"), /keep holding/);
+    await page.hover("#hold");
+    await page.mouse.down();
+    await phase("hold");
+    await page.waitForFunction(
+      () => document.querySelector("#breath h2").textContent === "0:02",
+      null,
+      { timeout: 20000 }
+    );
+    await page.mouse.up();
+    await phase("rise");
+    await phase("done");
+    assert.match(await page.textContent("#breath h2"), /^0:0[2-4]$/);
+    assert.equal(await page.isVisible("#onward"), true);
+    await page.waitForTimeout(900);
+    await page.click("#hold");
+    await phase("ready");
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("#breath[inert]", { state: "attached" });
+    await page.waitForSelector('[data-id="apnoe"]:not([inert])');
     await page.click(".to-time");
     await page.waitForSelector("#timeline:not([inert])");
     await page.click(".return-flight");
     await page.waitForSelector(".screen.entering");
     await page.waitForSelector("#start:not([inert])");
     console.log(
-      "Inspected live shaders, scrubbed all four projects and re-entered the opening through the CRT."
+      "Inspected live shaders, scrubbed three projects, held a breath and re-entered the opening through the CRT."
     );
     await jump(page, 1);
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -296,7 +378,65 @@ try {
   await page.waitForSelector(".finish:not([inert])");
   await page.waitForSelector(".down:not([inert])");
   await page.click(".down");
-  if (gl) await page.waitForSelector(".screen.entering");
+  if (gl) {
+    // Out of the monitor in Munich, back to the mountain, and the page is at its beginning again.
+    await page.waitForFunction(() => document.querySelector("header").inert);
+    await page.waitForFunction(() => scrollY === 0, null, { timeout: 40000 });
+    assert.equal(await page.evaluate(() => document.querySelector("header").inert), false);
+  }
+  if (gl && !safari) {
+    // A swipe glides over the end of a round as far as anywhere else: nothing moves the page under it.
+    const touch = await page.context().newCDPSession(page);
+    const round = await page.evaluate(
+      () => (document.documentElement.scrollHeight - innerHeight) / 4
+    );
+    const swipe = async (part) => {
+      await page.evaluate((y) => scrollTo(0, y), round * part);
+      await page.waitForTimeout(1200);
+      const from = await page.evaluate(() => scrollY);
+      await touch.send("Input.synthesizeScrollGesture", {
+        x: 700,
+        y: 700,
+        yDistance: -400,
+        speed: 2600,
+        gestureSourceType: "touch",
+        preventFling: false,
+      });
+      return page.evaluate(
+        (from) =>
+          new Promise((resolve) => {
+            // Until the page is at rest, but not yet back in its first round.
+            let last = scrollY,
+              still = 0;
+            const look = () => {
+              still = scrollY === last ? still + 1 : 0;
+              last = scrollY;
+              if (still < 12) requestAnimationFrame(look);
+              else resolve(last - from);
+            };
+            look();
+          }),
+        from
+      );
+    };
+    const usual = await swipe(0.25),
+      over = await swipe(0.993);
+    assert.ok(usual > 500, "The swipe has no momentum: " + usual);
+    assert.ok(
+      Math.abs(over - usual) < 40,
+      `A swipe stops at the end of a round: ${over}, ${usual}`
+    );
+    assert.ok((await page.evaluate(() => scrollY)) > round);
+    await page.waitForFunction((round) => scrollY < round, round);
+    // Whoever turns around at the mountain goes back into the monitor.
+    await jump(page, 0);
+    await page.evaluate((round) => scrollTo(0, round + 40), round);
+    await page.waitForTimeout(150);
+    await page.evaluate((round) => scrollTo(0, round * 0.9), round);
+    await page.waitForFunction(() => document.querySelector("header").inert);
+    await page.evaluate(() => scrollTo(0, 0));
+    console.log("A swipe glides over the end of a round:", Math.round(over), "of", usual, "px.");
+  }
   await page.waitForSelector("#start:not([inert])");
   console.log("Timeline navigation, arrow keys and contact transition checked.");
   await page.close();
@@ -399,6 +539,47 @@ try {
   );
   await fallback.close();
   console.log("Seven viewport sizes, reduced motion and blocked WebGL checked.");
+  // The German flight: the same page, with nothing left in English and no template showing through.
+  const german = await open(true, false, "de/");
+  assert.equal(await german.getAttribute("html", "lang"), "de");
+  assert.equal(await german.getAttribute("header .tongue", "href"), "/");
+  const leftovers =
+    /\$\{|\b(View project|Next project|Contact|Work history|About|Copy address|Read the|Show me|Same plan|Follow one|Origin|Hours|hours|Timeline|Previous|Selected|The full|Privacy|Imprint|All work|My role|Phase of|Lowest)\b/;
+  const english = async (tag) => {
+    const text = await german.evaluate(() => {
+      const labels = [...document.querySelectorAll("[aria-label],[title],[alt]")].map(
+        (el) =>
+          (el.getAttribute("aria-label") ?? "") + " " + (el.title ?? "") + " " + (el.alt ?? "")
+      );
+      return document.body.innerText + " " + labels.join(" ");
+    });
+    const found = leftovers.exec(text);
+    if (found) issues.push("German " + tag + ": “" + found[0] + "”");
+  };
+  await english("start");
+  for (const p of [1, 2, 3, 4, 10.4]) {
+    await jump(german, p);
+    await english("chapter " + p);
+  }
+  await jump(german, 5);
+  for (let i = 0; i < 11; i++) {
+    await german.locator(".years button").nth(i).click();
+    await english("milestone " + i);
+  }
+  for (const id of ["work", "about", "contact", ...ids.slice(1, 5)]) {
+    await german.evaluate((id) => (location.hash = id), id);
+    await german.waitForSelector("#book." + id);
+    await checkWidth(german, "German " + id);
+    await english(id);
+    for (const href of await german
+      .locator("#book a[href^='/']")
+      .evaluateAll((links) => links.map((a) => a.getAttribute("href"))))
+      if (!href.startsWith("/de/") && href !== "/")
+        issues.push("German " + id + " links to " + href);
+  }
+  await german.setViewportSize({ width: 390, height: 844 });
+  await german.close();
+  console.log("The German flight, its dialogs and links checked.");
   assert.deepEqual([...log, ...issues], []);
 } finally {
   await browser.close();

@@ -20,7 +20,9 @@ const air =
   `
 varying vec3 wp;
 uniform vec3 sun;
-uniform float dusk,ending;
+uniform float dusk,ending,haste;
+// How far away this rock is, for the fog. The sky is 1.
+float reach(){return clamp(log(max(1.,length(wp-cameraPosition)))/4.1589,0.,.99);}
 float night(){return (1.-light)*(1.-ending);}
 vec3 nocturne(vec3 d,float cloud){
  float horizon=exp(-max(.0,d.y)*6.7);
@@ -50,11 +52,11 @@ vec3 nocturne(vec3 d,float cloud){
 vec3 sky(vec3 d){
  float y=max(.0,d.y);
  vec2 p=d.xy*vec2(4.,4.7)/(max(.005,y)+.41);
- p+=vec2((.008+.015*climate.w)*uTime,170.);
+ p+=vec2((.008+.015*climate.w)*uTime+.008*haste,170.);
  p+=vec2(.4,.45)*fbm(p*1.67);
  float grey=fbm(p*vec2(.73,2.)+13.);
  float cloud=fbm(p*vec2(1.3,3.8)+grey*1.72);
- float streak=fbm(p*vec2(.8,6.)+vec2(-.06*uTime,grey));
+ float streak=fbm(p*vec2(.8,6.)+vec2(-.06*uTime-.03*haste,grey));
  vec3 top=mix(vec3(.12,.217,.305),vec3(.11,.18,.27),dusk);
  vec3 low=mix(vec3(.922,.793,.672),vec3(.95,.497,.267),dusk);
  vec3 col=mix(low,top,smoothstep(-.04,.39,y));
@@ -91,7 +93,7 @@ vec3 fog(vec3 col,vec3 w){
  for(int k=0;k<12;k++){
  float t=1.-(float(k)+s)*.08333;
  vec3 q=cameraPosition+d*(t*min(len,19.));
- vec2 uv=vec2(q.x*.68+q.z*.38,q.z*.42+q.y*2.7)+vec2((.02+.025*climate.w)*uTime,0.);
+ vec2 uv=vec2(q.x*.68+q.z*.38,q.z*.42+q.y*2.7)+vec2((.02+.025*climate.w)*uTime+.02*haste,0.);
  float cloud=noise(uv)*.52+noise(uv*2.7+.05*q.xy)*.27+noise(uv*6.)*.14+noise(uv*19.)*.07;
  float density=bell((q.y-1.82-cloud*.95)/.4)*smoothstep(.31,.77,cloud);
  float cover=bell((q.y-3.18-.6*cloud)/.18)*smoothstep(.42,.82,cloud);
@@ -203,7 +205,7 @@ function terrain(data: ArrayBuffer, uniforms: object) {
    drafting+=vec3(.94,.24,.046)*edge*bell((wp.y-2.6-.98*sin(uTime*.8))*6.);
    col=mix(col,drafting*min(1.,10./length(wp-cameraPosition)),uInspect);
  }
- gl_FragColor=vec4(col,1.);
+ gl_FragColor=vec4(col,reach());
  }`,
   });
   return new T.Mesh(g, mat);
@@ -265,7 +267,7 @@ function emblem(uniforms: object) {
  metal+=.33*copper*lamps;
  color=mix(color,metal,night());
  color=mix(color,vec3(.012,.024,.044)+vec3(.18,.67,.95)*(seam+join+side*.24)+copper*lines,uInspect);
- gl_FragColor=vec4(color,1.);
+ gl_FragColor=vec4(color,reach());
  }`,
   });
   const paths = [
@@ -317,7 +319,10 @@ export function alpine(data: ArrayBuffer, through: T.Texture) {
     ending: { value: 0 },
     sun: { value: vec(0.327, 0.041, -1).normalize() },
     dusk: { value: 0 },
+    haste: { value: 0 },
   };
+  // The opening: how far back the camera still is, and how far ahead of the clock the clouds are.
+  const opening = { back: 0, haste: uniforms.haste };
   const portalUniforms = {
     map: { value: through },
     amount: { value: 0 },
@@ -382,6 +387,11 @@ export function alpine(data: ArrayBuffer, through: T.Texture) {
     scene,
     camera,
     clock,
+    opening,
+    /** The monument, for pages that want the mountains alone. */
+    crest,
+    /** Where the light comes from: the real sun, or the staged one at the end. */
+    sun: uniforms.sun.value,
     update(f: Frame) {
       const end = f.p > 3;
       uniforms.ending.value = end ? 1 : 0;
@@ -419,6 +429,9 @@ export function alpine(data: ArrayBuffer, through: T.Texture) {
         crest.position.y + 0.087 * scale - 0.068 * (travel - 6.64),
         a
       );
+      camera.position.z += opening.back;
+      camera.position.y += opening.back * 0.13;
+      camera.position.x -= opening.back * 0.2;
       const dir = vec(
         -sway * 0.135 * (1 - fly) + (0.32 - mob * 0.105) * ease(0.29, 0.79, fly),
         0.008 - mob * 0.094 * (1 - fly) - 0.006 * f.y + 0.008 * fly - 0.078 * fly * fly,

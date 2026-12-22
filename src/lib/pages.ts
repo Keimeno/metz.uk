@@ -24,6 +24,7 @@ import { datesOf, type PageDates } from "./dates";
 import { ephemeronOf, type Ephemeron } from "./ephemera";
 import { publicFileExists } from "./files";
 import type { OgCard } from "./og";
+import { hasWorld, stillOf, worldOfPost, worldOfProject } from "./worlds";
 
 /** What a social card needs of an ephemeron. */
 const paperCard = (e: Ephemeron | null): OgCard["paper"] =>
@@ -44,7 +45,7 @@ export interface SitePage {
 
 /** The files each fixed page's words come from (folders end in "/"). */
 const STATIC_SOURCES: Record<RouteKey, string[]> = {
-  home: ["src/components/home/", "src/i18n/home.ts", "src/generated/", "data/sources/paperscores/"],
+  home: ["src/components/home/Massif.astro", "src/massif/", "data/sources/paperscores/"],
   work: ["src/components/pages/WorkIndex.astro", "src/data/projects.ts", "src/content/projects/"],
   about: [
     "src/components/pages/AboutPage.astro",
@@ -55,6 +56,13 @@ const STATIC_SOURCES: Record<RouteKey, string[]> = {
   writing: ["src/components/pages/WritingIndex.astro", "src/content/posts/"],
   privacy: ["src/components/pages/LegalPage.astro", "src/data/legal.ts"],
   imprint: ["src/components/pages/LegalPage.astro", "src/data/legal.ts"],
+};
+
+const STATIC_STILLS: Partial<Record<RouteKey, string>> = {
+  work: "/media/massif/stills/zenarios.jpg",
+  about: "/media/massif/stills/end.jpg",
+  history: "/media/massif/stills/time-early.jpg",
+  writing: "/media/massif/stills/paperscores.jpg",
 };
 
 type CardCopy = Pick<OgCard, "eyebrow" | "title" | "subtitle">;
@@ -163,9 +171,10 @@ async function buildSitePages(): Promise<SitePage[]> {
               eyebrow: HOME[locale].intro.kicker,
               title: "Constantin Metz",
               subtitle: HOME[locale].intro.lede,
+              still: "/media/massif/stills/home.jpg",
               home: true,
             }
-          : { path, ...STATIC_CARDS[key][locale] };
+          : { path, still: STATIC_STILLS[key], ...STATIC_CARDS[key][locale] };
       const images =
         key === "about" && publicFileExists(PERSON.portrait.src)
           ? [PERSON.portrait.src]
@@ -175,11 +184,7 @@ async function buildSitePages(): Promise<SitePage[]> {
         path,
         alternates,
         indexable: true,
-        dates: datesOf(
-          key === "home" && locale === "en"
-            ? [...STATIC_SOURCES[key], "src/pages/index.astro", "src/massif/"]
-            : STATIC_SOURCES[key]
-        ),
+        dates: datesOf(STATIC_SOURCES[key]),
         images,
         card,
       });
@@ -207,8 +212,8 @@ async function buildSitePages(): Promise<SitePage[]> {
           title: data.title,
           subtitle: data.headline,
           tint: def.tint,
-          station: def.station,
-          paper: paperCard(def.station ? null : ephemeronOf(def.slug, locale)),
+          still: stillOf(worldOfProject(def.slug)),
+          paper: paperCard(hasWorld(def.slug) ? null : ephemeronOf(def.slug, locale)),
         },
       });
     }
@@ -232,6 +237,7 @@ async function buildSitePages(): Promise<SitePage[]> {
           eyebrow: useT(locale)("writing.title"),
           title: data.title,
           subtitle: data.description,
+          still: stillOf(worldOfPost(post.id)),
         },
       });
     }

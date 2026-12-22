@@ -1,17 +1,19 @@
 ---
-// A case study, in either language. The header takes the project's station look: its colour, and
-// the thread's figure (a still render) or the app itself; a smaller project shows its ephemeron,
-// a piece of paper from its own world (src/lib/ephemera.ts).
+// A case study, in either language. It opens in the project's world of the flight, or in lit dust with its
+// ephemeron, a piece of paper from its own world (src/lib/ephemera.ts). At its end the next project's world
+// opens in a doorway (src/massif/pages/page.ts), with the first screen of that page already in place.
 import { render } from "astro:content";
 
 import Page from "../../layouts/Page.astro";
 import { ephemeronOf } from "../../lib/ephemera";
-import { publicFileExists, versioned } from "../../lib/files";
 import { pictureSources } from "../../lib/picture";
 import type { Project } from "../../lib/content";
 import { projectId, projectNode } from "../../lib/seo";
 import { projectAlternates, projectPath, route, type Locale } from "../../i18n/routes";
 import { useT, type UiKey } from "../../i18n/ui";
+import { hasWorld, worldOfProject } from "../../lib/worlds";
+import Arrow from "../ui/Arrow.astro";
+import Hero from "../ui/Hero.astro";
 import type { LinkKind } from "../../data/projects";
 
 interface Props {
@@ -39,25 +41,28 @@ const linkLabel: Record<LinkKind, UiKey> = {
   pr: "link.pr",
 };
 
-// The header picture: the app (Zenarios), else the thread's still of this station, if rendered.
-const still = def.station ? `/media/thread/${def.station}.webp` : null;
-const phone = def.media?.find((m) => m.kind === "phone");
-const heroSources = phone ? pictureSources(phone.src, phone.width) : [];
-const hero = phone
-  ? { ...phone, kind: "phone" as const }
-  : still && publicFileExists(still)
-    ? { kind: "still" as const, src: versioned(still), width: 1800, height: 1126 }
-    : null;
-// Without a phone or a still: the project's paper, if it has one.
-const paper = hero ? null : ephemeronOf(def.slug, locale);
-const heroAlt =
-  locale === "de"
-    ? hero?.kind === "phone"
-      ? `${entry.data.title} auf dem iPhone`
-      : `Die Station „${entry.data.title}“ des Threads auf metz.uk`
-    : hero?.kind === "phone"
-      ? `${entry.data.title} on iPhone`
-      : `The ${entry.data.title} station of the thread on metz.uk`;
+const world = worldOfProject(def.slug),
+  onward = worldOfProject(next.def.slug);
+/** What hangs in the first screen: the app itself, or a smaller project's piece of paper. */
+const pictureOf = (p: Project) => {
+  const phone = p.def.media?.find((m) => m.kind === "phone");
+  if (phone)
+    return {
+      ...phone,
+      shape: "phone" as const,
+      tilt: 0,
+      sources: pictureSources(phone.src, phone.width),
+    };
+  return hasWorld(p.def.slug) ? null : ephemeronOf(p.def.slug, locale);
+};
+const picture = pictureOf(project),
+  nextPicture = pictureOf(next);
+const alt = def.media
+  ? locale === "de"
+    ? `${entry.data.title} auf dem iPhone`
+    : `${entry.data.title} on iPhone`
+  : (entry.data.artAlt ?? "");
+const [first, ...others] = def.links;
 ---
 
 <Page
@@ -68,6 +73,8 @@ const heroAlt =
   section="work"
   ogType="article"
   tint={def.tint}
+  world={world}
+  then={def.slug === "origins" ? 6 : undefined}
   ld={{
     crumbs: [
       [t("nav.work"), route("work", locale)],
@@ -78,119 +85,85 @@ const heroAlt =
     nodes: [projectNode(project, locale)],
   }}>
   <article class="case">
-    <header
-      class:list={[
-        "case__head wrap",
-        hero && `case__head--${hero.kind}`,
-        paper && `case__head--paper-${paper.shape}`,
-      ]}>
-      <div class="case__intro">
-        <p class="eyebrow">
-          <a href={route("work", locale)}>{t("nav.work")}</a>
-          <span aria-hidden="true"> / </span>
-          {t("work.case")}
+    <Hero
+      title={entry.data.title}
+      line={entry.data.headline}
+      kicker={t("nav.work")}
+      kickerHref={route("work", locale)}>
+      <Fragment slot="kicker">
+        <span aria-hidden="true">/</span>
+        {t("work.case")}
+        <span aria-hidden="true">/</span>
+        {def.years}
+      </Fragment>
+      {first && (
+        <p class="case__go">
+          <a class="pill" href={first.href} rel="noopener">
+            {first.label ?? t(linkLabel[first.kind])} <Arrow direction="out" />
+          </a>
         </p>
-        <h1>{entry.data.title}</h1>
-        <p class="case__headline">{entry.data.headline}</p>
-        <dl class="case__meta">
-          <div>
-            <dt>{t("work.role")}</dt>
-            <dd>{entry.data.role}</dd>
-          </div>
-          <div>
-            <dt>{t("work.years")}</dt>
-            <dd>{def.years}</dd>
-          </div>
-          <div class="case__stack">
-            <dt>{t("work.stack")}</dt>
-            <dd>{entry.data.stack.join(", ")}</dd>
-          </div>
-          {def.links.length > 0 && (
-            <div>
-              <dt>{t("work.links")}</dt>
-              <dd class="case__links">
-                {def.links.map((l) => (
-                  <a href={l.href} rel="noopener">
-                    {l.label ?? t(linkLabel[l.kind])} <span aria-hidden="true">↗</span>
-                  </a>
-                ))}
-              </dd>
-            </div>
-          )}
-        </dl>
-      </div>
-      {hero ? (
-        <figure class:list={["case__hero", `case__hero--${hero.kind}`]}>
-          <picture>
-            {heroSources.map((s) => (
-              <source type={s.type} srcset={s.srcset} sizes="(max-width: 860px) 240px, 300px" />
-            ))}
-            <img
-              src={hero.src}
-              width={hero.width}
-              height={hero.height}
-              alt={heroAlt}
-              decoding="async"
-              fetchpriority="high"
-            />
-          </picture>
-        </figure>
-      ) : paper ? (
+      )}
+      {picture && (
         <figure
-          class:list={["case__paper", `case__paper--${paper.shape}`]}
-          style={`--w:${paper.width}px;--ratio:${(paper.width / paper.height).toFixed(4)};--tilt:${paper.tilt}deg`}>
+          slot="picture"
+          class={`thing thing--${picture.shape}`}
+          style={`--w:${picture.width}px;--ratio:${(picture.width / picture.height).toFixed(4)};--tilt:${picture.tilt}deg`}>
           <picture>
-            {paper.sources.map((s) => (
+            {picture.sources.map((s) => (
               <source
                 type={s.type}
                 srcset={s.srcset}
-                sizes={`(max-width: 860px) 86vw, ${paper.width}px`}
+                sizes={`(max-width: 860px) 60vw, ${picture.width}px`}
               />
             ))}
             <img
-              src={paper.src}
-              width={paper.width}
-              height={paper.height}
-              alt={entry.data.artAlt ?? ""}
+              src={picture.src}
+              width={picture.width}
+              height={picture.height}
+              alt={alt}
               decoding="async"
               fetchpriority="high"
             />
           </picture>
         </figure>
-      ) : (
-        <div class="case__glow" aria-hidden="true">
-          <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet">
-            <defs>
-              <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-                <stop offset="0" stop-color="currentColor" stop-opacity="0.35" />
-                <stop offset="1" stop-color="currentColor" stop-opacity="0" />
-              </radialGradient>
-            </defs>
-            <circle cx="200" cy="200" r="190" fill="url(#glow)" />
-            <path
-              d="M30 250 C 110 250, 120 130, 200 130 S 290 270, 370 150"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-            />
-            <circle cx="370" cy="150" r="4" fill="currentColor" />
-          </svg>
-        </div>
       )}
-    </header>
+    </Hero>
 
-    {entry.data.facts.length > 0 && (
-      <ul class="facts wrap">
-        {entry.data.facts.map((f) => (
-          <li>
-            <span class="facts__value">{f.value}</span>
-            <span class="facts__label">{f.label}</span>
-            {f.note && <span class="facts__note">{f.note}</span>}
-          </li>
-        ))}
-      </ul>
-    )}
+    <div class="case__first wrap">
+      <dl class="case__meta">
+        <div>
+          <dt>{t("work.role")}</dt>
+          <dd>{entry.data.role}</dd>
+        </div>
+        <div>
+          <dt>{t("work.stack")}</dt>
+          <dd>{entry.data.stack.join(", ")}</dd>
+        </div>
+        {others.length > 0 && (
+          <div>
+            <dt>{t("work.links")}</dt>
+            <dd class="case__links">
+              {others.map((l) => (
+                <a class="text-link" href={l.href} rel="noopener">
+                  {l.label ?? t(linkLabel[l.kind])} <span aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </dd>
+          </div>
+        )}
+      </dl>
+      {entry.data.facts.length > 0 && (
+        <ul class="facts">
+          {entry.data.facts.map((f) => (
+            <li>
+              <span class="facts__value">{f.value}</span>
+              <span class="facts__label">{f.label}</span>
+              {f.note && <span class="facts__note">{f.note}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
 
     <div class="case__body wrap">
       <div class="prose">
@@ -198,239 +171,172 @@ const heroAlt =
       </div>
     </div>
 
-    <nav class="case__next wrap" aria-label={t("work.next")}>
-      <a
-        class="case__next-link"
-        href={projectPath(next.def.slug, locale)}
-        style={`--tint:${next.def.tint}`}>
-        <span class="eyebrow">{t("work.next")}</span>
-        <span class="case__next-title">{next[locale].data.title}</span>
-        <span class="case__next-line">{next[locale].data.headline}</span>
-      </a>
+    <p class="case__back wrap">
       <a class="more" href={route("work", locale)}>
         {t("work.back")}
       </a>
-    </nav>
+    </p>
+
+    <a
+      class="next"
+      href={projectPath(next.def.slug, locale)}
+      style={`--tint:${next.def.tint}`}
+      data-next
+      data-place={onward.place}
+      data-tint={next.def.tint}
+      data-age={onward.age}>
+      <span class="next__screen">
+        <Hero
+          as="h2"
+          title={next[locale].data.title}
+          line={next[locale].data.headline}
+          kicker={t("work.next")}>
+          <p class="case__go">
+            <span class="pill">
+              {t("work.enter")} <Arrow />
+            </span>
+          </p>
+          {nextPicture && (
+            <figure
+              slot="picture"
+              class={`thing thing--${nextPicture.shape}`}
+              style={`--w:${nextPicture.width}px;--ratio:${(nextPicture.width / nextPicture.height).toFixed(4)};--tilt:${nextPicture.tilt}deg`}>
+              <picture>
+                {nextPicture.sources.map((s) => (
+                  <source
+                    type={s.type}
+                    srcset={s.srcset}
+                    sizes={`(max-width: 860px) 60vw, ${nextPicture.width}px`}
+                  />
+                ))}
+                <img
+                  src={nextPicture.src}
+                  width={nextPicture.width}
+                  height={nextPicture.height}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </figure>
+          )}
+        </Hero>
+      </span>
+    </a>
   </article>
 </Page>
 
 <style>
-  .case__head {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: center;
-    gap: 48px var(--gutter);
-    padding-top: clamp(40px, 9vh, 110px);
-    padding-bottom: clamp(48px, 8vh, 96px);
+  .case__go {
+    margin: clamp(26px, 4vh, 60px) 0 0;
   }
-  .case__head--still {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  .thing {
+    width: min(var(--w), 100%);
+    margin: 0;
   }
-  .eyebrow a {
-    color: inherit;
-    text-decoration: none;
+  /* A tall paper stays within the first screen. */
+  .thing--portrait {
+    width: min(var(--w), 100%, calc(70svh * var(--ratio)));
   }
-  .eyebrow a:hover {
-    color: var(--text);
+  .thing--phone {
+    width: min(320px, 100%, calc(74svh * var(--ratio)));
   }
-  h1 {
-    margin: 18px 0 0;
-    font-size: clamp(48px, 7.4vw, 112px);
-    font-weight: 500;
-    letter-spacing: -0.05em;
-    line-height: 0.95;
-  }
-  h1::after {
-    content: "";
+  .thing picture {
     display: block;
-    width: 72px;
-    height: 2px;
-    margin-top: 28px;
-    border-radius: 2px;
-    background: var(--tint);
-    box-shadow: 0 0 18px var(--tint);
+    rotate: var(--tilt);
   }
-  .case__headline {
-    max-width: 30ch;
-    margin: 26px 0 0;
-    color: var(--text);
-    font-size: clamp(21px, 2vw, 28px);
-    letter-spacing: -0.02em;
-    line-height: 1.3;
-    text-wrap: balance;
+  .thing img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 1px 1px #00000080) drop-shadow(0 34px 44px #000000a8);
+  }
+  .thing--phone img {
+    border-radius: 13.5% / 6.4%;
+    filter: none;
+    box-shadow:
+      0 0 0 5px #0a0b0e,
+      0 0 0 6px #ffffff2e,
+      0 50px 120px -10px #000000d9;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .thing picture {
+      animation: arrive 1.5s cubic-bezier(0.16, 0.72, 0.2, 1) 0.25s backwards;
+    }
+    .next .thing picture {
+      animation: none;
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      rotate: calc(var(--tilt) * -2);
+      translate: 0 60px;
+      scale: 0.86;
+    }
+  }
+
+  .case__first {
+    display: grid;
+    gap: clamp(48px, 9vh, 110px);
+    padding-top: clamp(48px, 9vh, 110px);
+    padding-bottom: clamp(64px, 12vh, 150px);
   }
   .case__meta {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px 32px;
-    max-width: 620px;
-    margin: 40px 0 0;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 28px var(--gutter);
+    margin: 0;
   }
   .case__meta dt {
     color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: 11px;
+    font: 500 12px var(--font-mono);
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
   .case__meta dd {
-    margin: 6px 0 0;
-    color: var(--text-2);
-    font-size: 15px;
+    max-width: 34em;
+    margin: 10px 0 0;
+    color: var(--text);
+    font-size: clamp(16px, 1.15vw, 20px);
+    letter-spacing: -0.015em;
     line-height: 1.5;
   }
   .case__links {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 16px;
+    gap: 6px 20px;
   }
-  .case__links a {
-    color: var(--text);
-    text-decoration: underline;
-    text-decoration-color: var(--hair-strong);
-    text-underline-offset: 4px;
-  }
-  .case__links a:hover {
-    text-decoration-color: var(--tint);
-  }
-
-  .case__hero {
-    margin: 0;
-  }
-  .case__hero img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  .case__hero--phone {
-    justify-self: center;
-    width: min(300px, 100%);
-  }
-  .case__hero--phone img {
-    border-radius: 13.5% / 6.4%;
-    box-shadow:
-      0 0 0 1px rgba(237, 235, 230, 0.08),
-      0 40px 120px -20px color-mix(in srgb, var(--tint) 40%, transparent);
-  }
-  /* The still is light on near-black: screen it onto the page so only the light shows. */
-  .case__hero--still img {
-    mix-blend-mode: screen;
-    /* Crush the render's near-black to black, so no rectangle shows. */
-    filter: contrast(1.25);
-    -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
-    mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
-  }
-  /* A smaller project's paper: tilted, lit from below by the project's colour, and squared up
-     under a moving pointer (data-pointing, src/layouts/Base.astro). The figure stays still and
-     takes the pointer; only the paper inside moves, so the hovered area never shifts under it. */
-  .case__head--paper-landscape {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
-  }
-  /* The glow and the tilt may reach past a phone's edge: cut them there, not the page wider. */
-  .case__head:is(.case__head--paper-landscape, .case__head--paper-portrait) {
-    overflow-x: clip;
-  }
-  .case__paper {
-    position: relative;
-    isolation: isolate;
-    justify-self: center;
-    width: min(var(--w), 100%);
-    margin: 0;
-  }
-  /* A tall paper stays within the first screen. */
-  .case__paper--portrait {
-    width: min(var(--w), 100%, calc(76svh * var(--ratio)));
-  }
-  .case__paper::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 4% -18% -14%;
-    border-radius: 50%;
-    background: radial-gradient(
-      closest-side,
-      color-mix(in srgb, var(--tint) 26%, transparent),
-      color-mix(in srgb, var(--tint) 7%, transparent) 55%,
-      transparent
-    );
-    filter: blur(18px);
-  }
-  .case__paper picture {
-    display: block;
-    pointer-events: none;
-    rotate: var(--tilt);
-    transition:
-      rotate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
-      translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-  .case__paper img {
-    display: block;
-    width: 100%;
-    height: auto;
-    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5)) drop-shadow(0 28px 34px rgba(0, 0, 0, 0.6));
-  }
-  :global(html:is(:not(.js), [data-pointing])) .case__paper:hover picture {
-    rotate: 0deg;
-    translate: 0 -6px;
-  }
-  /* It drops in once. Only the start is held (backwards), so hover transitions run afterwards. */
-  @media (prefers-reduced-motion: no-preference) {
-    .case__paper picture {
-      animation: paper-down 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.05s backwards;
-    }
-  }
-  @keyframes paper-down {
-    from {
-      rotate: calc(var(--tilt) * -1.8);
-      translate: 0 -18px;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .case__paper picture {
-      transition: none;
-    }
-  }
-  .case__glow {
-    justify-self: center;
-    width: min(380px, 100%);
-    color: var(--tint);
-  }
-  .case__glow svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    filter: drop-shadow(0 0 10px var(--tint));
-  }
-
   .facts {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 0;
-    margin: 0 auto clamp(56px, 9vh, 96px);
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0 28px;
+    margin: 0;
+    padding: 0;
     list-style: none;
   }
   .facts li {
     display: grid;
     align-content: start;
-    gap: 6px;
-    padding: 22px 24px 22px 0;
-    border-top: 1px solid var(--hair);
+    gap: 10px;
+    padding: 24px 0;
+    border-top: 1px solid var(--hair-strong);
   }
   .facts__value {
-    color: var(--text);
-    font-size: clamp(34px, 3.6vw, 52px);
-    font-weight: 400;
-    letter-spacing: -0.04em;
-    line-height: 1;
+    font-size: clamp(42px, 4.7vw, 88px);
+    font-weight: 470;
+    letter-spacing: -0.065em;
+    line-height: 0.95;
     font-variant-numeric: tabular-nums;
   }
   .facts__label {
-    color: var(--text-2);
-    font-size: 15px;
+    color: var(--text);
+    font-size: 16px;
   }
   .facts__note {
     color: var(--muted);
-    font-size: 13px;
+    font-size: 14px;
+    line-height: 1.45;
   }
 
   .case__body {
@@ -453,60 +359,59 @@ const heroAlt =
       grid-column: 2;
     }
   }
-
-  .case__next {
-    display: grid;
-    gap: 28px;
-    justify-items: start;
-    margin-top: clamp(72px, 12vh, 140px);
+  .case__back {
+    margin-block: clamp(48px, 9vh, 110px) 0;
   }
-  .case__next-link {
-    display: grid;
-    gap: 10px;
-    width: 100%;
-    padding: 36px 0;
-    border-top: 1px solid var(--hair);
-    border-bottom: 1px solid var(--hair);
+
+  /* Twice as long as the screen: while it is held, the doorway in it grows to the whole of it. */
+  .next {
+    position: relative;
+    display: block;
+    height: 230svh;
+    margin-top: clamp(40px, 8vh, 100px);
+    color: inherit;
     text-decoration: none;
   }
-  .case__next-title {
-    /* Long German compounds ("Reisekostenrechner") break rather than widen a narrow phone. */
-    hyphens: auto;
-    overflow-wrap: anywhere;
-    font-size: clamp(36px, 5vw, 72px);
-    font-weight: 500;
-    letter-spacing: -0.045em;
-    line-height: 1;
-    transition: color 0.3s ease;
+  .next__screen {
+    position: sticky;
+    top: 0;
+    display: block;
+    height: 100svh;
+    overflow: hidden;
   }
-  .case__next-link:hover .case__next-title {
-    color: var(--tint);
+  /* The shade that the next page has under its words. */
+  .next__screen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: calc((var(--v, 0) - 0.4) * 1.7);
+    background:
+      linear-gradient(to top, #07090de0, #07090d55 28%, transparent 54%),
+      linear-gradient(to bottom, #02070c8a, transparent 20%),
+      radial-gradient(ellipse at 2% 63%, #000000ad, transparent 61%);
   }
-  .case__next-line {
-    color: var(--text-2);
+  .next :global(.hero__picture) {
+    opacity: calc((var(--v, 1) - 0.35) * 2.2);
   }
-
-  @media (max-width: 860px) {
-    .case__head,
-    .case__head--still,
-    .case__head--paper-landscape {
-      grid-template-columns: minmax(0, 1fr);
+  .next:hover .pill {
+    background: var(--orange);
+    color: #fff;
+  }
+  /* Nothing to open: one screen is enough. */
+  :global(html:not([data-live])) .next {
+    height: 100svh;
+    background: radial-gradient(
+      ellipse at 78% 60%,
+      color-mix(in srgb, var(--tint) 24%, transparent),
+      transparent 62%
+    );
+  }
+  @media (max-width: 860px), (max-aspect-ratio: 1/1) {
+    .thing--phone {
+      width: min(210px, 52vw, calc(37svh * var(--ratio)));
     }
-    .case__hero--phone {
-      width: min(240px, 70%);
-    }
-    .case__glow {
-      display: none;
-    }
-    .case__paper {
-      width: min(var(--w), 86vw);
-      margin-top: 8px;
-    }
-    .case__paper--portrait {
-      width: min(var(--w), 74vw);
-    }
-    .case__meta {
-      grid-template-columns: minmax(0, 1fr);
+    .thing {
+      width: min(var(--w), 78vw, calc(38svh * var(--ratio)));
     }
   }
 </style>

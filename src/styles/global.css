@@ -1,31 +1,26 @@
-/* metz.uk — light in the dark. Warm white on ink, one luminous thread, colour only from the
-   projects themselves. */
+/* metz.uk, every page but the flight itself (src/massif/style.css): the same night, the same type, and one
+   of the flight's worlds behind the first screen. Colour comes from the worlds. */
 
 :root {
   color-scheme: dark;
 
-  --ink: #0b0b0c;
-  --ink-2: #141416;
-  --ink-3: #1b1b1e;
-  --text: #edebe6;
-  --text-2: #c8c5be;
-  --muted: #8c8a85;
-  --hair: rgba(237, 235, 230, 0.12);
-  --hair-strong: rgba(237, 235, 230, 0.32);
-
-  --zenarios: #81ecaf;
-  --undercurrent: #ffc477;
-  --paperscores: #ff6b57;
-  --origins: #c1b2ff;
-  --history: #f0eee7;
+  --ink: #07090d;
+  --ink-2: #0f1319;
+  --ink-3: #181d26;
+  --text: #fbfaf7;
+  --text-2: #c9cbd0;
+  --muted: #8f949e;
+  --hair: rgba(226, 234, 250, 0.13);
+  --hair-strong: rgba(226, 234, 250, 0.34);
+  --orange: #ff5424;
   /* The page's accent: a project's colour on its case study, warm white elsewhere. */
   --tint: var(--text);
 
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
 
-  --gutter: max(clamp(20px, 5vw, 72px), env(safe-area-inset-left), env(safe-area-inset-right));
-  --page-max: 1360px;
+  --gutter: max(5vw, 20px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --page-max: 1560px;
   --prose-max: 680px;
 }
 
@@ -65,13 +60,28 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 3px;
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
   border-radius: 2px;
 }
 
 ::selection {
-  background: rgba(52, 208, 127, 0.35);
+  background: var(--orange);
+  color: #fff;
+}
+
+/* One page dissolves into the next; the mark stays where it is. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.42s;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
 }
 
 img {
@@ -84,6 +94,64 @@ img {
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+/* Above a title: what it is, after the small light that marks the place in the flight. */
+.kicker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5em 0.93em;
+  margin: 0 0 1.9em;
+  font: 500 clamp(11px, 0.83vw, 15px) / 1.45 var(--font-mono);
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.kicker b {
+  width: 0.68em;
+  height: 0.68em;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 16px #fc412779;
+}
+.kicker a {
+  text-decoration: none;
+}
+.kicker a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+}
+
+/* A pill, as in the flight. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5em;
+  min-height: 48px;
+  padding: 0.95em 1.5em;
+  border-radius: 100px;
+  background: var(--text);
+  color: #131316;
+  font-size: clamp(15px, 1.08vw, 20px);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    background 0.28s,
+    color 0.28s;
+}
+.pill:hover {
+  background: var(--orange);
+  color: #fff;
+}
+.pill svg {
+  transition: transform 0.3s;
+}
+.pill:hover svg {
+  transform: translateX(3px);
 }
 
 /* A small mono label above a heading or a group. */
@@ -183,7 +251,7 @@ summary,
   }
 }
 
-/* ── Page frame (everything but the home page's thread) ───────────────── */
+/* ── Page frame ───────────────────────────────────────────────────────── */
 .wrap {
   max-width: var(--page-max);
   margin: 0 auto;
@@ -191,15 +259,15 @@ summary,
 }
 
 .page-head {
-  padding: clamp(56px, 12vh, 140px) 0 clamp(40px, 7vh, 72px);
+  padding: clamp(130px, 22vh, 240px) 0 clamp(40px, 7vh, 72px);
 }
 .page-head h1 {
   max-width: 18ch;
   margin: 14px 0 0;
-  font-size: clamp(40px, 6.4vw, 96px);
-  font-weight: 500;
-  letter-spacing: -0.045em;
-  line-height: 0.98;
+  font-size: clamp(42px, 6.6vw, 112px);
+  font-weight: 482;
+  letter-spacing: -0.06em;
+  line-height: 0.97;
   text-wrap: balance;
 }
 .page-head .lede {
@@ -252,14 +320,15 @@ summary,
 }
 .prose :is(h2, h3) {
   color: var(--text);
-  font-weight: 500;
-  letter-spacing: -0.025em;
+  font-weight: 490;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 .prose h2 {
-  margin: 2.4em 0 0.7em;
-  font-size: clamp(26px, 2.4vw, 32px);
-  line-height: 1.15;
+  margin: 2.6em 0 0.75em;
+  font-size: clamp(30px, 3vw, 46px);
+  letter-spacing: -0.05em;
+  line-height: 1.06;
 }
 .prose h3 {
   margin: 2em 0 0.5em;

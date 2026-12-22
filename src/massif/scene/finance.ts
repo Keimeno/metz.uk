@@ -41,7 +41,7 @@ vec3 projectPath(vec3 a,vec3 b){
  return vec3(x,y,z);
 }
 `;
-export function market(net: Int32Array, network: ReturnType<typeof import("./under").network>) {
+export function market(net: Int32Array) {
   const { scene, camera } = world(47);
   const r = rng(5841);
   backdrop(
@@ -59,13 +59,6 @@ export function market(net: Int32Array, network: ReturnType<typeof import("./und
     infos: number[] = [],
     ranks: number[] = [],
     randomRanks: number[] = [];
-  // Each household path lands on a sampled Undercurrent arc. Reuse its
-  // actual projection so the strands stay attached as the globe rotates.
-  const destination = { value: new T.Matrix4() };
-  const arcs = network.arcs;
-  const to = new T.Vector3(),
-    routes: number[] = [],
-    sparks: number[] = [];
   const medians = [];
   for (let j = 0; j <= 54; j++) {
     const sorted = Array.from({ length: 1000 }, (_, i) => net[i * 56 + j]).sort((a, b) => a - b);
@@ -81,9 +74,6 @@ export function market(net: Int32Array, network: ReturnType<typeof import("./und
       const index = pos.length / 3;
       const absolute = 0.18 + 0.102 * Math.asinh(net[i * 56 + j] / 120000);
       pos.push(t, y, absolute);
-      const idx = (i % Math.floor(arcs.count / 97)) * 97 + Math.round(t * 96);
-      to.fromBufferAttribute(arcs, idx);
-      routes.push(to.x, to.y, to.z);
       meta.push(lane, shine, e);
       ranks.push(i);
       if (j > 0) indices.push(index - 1, index);
@@ -91,16 +81,15 @@ export function market(net: Int32Array, network: ReturnType<typeof import("./und
         particles.push(t, y, absolute);
         infos.push(lane, shine, e);
         randomRanks.push(i);
-        sparks.push(to.x, to.y, to.z);
       }
     }
   }
-  const g = geometry(pos, { meta: [3, meta], rank: [1, ranks], route: [3, routes] });
+  const g = geometry(pos, { meta: [3, meta], rank: [1, ranks] });
   g.setIndex(indices);
   const vs =
     field +
     `
- attribute vec3 meta,route;attribute float rank;uniform mat4 destination;
+ attribute vec3 meta;attribute float rank;
  void main(){
  vec3 loc=projectPath(position,meta);
  float selected=1.-step(.1,abs(uRank-rank));
@@ -129,29 +118,15 @@ export function market(net: Int32Array, network: ReturnType<typeof import("./und
  energy+=uPlay*(.027*ring+selected*.92);
  tone=mix(tone,mix(vec3(.096,.49,.79),vec3(1.,.21,.04),step(.88,k)),uInspect);
  energy=mix(energy,.052+.3*ring+.28*step(.88,k),uInspect);
- if(uFlow>.46){
-   float spread=smoothstep(.462,.703,uFlow-.037*(1.-position.x)-.019*k);
-   vec4 network=destination*vec4(route,1.);
-   // Resolve off-camera points through the near plane and gather fine
-   // sparks on the blue arc, progressively from one end of the line.
-   gl_Position=mix(gl_Position,network,spread);
-   float lift=4.*spread*(1.-spread);
-   gl_Position.y+=gl_Position.w*lift*(.41+meta.x*.29)*sin(position.x*3.14159);
-   tone=mix(tone,vec3(.243,.59,1.),smoothstep(.06,.89,spread));
-   float spark=exp(-abs(spread-.55)*26.);
-   energy=mix(energy,.119+.162*k+spark*.962,smoothstep(.04,.44,spread));
- }
- `;
+`;
   const lines = new T.LineSegments(
     g,
-    particleMaterial(vs + `}`, field + `void main(){gl_FragColor=vec4(tone,energy);}`, {
-      destination,
-    })
+    particleMaterial(vs + `}`, field + `void main(){gl_FragColor=vec4(tone,energy);}`)
   );
   lines.frustumCulled = false;
   scene.add(lines);
   const particlesMesh = new T.Points(
-    geometry(particles, { meta: [3, infos], rank: [1, randomRanks], route: [3, sparks] }),
+    geometry(particles, { meta: [3, infos], rank: [1, randomRanks] }),
     particleMaterial(
       vs +
         `
@@ -164,8 +139,7 @@ export function market(net: Int32Array, network: ReturnType<typeof import("./und
  }`,
       field +
         `
- void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(tone,(1.-smoothstep(.04,.48,d))*energy);}`,
-      { destination }
+ void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(tone,(1.-smoothstep(.04,.48,d))*energy);}`
     )
   );
   particlesMesh.frustumCulled = false;
@@ -175,11 +149,6 @@ export function market(net: Int32Array, network: ReturnType<typeof import("./und
     scene,
     camera,
     update(f: Frame) {
-      // The next layer is rendered first during this move.
-      if (f.p > 0.46)
-        destination.value
-          .multiplyMatrices(network.camera.projectionMatrix, network.camera.matrixWorldInverse)
-          .multiply(network.sphere.matrixWorld);
       const inbound = 1 - ease(-0.46, 0.07, f.p),
         out = ease(0.04, 0.74, f.p);
       camera.position.set(

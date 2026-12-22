@@ -1,16 +1,17 @@
-const currency = new Intl.NumberFormat("en-IE", {
+import { LOCALE, say } from "./words";
+const currency = new Intl.NumberFormat(say("en-IE", "de-DE"), {
   style: "currency",
   currency: "EUR",
   maximumFractionDigits: 0,
 });
 export const graphHTML = `
 <figure id="outcomes">
- <div class="summary"><div><div class="mono">Net worth · <span id="year">2080</span></div><strong id="value">€5,972,367</strong></div>
- <div class="choices"><button data-rank="0">Lowest</button><button data-rank="100">P10</button><button data-rank="500" aria-pressed="true">Median</button><button data-rank="900">P90</button></div></div>
- <canvas id="paths" aria-label="All one thousand simulated paths, sorted by final net worth. Use the controls below to inspect a path."></canvas>
- <div class="sweep"><label for="pathRank">Final rank <output id="rank" for="pathRank"></output></label><input id="pathRank" type="range" min="0" max="999" value="500">
- <label for="pathYear">Year <output id="date" for="pathYear"></output></label><input id="pathYear" type="range" min="0" max="54" value="54"></div>
- <figcaption class="footnote"><span id="event" aria-live="polite"></span> Net worth uses a compressed scale. Figures come from the Beckers’ example plan in Zenarios.</figcaption>
+ <div class="summary"><div><div class="mono">${say("Net worth", "Vermögen")} · <span id="year">2080</span></div><strong id="value">${say("€5,972,367", "5.972.367 €")}</strong></div>
+ <div class="choices"><button data-rank="0">${say("Lowest", "Schlechtester")}</button><button data-rank="100">P10</button><button data-rank="500" aria-pressed="true">Median</button><button data-rank="900">P90</button></div></div>
+ <canvas id="paths" aria-label="${say("All one thousand simulated paths, sorted by final net worth. Use the controls below to inspect a path.", "Alle tausend simulierten Verläufe, sortiert nach dem Endvermögen. Mit den Reglern darunter lässt sich jeder Verlauf ansehen.")}"></canvas>
+ <div class="sweep"><label for="pathRank">${say("Final rank", "Rang am Ende")} <output id="rank" for="pathRank"></output></label><input id="pathRank" type="range" min="0" max="999" value="500">
+ <label for="pathYear">${say("Year", "Jahr")} <output id="date" for="pathYear"></output></label><input id="pathYear" type="range" min="0" max="54" value="54"></div>
+ <figcaption class="footnote"><span id="event" aria-live="polite"></span> ${say("Net worth uses a compressed scale. Figures come from the Beckers’ example plan in Zenarios.", "Das Vermögen ist gestaucht skaliert. Die Zahlen stammen aus dem Beispielplan der Beckers in Zenarios.")}</figcaption>
 </figure>`;
 export function inspect(container: HTMLElement, curves: Int32Array) {
   const get = <T extends HTMLElement = HTMLElement>(s: string) =>
@@ -58,11 +59,13 @@ export function inspect(container: HTMLElement, curves: Int32Array) {
     c.stroke();
     get("year").textContent = get("date").textContent = String(2026 + t);
     get("value").textContent = currency.format(v);
-    get("rank").textContent = (i + 1).toLocaleString("en") + " / 1,000";
+    get("rank").textContent = (i + 1).toLocaleString(LOCALE) + say(" / 1,000", " / 1.000");
     get("event").textContent =
       age < 0
-        ? "No shortfall through 2080."
-        : "First shortfall in " + (2026 + Math.floor((9 + age) / 12)) + ".";
+        ? say("No shortfall through 2080.", "Bis 2080 reicht das Geld.")
+        : say("First shortfall in ", "Das Geld reicht zuerst nicht mehr im Jahr ") +
+          (2026 + Math.floor((9 + age) / 12)) +
+          ".";
     slider.setAttribute("aria-valuetext", get("rank").textContent!);
     year.setAttribute("aria-valuetext", get("date").textContent!);
     for (const a of container.querySelectorAll<HTMLButtonElement>("[data-rank]"))

@@ -1,6 +1,6 @@
 // The projects, in the order the site shows them. The words live in the content collection
 // (`src/content/projects/<slug>/{en,de}.mdx`); this registry holds what doesn't change between
-// languages: years, links, the station on the thread and its colour.
+// languages: years, links and its colour, which is the light of its world in the flight (src/lib/worlds.ts).
 
 import type { StationId } from "../thread/beats";
 
@@ -39,9 +39,9 @@ export interface ProjectSchema {
 export interface ProjectDef {
   slug: string;
   years: string;
-  /** The project's station on the home page's thread, if it has one. */
+  /** The project's station on the former home page's thread, if it had one. */
   station?: Extract<StationId, "zenarios" | "undercurrent" | "paperscores" | "origins">;
-  /** The station's colour; the case study's accent. */
+  /** The case study's accent. */
   tint: string;
   links: ProjectLink[];
   /** Header picture(s), first one leading. */
@@ -54,7 +54,7 @@ export const PROJECTS = [
     slug: "zenarios",
     years: "2025–2026",
     station: "zenarios",
-    tint: "#34d07f",
+    tint: "#ff9a4a",
     links: [
       { kind: "appStore", href: "https://apps.apple.com/app/zenarios/id6819013653" },
       { kind: "live", href: "https://app.zenarios.com/", label: "app.zenarios.com" },
@@ -74,7 +74,7 @@ export const PROJECTS = [
     slug: "undercurrent",
     years: "2026",
     station: "undercurrent",
-    tint: "#ffbd52",
+    tint: "#7db2ff",
     links: [
       {
         kind: "repo",
@@ -89,37 +89,14 @@ export const PROJECTS = [
     slug: "paperscores",
     years: "2025–2026",
     station: "paperscores",
-    // PaperScores' red for the dark band (Red Pen 5: text #ff6b57, marks #ff5a44).
     tint: "#ff6b57",
     links: [{ kind: "live", href: "https://paperscores.com/", label: "paperscores.com" }],
     schema: { type: "WebApplication", category: "ReferenceApplication" },
   },
   {
-    slug: "origins",
-    years: "2019–2021",
-    station: "origins",
-    tint: "#b9a9ff",
-    links: [
-      { kind: "repo", href: "https://github.com/Keimeno/oidc-server", label: "oidc-server" },
-      {
-        kind: "pr",
-        href: "https://github.com/sequelize/sequelize/pull/13710",
-        label: "sequelize#13710",
-      },
-      {
-        kind: "repo",
-        href: "https://github.com/LuminuNET/key-redeem-feedback",
-        label: "key-redeem-feedback",
-      },
-    ],
-    schema: { type: "CreativeWork" },
-  },
-  {
     slug: "apnoe",
     years: "2026",
-    // Apnoe's mid-depth blue (#236a86), lifted for the dark page. Its sand is too close to the
-    // page's own text colour to read as an accent.
-    tint: "#4f9ebd",
+    tint: "#6fd6ff",
     links: [{ kind: "site", href: "https://apnoe.app/", label: "apnoe.app" }],
     // Same node as apnoe.app's own structured data. No offers: the store has no price yet.
     schema: {
@@ -162,6 +139,26 @@ export const PROJECTS = [
       { kind: "repo", href: "https://github.com/Keimeno/segno" },
     ],
     schema: { type: "SoftwareSourceCode", language: "TypeScript", runtime: "Deno" },
+  },
+  {
+    slug: "origins",
+    years: "2019–2021",
+    station: "origins",
+    tint: "#ffbf5e",
+    links: [
+      { kind: "repo", href: "https://github.com/Keimeno/oidc-server", label: "oidc-server" },
+      {
+        kind: "pr",
+        href: "https://github.com/sequelize/sequelize/pull/13710",
+        label: "sequelize#13710",
+      },
+      {
+        kind: "repo",
+        href: "https://github.com/LuminuNET/key-redeem-feedback",
+        label: "key-redeem-feedback",
+      },
+    ],
+    schema: { type: "CreativeWork" },
   },
 ] as const satisfies readonly ProjectDef[];
 

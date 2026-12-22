@@ -46,6 +46,8 @@ export const common = {
   uPlay: { value: 0 },
   uDial: { value: 0 },
   uRank: { value: 500 },
+  uBreath: { value: 0 },
+  uRise: { value: 0 },
   uFlow: { value: 0 },
   uRand: { value: texture() },
   uRes: { value: new T.Vector2() },
@@ -75,6 +77,16 @@ float fbm(vec2 p){
 }
 float bell(float x){return exp(-x*x);}
 `;
+/** The last steps every picture of the site goes through: saturation, contrast, vignette, grain. */
+export const darkroom = `
+vec3 develop(vec3 col,vec2 offset,float tick){
+ col=mix(vec3(dot(col,vec3(.263,.62,.117))),col,1.083);
+ col*=1.037;
+ col=pow(max(vec3(0.),col),vec3(1.09));
+ col*=1.-.83*dot(offset,offset);
+ col+=vec3(.013,.014,.017);
+ return col+(hash21(gl_FragCoord.xy+fract(tick)*82.)-.5)*.032;
+}`;
 export const screenVS = `varying vec2 vUv;
 void main(){vUv=uv;gl_Position=vec4(position.xy,1.,1.);}`;
 export function backdrop(scene: T.Scene, code: string, extra = {}) {

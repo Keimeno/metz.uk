@@ -46,6 +46,22 @@ dd {
   background: var(--orange);
   color: white;
 }
+/* One page dissolves into the next; the mark stays where it is. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.42s;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+.signature svg {
+  view-transition-name: mark;
+}
 ::-webkit-scrollbar {
   display: none;
 }
@@ -412,7 +428,7 @@ h1 {
   border: none;
   padding: 0;
   color: var(--fg);
-  background: #101113;
+  background: none;
   overscroll-behavior: contain;
 }
 #close {
@@ -606,11 +622,14 @@ body.reading-mode {
   --edge: 9vw;
   min-height: 100%;
   padding: 0 var(--edge);
-  background: #121316;
+  /* The flight stands still behind it, out of focus. */
+  background: #0a0d13cc;
+  -webkit-backdrop-filter: blur(34px) saturate(1.25);
+  backdrop-filter: blur(34px) saturate(1.25);
   color: #f8f7f3;
 }
 #reading::backdrop {
-  background: #121316;
+  background: none;
 }
 #close {
   height: clamp(44px, 3.8vw, 82px);
@@ -819,7 +838,72 @@ figcaption {
   color: var(--ink);
   --border: #15151438;
   --faint: #565754;
-  padding-top: 4.1vw;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.view img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cover,
+.nextcase {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 0 calc(-1 * var(--edge));
+  color: #fbfaf7;
+  background: #07090d;
+}
+.cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  min-height: min(88svh, 64vw);
+  padding: 4.1vw var(--edge) 0;
+  margin-bottom: 3.3vw;
+}
+.cover .view,
+.nextcase .view {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.cover:after,
+.nextcase:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to top, #07090de6, #07090d4d 34%, transparent 62%),
+    linear-gradient(to bottom, #02070c80, transparent 24%);
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cover .view img {
+      animation: sink linear both;
+      animation-timeline: scroll(nearest);
+      animation-range: 0 90svh;
+    }
+    @keyframes sink {
+      to {
+        transform: translateY(24%) scale(1.08);
+      }
+    }
+    .nextcase .view img {
+      animation: rise linear both;
+      animation-timeline: view();
+    }
+    @keyframes rise {
+      from {
+        transform: scale(1.22);
+      }
+    }
+  }
 }
 #book.case .open {
   color: #fefefe;
@@ -837,7 +921,16 @@ figcaption {
 }
 .caseTitle {
   position: relative;
-  margin: 6.5vw 0 3.2vw;
+  width: 100%;
+  margin: 6.5vw 0 3.4vw;
+}
+#book.case .cover .open {
+  background: #fbfaf7;
+  color: #131316;
+}
+#book.case .cover .open:hover {
+  background: var(--orange);
+  color: #fff;
 }
 .caseTitle .open {
   position: absolute;
@@ -848,9 +941,7 @@ figcaption {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 5%;
-  border-top: 1px solid var(--border);
   margin: 0 0 3.3vw;
-  padding-top: 1.55em;
   font-size: clamp(15px, 1.25vw, 25px);
   font-weight: 435;
 }
@@ -1101,8 +1192,9 @@ figcaption {
   margin: 2vw 0 7vw;
 }
 .nextcase {
-  padding: 4em 0;
-  border-top: 1px solid var(--border);
+  align-items: flex-end;
+  min-height: min(74svh, 48vw);
+  padding: 4em var(--edge) 3.4vw;
 }
 .nextcase span + span {
   font-size: clamp(44px, 5vw, 116px);
@@ -1113,8 +1205,11 @@ figcaption {
   width: 0.7em;
   margin-left: 0.4em;
 }
-.nextcase:hover {
-  color: #e43913;
+.nextcase svg {
+  transition: transform 0.3s;
+}
+.nextcase:hover svg {
+  transform: translateX(0.18em);
 }
 @media (prefers-reduced-motion: no-preference) {
   #reading[open] {
@@ -1229,8 +1324,19 @@ figcaption {
   #book p {
     font-size: 18px;
   }
+  .cover {
+    min-height: 84svh;
+    margin-bottom: 34px;
+    padding-top: 36px;
+  }
+  .nextcase {
+    width: auto;
+    min-height: 62svh;
+    justify-content: flex-end;
+    padding-bottom: 30px;
+  }
   .caseTitle {
-    margin: 58px 0 32px;
+    margin: 58px 0 30px;
   }
   .caseTitle .open {
     position: static;
@@ -1238,9 +1344,6 @@ figcaption {
   }
   .caseTitle .kicker {
     font-size: 10px !important;
-  }
-  #book.case {
-    padding-top: 36px;
   }
   .spec {
     gap: 1.5em;
@@ -1303,7 +1406,7 @@ figcaption {
     margin: 0 0 4em;
   }
   .nextcase {
-    padding: 2em 0;
+    padding: 32px var(--edge) 30px;
   }
   .nextcase span + span {
     font-size: 10vw;
@@ -1865,9 +1968,22 @@ figcaption {
    stable while the text and controls stay inside the visible part of the page. */
 @media (pointer: coarse) {
   #cinema,
-  #still,
-  #shade {
+  #still {
     height: 100lvh;
+  }
+  /* Safari paints the strip behind its address bar in the page's colour. The picture melts into it. */
+  :root {
+    background: #06080c;
+  }
+  #shade {
+    height: 100dvh;
+    background:
+      linear-gradient(to top, #06080c, transparent 9%),
+      linear-gradient(to top, rgba(6, 9, 13, 0.83), rgba(7, 11, 18, 0.28) 26%, transparent 50%),
+      linear-gradient(to bottom, rgba(2, 7, 12, 0.51), transparent 20%);
+  }
+  .track {
+    position: fixed;
   }
   #diagram {
     bottom: auto;
@@ -1904,7 +2020,7 @@ figcaption {
 }
 
 /* The flight has two optional layers. Keep the document usable without GL. */
-.screen:not(.interactive) :is(#inspect, .experience, .return-flight, #door),
+.screen:not(.interactive) :is(#inspect, #sound, .experience, .return-flight, #door),
 .screen.entering #door {
   display: none;
 }
@@ -1930,29 +2046,53 @@ figcaption {
   bottom: 0.6em;
 }
 @media (pointer: coarse) {
-  #inspect kbd {
+  #inspect em {
     display: none;
   }
   #inspect span:after {
-    content: " to inspect";
+    content: attr(data-touch);
   }
 }
-#inspect {
+.tools {
   position: absolute;
   left: calc(var(--gutter) + clamp(82px, 6.45vw, 154px));
   top: clamp(25px, 4.7vh, 84px);
   height: clamp(31px, 2.53vw, 63px);
   display: flex;
+  gap: clamp(18px, 1.8vw, 34px);
+  z-index: 6;
+}
+#inspect,
+#sound {
+  position: relative;
+  display: flex;
   align-items: center;
   gap: 0.75em;
   font-size: 13px;
   letter-spacing: -0.02em;
-  z-index: 6;
 }
+#sound svg {
+  width: 21px;
+  height: 21px;
+}
+#sound path {
+  stroke-dasharray: 2 3;
+  transition: stroke-dasharray 0.4s;
+}
+#sound[aria-pressed="true"] path {
+  stroke-dasharray: none;
+}
+#sound[aria-pressed="true"] {
+  color: #ff885d;
+}
+#sound:before,
 #inspect:before {
   content: "";
   position: absolute;
   inset: -9px;
+}
+#inspect em {
+  font-style: normal;
 }
 #inspect svg {
   width: 23px;
@@ -1966,6 +2106,7 @@ figcaption {
   margin-left: 0.24em;
 }
 #inspect:hover,
+#sound:hover,
 .return-flight:hover {
   color: #ff885d;
 }
@@ -1991,13 +2132,13 @@ figcaption {
   user-select: none;
   -webkit-touch-callout: none;
 }
-.screen :is(#main, .down, #diagram, #shade, #chapters, header, #inspect, .track) {
+.screen :is(#main, .down, #diagram, #shade, #chapters, header, .tools, .track) {
   transition:
     filter 0.42s,
     visibility 0.42s;
 }
 .screen:is(.performing, .entering, .examining)
-  :is(#main, .down, #diagram, #shade, #chapters, header, #inspect, .track) {
+  :is(#main, .down, #diagram, #shade, #chapters, header, .tools, .track) {
   transition-duration: 0.21s;
 }
 .screen:is(.performing, .entering, .examining)
@@ -2253,6 +2394,123 @@ figcaption {
   color: #fff;
   border-color: var(--orange);
 }
+/* One breath: a number inside the ring, a line under it, and nothing else. */
+#breath {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.6s,
+    visibility 0.6s;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.screen.performing.breathing #experiment {
+  visibility: hidden;
+  opacity: 0;
+}
+.breathing:not(.examining) #breath {
+  visibility: visible;
+  opacity: 1;
+}
+#breath h2 {
+  font-size: min(9vw, 13vh);
+  font-weight: 440;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 40px #00101a80;
+}
+#breath[data-phase="ready"] h2 {
+  font-size: min(5vw, 7.4vh);
+}
+#breath h2 span {
+  display: block;
+  transition: opacity 0.5s;
+}
+#breath[data-phase="rise"] h2 span {
+  opacity: 0;
+}
+#breath .lead {
+  position: absolute;
+  bottom: 7.5vh;
+  left: var(--gutter);
+  right: var(--gutter);
+  display: grid;
+  justify-items: center;
+}
+#breath .lead p {
+  max-width: 27em;
+  font-size: clamp(17px, 1.4vw, 28px);
+  letter-spacing: -0.025em;
+  line-height: 1.4;
+  text-wrap: balance;
+  text-shadow: 0 1px 18px #00101acc;
+}
+#breath .pair {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px 30px;
+  margin-top: 26px;
+}
+#hold {
+  touch-action: none;
+}
+#breath small {
+  max-width: 44em;
+  margin-top: 26px;
+  font-size: 13px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: #ffffffc4;
+  text-wrap: balance;
+}
+/* While it is held, whatever isn't needed goes. */
+#breath :is(.experiment-nav, .pair, small, .lead p) {
+  transition: opacity 0.9s;
+}
+#breath:is([data-phase="hold"], [data-phase="rise"]) :is(.experiment-nav, .pair, small) {
+  opacity: 0;
+  pointer-events: none;
+}
+#breath:is([data-phase="hold"], [data-phase="rise"]) :is(.pair, small) {
+  position: absolute;
+  visibility: hidden;
+}
+#breath[data-phase="done"] small {
+  visibility: hidden;
+}
+/* Nothing to read until the eyes have got used to the light. */
+#breath[data-phase="done"] :is(h2, .lead) {
+  animation: surfacing 0.9s 0.75s backwards;
+}
+@keyframes surfacing {
+  from {
+    opacity: 0;
+  }
+}
+.screen.breathing #sound {
+  visibility: hidden;
+}
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+  #breath h2 {
+    font-size: min(21vw, 13vh);
+  }
+  #breath[data-phase="ready"] h2 {
+    font-size: min(10.5vw, 7vh);
+  }
+  #breath .lead {
+    bottom: 5vh;
+  }
+}
 @media (max-width: 980px), (max-aspect-ratio: 1/1) {
   #inspect span {
     display: none;
@@ -2357,11 +2615,11 @@ figcaption {
     white-space: nowrap;
     font-size: 13px;
   }
-  #inspect kbd {
+  #inspect em {
     display: none;
   }
   #inspect span:after {
-    content: " to inspect";
+    content: attr(data-touch);
   }
   #inspect {
     font-size: 0;
@@ -2511,5 +2769,173 @@ figcaption {
   }
   #dayTrack input {
     width: 46vw;
+  }
+}
+
+/* The opening: until the fog has left the valley there are no words. */
+[data-arrive] #still,
+[data-arrive="wait"] #cinema,
+[data-arrive] #main,
+[data-arrive] .down,
+[data-arrive] #chapters,
+[data-arrive] .track {
+  opacity: 0 !important;
+}
+#cinema {
+  transition: opacity 0.7s;
+}
+#start h1 .word {
+  display: inline-block;
+  white-space: nowrap;
+}
+#start h1 i {
+  display: inline-block;
+  font-style: normal;
+  will-change: filter, transform, opacity;
+}
+
+/* The tools next to the mark, on narrower screens. */
+@media (max-width: 980px), (max-aspect-ratio: 1/1) {
+  .tools {
+    left: calc(var(--gutter) + 60px);
+    top: max(25px, env(safe-area-inset-top));
+    height: 29px;
+    gap: 14px;
+  }
+  #sound span {
+    display: none;
+  }
+  #inspect {
+    left: auto;
+    top: auto;
+    height: auto;
+  }
+}
+@media (max-width: 620px) {
+  .tools {
+    display: contents;
+  }
+  #inspect {
+    position: absolute;
+    z-index: 6;
+    left: calc(var(--gutter) + 60px);
+    top: max(25px, env(safe-area-inset-top));
+    height: 29px;
+  }
+  /* Under the menu, which has no room to spare; nothing else ever stands there. */
+  #sound {
+    position: absolute;
+    z-index: 6;
+    top: calc(clamp(25px, 4.7vh, 84px) + 46px);
+    right: var(--gutter);
+    flex-direction: row-reverse;
+  }
+  #sound span {
+    display: block;
+  }
+  #sound:before {
+    inset: -12px;
+  }
+}
+@media (max-width: 490px) {
+  #inspect {
+    left: auto;
+    top: auto;
+    height: 43px;
+    bottom: 5%;
+    right: var(--gutter);
+  }
+}
+header nav .tongue {
+  opacity: 0.72;
+}
+header nav .tongue:hover {
+  opacity: 1;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 490px) {
+  header nav svg {
+    display: none;
+  }
+  header nav {
+    gap: 3.7vw;
+  }
+  [lang="de"] header nav {
+    font-size: 13px;
+    gap: 3.1vw;
+  }
+}
+@media (max-width: 412px) {
+  [lang="de"] header nav {
+    gap: 2.7vw;
+  }
+  [lang="de"] .signature svg {
+    width: 35px;
+  }
+}
+@media (max-width: 375px) {
+  header nav .to-time {
+    display: none;
+  }
+}
+
+/* Without JavaScript the page is this list. */
+#plain {
+  position: relative;
+  z-index: 2;
+  max-width: 44em;
+  margin: 100svh auto 0;
+  padding: 8vh var(--gutter) 12vh;
+  line-height: 1.5;
+}
+#plain ul {
+  list-style: none;
+  margin: 2em 0;
+  padding: 0;
+  display: grid;
+  gap: 1.3em;
+}
+#plain li a {
+  display: block;
+  font-size: 1.5em;
+}
+#plain li span {
+  color: #bfc4cf;
+}
+#plain nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em 1.4em;
+}
+@media (scripting: enabled) {
+  #plain {
+    display: none;
+  }
+}
+@media (scripting: none) {
+  .screen {
+    position: absolute;
+    height: 100svh;
+  }
+  #still {
+    background-image: url("/media/massif/stills/home.jpg");
+  }
+  .distance,
+  .down,
+  header nav a:not(.tongue) {
+    display: none;
+  }
+}
+
+@media (max-width: 490px) {
+  [data-arrive] #inspect {
+    opacity: 0;
   }
 }

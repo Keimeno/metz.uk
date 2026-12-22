@@ -1,0 +1,237 @@
+---
+// The home page, in both languages: Massif (src/massif/). The words of the flight are in its modules,
+// next to each other in English and German; what is here is the page before the flight starts. Without
+// JavaScript the page is a plain list of the work (#plain).
+import Metadata from "../../layouts/Metadata.astro";
+import Email from "../ui/Email.astro";
+import { alternatesOf, otherLocale, projectPath, route, type Locale } from "../../i18n/routes";
+import { useT } from "../../i18n/ui";
+import { getProjects } from "../../lib/content";
+import { IDS } from "../../lib/seo";
+import fontSans from "../../../data/sources/fonts/Geist-Variable.woff2?url";
+import "../../massif/style.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useT(locale);
+const say = (en: string, de: string) => (locale === "de" ? de : en);
+const alternates = alternatesOf("home");
+const other = otherLocale(locale);
+const projects = await getProjects();
+---
+
+<!doctype html>
+<html lang={locale} dir="ltr">
+  <head>
+    <Metadata
+      title={say(
+        "Constantin Metz — Software engineer",
+        "Constantin Metz — Softwareentwickler in München"
+      )}
+      description={say(
+        "Constantin Metz, software engineer in Munich. Explore Zenarios, Undercurrent, PaperScores and Apnoe through the systems behind them.",
+        "Constantin Metz, Softwareentwickler in München. Ein Flug durch Zenarios, Undercurrent, PaperScores und Apnoe und die Systeme dahinter."
+      )}
+      locale={locale}
+      alternates={alternates}
+      ogType="profile"
+      ld={{ type: "ProfilePage", mainEntity: IDS.person }}
+    />
+    <link rel="preload" as="font" href={fontSans} type="font/woff2" crossorigin />
+    <script>
+      import "../../massif/main";
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href={route("work", locale)}>
+      {say("Skip to the project index", "Zur Projektübersicht springen")}
+    </a>
+    <svg class="defs" aria-hidden="true">
+      <defs>
+        <symbol id="brand" viewBox="0 0 54 36">
+          <path
+            fill="currentColor"
+            stroke="none"
+            d="M0 33 16.8 4h7.8L7.8 33zm13 0L30.4 3h7.1L54 33h-8.5L33.8 11.6 21.5 33zm13.5 0 7.3-12.6L40.7 33z"
+          />
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24">
+          <path d="M2 12h19m-8-8 8 8-8 8" />
+        </symbol>
+        <symbol id="out" viewBox="0 0 24 24">
+          <path d="M4 20 20 4M5 4h15v15" />
+        </symbol>
+        <symbol id="cross" viewBox="0 0 24 24">
+          <path d="m4 4 16 16M20 4 4 20" />
+        </symbol>
+      </defs>
+    </svg>
+    <div class="screen">
+      <div id="still"></div>
+      <canvas id="cinema" aria-hidden="true"></canvas>
+      <div id="shade"></div>
+      <header>
+        <a
+          href="#home"
+          data-go="0"
+          aria-label={say("Constantin Metz, home", "Constantin Metz, Startseite")}
+          class="signature">
+          <svg>
+            <use href="#brand" />
+          </svg>
+        </a>
+        <nav>
+          <a href="#work">
+            {say("Work", "Projekte")}
+            <sup>09</sup>
+          </a>
+          <a class="to-time" href="#timeline" data-go="5">
+            {say("Timeline", "Werdegang")}
+          </a>
+          <a href="#about">{say("About", "Über mich")}</a>
+          <a href="#contact">
+            {say("Contact", "Kontakt")}{" "}
+            <svg>
+              <use href="#out" />
+            </svg>
+          </a>
+          <a
+            class="tongue"
+            href={alternates[other]}
+            hreflang={other}
+            lang={other}
+            title={t("lang.otherTitle")}
+            data-lang-switch>
+            <span class="visually-hidden">{t("lang.other")}</span>
+            <span aria-hidden="true">{t("lang.otherShort")}</span>
+          </a>
+        </nav>
+      </header>
+      <main id="main" tabindex="-1">
+        <section class="frame live" id="start">
+          <div class="mono kicker">
+            <b></b>
+            {say("Software engineer", "Softwareentwickler")}
+          </div>
+          <h1 data-name>Constantin Metz</h1>
+          <p>{say("Based in Munich, Germany", "In München")}</p>
+        </section>
+        <section id="timeline" aria-label={say("My timeline", "Mein Werdegang")} hidden inert>
+          <div class="chronicle">
+            <div class="kicker mono">
+              <b></b>
+              {say("Timeline", "Werdegang")} <span>/</span>
+              <span class="moment-index"></span>
+            </div>
+            <div class="moment" aria-live="polite" aria-atomic="true"></div>
+          </div>
+          <nav class="timebar" aria-label={say("Timeline milestones", "Stationen")}>
+            <div class="years">
+              <div class="elapsed"></div>
+            </div>
+            <div class="steps">
+              <button class="earlier" aria-label={say("Previous milestone", "Vorherige Station")}>
+                <svg>
+                  <use href="#arrow" />
+                </svg>
+              </button>
+              <button class="later" aria-label={say("Next milestone", "Nächste Station")}>
+                <svg>
+                  <use href="#arrow" />
+                </svg>
+              </button>
+            </div>
+          </nav>
+        </section>
+      </main>
+      <button class="down" data-go="1">
+        <span>{say("Explore work", "Projekte ansehen")}</span>
+        <i>
+          <svg>
+            <use href="#arrow" />
+          </svg>
+        </i>
+      </button>
+      <nav id="chapters" aria-label={say("Flight chapters", "Kapitel des Flugs")}></nav>
+      <div id="diagram" class="mono" aria-hidden="true">
+        <div class="measure money">
+          <span>{say("Net worth · compressed scale", "Vermögen · gestauchte Skala")}</span>
+          <i></i>
+          <div>
+            <span>2026</span>
+            <span>2053</span>
+            <span>2080</span>
+          </div>
+        </div>
+        <div class="measure relay">
+          <div>
+            r/LocalLLaMA<small>{say("Origin", "Ursprung")}</small>
+          </div>
+          <div>
+            r/singularity<small>+14 h</small>
+          </div>
+        </div>
+        <div class="measure calendar">
+          <svg viewBox="0 0 200 200" id="practice"></svg>
+        </div>
+        <div class="measure papers">
+          <span>{say("Reporting score", "Punktzahl")}</span>
+          <em>79</em>
+          <div>
+            <span>0</span>
+            <span>50</span>
+            <span>100</span>
+          </div>
+        </div>
+      </div>
+      <div class="track">
+        <div></div>
+      </div>
+    </div>
+    <div class="distance" aria-hidden="true"></div>
+    <dialog id="reading" aria-labelledby="heading">
+      <div id="book"></div>
+      <button id="close" aria-label={say("Close", "Schließen")}>
+        <svg>
+          <use href="#cross" />
+        </svg>
+      </button>
+    </dialog>
+
+    <div id="contact-source" hidden>
+      <Email locale={locale}>
+        <svg aria-hidden="true">
+          <use href="#out" />
+        </svg>
+      </Email>
+    </div>
+    <div id="plain">
+      <p>
+        {say(
+          "I’m a self-taught software engineer in Munich and build products end to end.",
+          "Ich bin autodidaktischer Softwareentwickler in München und baue Produkte von Anfang bis Ende."
+        )}
+      </p>
+      <ul>
+        {projects.map((p) => (
+          <li>
+            <a href={projectPath(p.def.slug, locale)}>{p[locale].data.title}</a>
+            <span>{p[locale].data.headline}</span>
+          </li>
+        ))}
+      </ul>
+      <nav aria-label={t("nav.label")}>
+        <a href={route("work", locale)}>{t("nav.work")}</a>
+        <a href={route("history", locale)}>{t("nav.history")}</a>
+        <a href={route("about", locale)}>{t("nav.about")}</a>
+        <a href={route("writing", locale)}>{t("nav.writing")}</a>
+        <a href={route("imprint", locale)}>{t("footer.imprint")}</a>
+        <a href={alternates[other]} lang={other} hreflang={other}>
+          {t("lang.other")}
+        </a>
+      </nav>
+    </div>
+  </body>
+</html>

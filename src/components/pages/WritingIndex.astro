@@ -1,6 +1,7 @@
 ---
 // The writing, in either language.
 import Page from "../../layouts/Page.astro";
+import Hero from "../ui/Hero.astro";
 import { getPosts, readingMinutes } from "../../lib/content";
 import { itemList } from "../../lib/seo";
 import {
@@ -43,17 +44,19 @@ const description =
   locale={locale}
   alternates={alternatesOf("writing")}
   section="writing"
+  tint="#ff6b57"
+  world={{ place: "archive", still: "paperscores" }}
   ld={{
     type: "CollectionPage",
     crumbs: [[t("writing.title"), route("writing", locale)]],
     ...(published.length ? { mainEntity: itemList(published) } : {}),
   }}>
-  <div class="wrap">
-    <header class="page-head">
-      <p class="eyebrow">{t("writing.title")}</p>
-      <h1>{t("writing.title")}</h1>
-      <p class="lede">{t("writing.lede")}</p>
-    </header>
+  <Hero
+    title={t("writing.title")}
+    line={t("writing.lede")}
+    kicker={`${posts.length} ${locale === "de" ? "Texte" : "texts"}`}
+  />
+  <div class="wrap writing">
     <ol class="posts">
       {posts.map((post) => {
         const entry = post[locale];
@@ -85,39 +88,43 @@ const description =
 </Page>
 
 <style>
+  .writing {
+    padding-top: clamp(40px, 8vh, 100px);
+    padding-bottom: clamp(24px, 5vh, 60px);
+  }
   .posts {
     margin: 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid var(--hair);
   }
   .post {
     position: relative;
     display: grid;
-    gap: 10px;
-    padding: 34px 0;
-    border-bottom: 1px solid var(--hair);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: 18px var(--gutter);
+    padding: clamp(32px, 6vh, 76px) 0;
+    border-top: 1px solid var(--hair);
   }
   .post__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 16px;
+    display: grid;
+    align-content: start;
+    gap: 6px;
     margin: 0;
+    padding-top: 0.9em;
     color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.04em;
+    font: 500 12px/1.5 var(--font-mono);
+    letter-spacing: 0.05em;
     text-transform: uppercase;
   }
   h2 {
-    max-width: 24ch;
-    margin: 0;
-    font-size: clamp(26px, 3vw, 40px);
-    font-weight: 500;
-    letter-spacing: -0.035em;
-    line-height: 1.08;
+    max-width: 16em;
+    margin: 0 0 0 -0.04em;
+    font-size: clamp(34px, 5.2vw, 88px);
+    font-weight: 482;
+    letter-spacing: -0.06em;
+    line-height: 1;
     text-wrap: balance;
+    transition: translate 0.5s cubic-bezier(0.16, 0.72, 0.2, 1);
   }
   h2 a {
     text-decoration: none;
@@ -127,17 +134,19 @@ const description =
     position: absolute;
     inset: 0;
   }
-  .post:hover h2 a {
-    text-decoration: underline;
-    text-decoration-color: var(--hair-strong);
-    text-underline-offset: 8px;
+  .post:is(:hover, :focus-within) h2 {
+    translate: 0.14em 0;
   }
   .post__desc {
-    max-width: 62ch;
+    grid-column: 2;
+    max-width: 40em;
     margin: 0;
     color: var(--text-2);
+    font-size: clamp(17px, 1.3vw, 22px);
+    letter-spacing: -0.015em;
   }
   .badge {
+    justify-self: start;
     padding: 2px 7px;
     border: 1px solid var(--hair-strong);
     border-radius: 999px;
@@ -146,5 +155,19 @@ const description =
   .rss {
     margin: 32px 0 0;
     font-size: 15px;
+  }
+  @media (max-width: 860px) {
+    .post {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .post__meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      padding: 0;
+    }
+    .post__desc {
+      grid-column: 1;
+    }
   }
 </style>

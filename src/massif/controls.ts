@@ -1,7 +1,9 @@
+import { say } from "./words";
 import report from "../../data/sources/paperscores/check.json";
 import { kernels, sources } from "./kernels";
 import { compress, firstYear, stride } from "./timeline";
 import { projects, icon } from "./projects";
+import { breath } from "./breath";
 
 export type FlightInput = {
   inspect: number;
@@ -10,9 +12,19 @@ export type FlightInput = {
   dial: number;
   rank: number;
   door: number;
+  /** One breath (breath.ts): how full the ring is, which way it goes, whether it is being held, the way up
+   *  and the light above the surface. */
+  breath: number;
+  breathing: number;
+  held: number;
+  rise: number;
+  flash: number;
 };
-const labels = ["", "Year", "Hours since the first post", "Evidence", "Simulated depth"];
-const duration = [0, 19, 14, 16, 24];
+const labels = say(
+  ["", "Year", "Hours since the first post", "Evidence"],
+  ["", "Jahr", "Stunden seit dem ersten Post", "Belege"]
+);
+const duration = [0, 19, 14, 16];
 const euro = new Intl.NumberFormat("en-IE", {
   style: "currency",
   currency: "EUR",
@@ -26,31 +38,50 @@ export function controls(screen: HTMLElement, go: (n: number) => void, home: () 
   screen.insertAdjacentHTML(
     "beforeend",
     `
- <button id="inspect" aria-label="Inspect the graphics" aria-pressed="false">
+ <div class="tools">
+ <button id="inspect" aria-label="${say("Inspect the graphics", "Grafik untersuchen")}" aria-pressed="false">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 3l-4 18"/></svg>
-  <span>Hold<kbd>Space</kbd></span>
+  <span data-touch="${say("Hold to inspect", "Für Code halten")}"><em>${say("Hold<kbd>Space</kbd>", "<kbd>Leertaste</kbd> halten")}</em></span>
  </button>
- <button id="door" data-reenter aria-label="Fly through the computer screen" hidden></button>
- <aside id="source" aria-label="Live shader" inert>
+ <button id="sound" aria-label="${say("Sound", "Ton")}" aria-pressed="false">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h2M6.5 7v10M11 3v18M15.5 8v8M20 11v2"/></svg>
+  <span>${say("Sound", "Ton")}</span>
+ </button>
+ </div>
+ <button id="door" data-reenter aria-label="${say("Fly through the computer screen", "Durch den Bildschirm fliegen")}" hidden></button>
+ <aside id="source" aria-label="${say("Live shader", "Laufender Shader")}" inert>
   <div class="scope"><i></i><i></i><i></i><i></i></div>
   <div class="listing"><div class="mono kicker"><b></b><span></span></div>
   <h2></h2><pre></pre><output class="mono"></output></div>
-  <button class="leave" aria-label="Close shader view">${icon("cross")}</button>
+  <button class="leave" aria-label="${say("Close shader view", "Shader-Ansicht schließen")}">${icon("cross")}</button>
  </aside>
- <section id="experiment" aria-label="Interactive project" inert>
+ <section id="experiment" aria-label="${say("Interactive project", "Interaktives Projekt")}" inert>
  <div class="experiment-nav"><div class="mono kicker"><b></b><span></span></div>
- <button class="leave" aria-label="Return to project">${icon("cross")}</button></div>
+ <button class="leave" aria-label="${say("Return to project", "Zurück zum Projekt")}">${icon("cross")}</button></div>
  <div class="instruments">
  <div class="readout"><h2></h2><p></p></div>
  <div class="transport">
  <div class="variants"></div>
  <label for="dial" class="mono"></label>
- <div class="rail"><button id="run" aria-label="Pause"><i></i></button><input id="dial" type="range" min="0" max="1000" value="0"></div>
+ <div class="rail"><button id="run" aria-label="${say("Pause", "Anhalten")}"><i></i></button><input id="dial" type="range" min="0" max="1000" value="0"></div>
  <div class="ticks mono"></div>
  </div></div>
  </section>`
   );
-  const input: FlightInput = { inspect: 0, play: 0, project: 0, dial: 0, rank: 500, door: 0 };
+  const input: FlightInput = {
+    inspect: 0,
+    play: 0,
+    project: 0,
+    dial: 0,
+    rank: 500,
+    door: 0,
+    breath: 0,
+    breathing: 0,
+    held: 0,
+    rise: 0,
+    flash: 0,
+  };
+  const lungs = breath(screen, input, () => close());
   const inspect = $("#inspect"),
     source = $("#source"),
     experiment = $("#experiment"),
@@ -86,7 +117,8 @@ export function controls(screen: HTMLElement, go: (n: number) => void, home: () 
     screen.classList.toggle("performing", !!active);
     screen.classList.toggle("entering", jump);
     source.inert = !code;
-    experiment.inert = !active || code;
+    experiment.inert = !active || active === 4 || code;
+    screen.classList.toggle("breathing", active === 4);
     inspect.setAttribute("aria-pressed", String(code));
     container.inert = locked;
     $("#chapters").inert = locked;
@@ -114,7 +146,7 @@ export function controls(screen: HTMLElement, go: (n: number) => void, home: () 
   }
   function pause(value: boolean) {
     playing = !value;
-    run.setAttribute("aria-label", value ? "Play" : "Pause");
+    run.setAttribute("aria-label", value ? say("Play", "Abspielen") : say("Pause", "Anhalten"));
     run.classList.toggle("paused", value);
   }
   function reading() {
@@ -127,33 +159,26 @@ export function controls(screen: HTMLElement, go: (n: number) => void, home: () 
       value = String(2026 + year);
       text = euro.format(records[input.rank * 56 + year]);
       note =
-        "Net worth in " +
+        say("Net worth in ", "Vermögen im Jahr ") +
         value +
         " · " +
-        ["10th", "50th", "90th"][[100, 500, 900].indexOf(input.rank)] +
-        " percentile by final outcome";
+        ["10", "50", "90"][[100, 500, 900].indexOf(input.rank)] +
+        say("th percentile by final outcome", ". Perzentil nach dem Endergebnis");
     } else if (active === 2) {
       const hours = Math.floor(p * 40);
       value = hours + " h";
       text = hours < 14 ? "r/LocalLLaMA" : hours < 40 ? "r/singularity" : "r/all";
       note =
         "Lumen-8B  ·  " +
-        (hours === 0 ? "First post" : hours + " hours after the first post") +
-        "  ·  Demo replay";
+        (hours === 0
+          ? say("First post", "Erster Post")
+          : hours + say(" hours after the first post", " Stunden nach dem ersten Post")) +
+        say("  ·  Demo replay", "  ·  Demo");
     } else if (active === 3) {
       const item = report.cited[p < 0.36 ? 0 : p < 0.69 ? 1 : 2];
       value = item.section;
       text = item.section;
       note = "“" + item.quote + "”";
-    } else if (active === 4) {
-      const m = p * 40;
-      text = m.toFixed(1) + " m";
-      value = text;
-      note =
-        "Simulated dive  ·  " +
-        (1 + m * 0.1).toFixed(1) +
-        " bar  ·  " +
-        (progress < 0.5 ? "Descending" : "Ascending");
     }
     if (lastReading !== text + note) {
       $(".readout h2").textContent = text;
@@ -170,11 +195,19 @@ export function controls(screen: HTMLElement, go: (n: number) => void, home: () 
     active = input.project = n;
     input.dial = progress = 0;
     input.rank = 500;
+    if (n === 4) {
+      commit();
+      lungs.open();
+      return;
+    }
     experiment.dataset.project = String(n);
     $(".experiment-nav span").textContent =
       projects[n - 1].name +
       "  /  " +
-      ["", "1,000 futures", "One signal", "PREDIMED  ·  79 / 100", "One breath"][n];
+      say(
+        ["", "1,000 futures", "One signal", "PREDIMED  ·  79 / 100"],
+        ["", "1.000 Verläufe", "Ein Signal", "PREDIMED  ·  79 / 100"]
+      )[n];
     $(".transport label").textContent = labels[n];
     variants.replaceChildren();
     if (n === 1) {
@@ -196,7 +229,6 @@ export function controls(screen: HTMLElement, go: (n: number) => void, home: () 
       ["2026", "2053", "2080"],
       ["0 h", "14 h", "40 h"],
       ["Abstract", "Methods", "Results"],
-      ["0 m", "20 m", "40 m"],
     ][n];
     $(".ticks").innerHTML = ticks
       .map(
@@ -220,7 +252,7 @@ export function controls(screen: HTMLElement, go: (n: number) => void, home: () 
   const set = (v: number) => {
     pause(true);
     input.dial = v;
-    progress = active === 4 ? Math.acos(1 - 2 * v) / (2 * Math.PI) : v;
+    progress = v;
     if (active === 2 && Math.abs(v - 0.35) < 0.008) input.dial = progress = 0.35;
     reading();
   };
@@ -237,6 +269,7 @@ export function controls(screen: HTMLElement, go: (n: number) => void, home: () 
   function close(restore = true) {
     const n = active;
     active = 0;
+    lungs.close();
     jump = false;
     pause(true);
     closeSource();
@@ -273,6 +306,11 @@ export function controls(screen: HTMLElement, go: (n: number) => void, home: () 
       return;
     }
     const target = e.target as HTMLElement;
+    if (active === 4 && e.code === "Space" && !target.closest(".leave,a,#listen")) {
+      e.preventDefault();
+      if (!e.repeat) lungs.press();
+      return;
+    }
     if (e.code !== "Space" || target.closest("input,textarea,[contenteditable]")) return;
     if (target.closest("button,a") && !e.repeat) {
       // Preserve native button activation on a short tap of Space.
@@ -294,6 +332,7 @@ export function controls(screen: HTMLElement, go: (n: number) => void, home: () 
   window.addEventListener("keyup", (e) => {
     if (e.code !== "Space") return;
     clearTimeout(keyTimer);
+    if (active === 4) lungs.release();
     if (held) {
       e.preventDefault();
       held = false;
@@ -317,6 +356,7 @@ export function controls(screen: HTMLElement, go: (n: number) => void, home: () 
       suppressClick = false;
       if (
         !available() ||
+        active === 4 ||
         !e.isPrimary ||
         e.button !== 0 ||
         (!onButton && element.closest("button,a,input,label"))
@@ -381,7 +421,7 @@ export function controls(screen: HTMLElement, go: (n: number) => void, home: () 
       screen.classList.toggle("interactive", v);
       if (!v) {
         close(false);
-        input.inspect = input.play = input.door = 0;
+        input.inspect = input.play = input.door = input.rise = input.flash = 0;
         depth = 0;
       }
     },
@@ -429,9 +469,10 @@ export function controls(screen: HTMLElement, go: (n: number) => void, home: () 
         Math.abs(a - b) < 0.0008 ? b : b + (a - b) * Math.exp(-dt * k);
       input.inspect = damp(input.inspect, pinned || held || touch ? 1 : 0, 8.2);
       input.play = damp(input.play, active ? 1 : 0, 6.6);
+      lungs.tick(dt);
       if (active && playing && !held && !touch && !pinned) {
         progress = Math.min(1, progress + dt / duration[active]);
-        input.dial = active === 4 ? 0.5 - 0.5 * Math.cos(progress * 2 * Math.PI) : progress;
+        input.dial = progress;
         if (progress === 1) pause(true);
         reading();
       }

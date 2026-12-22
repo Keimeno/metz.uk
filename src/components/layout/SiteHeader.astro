@@ -2,6 +2,7 @@
 import { MARK } from "../../assets/mark.mjs";
 import { route, type Alternates, type Locale, type RouteKey } from "../../i18n/routes";
 import { useT } from "../../i18n/ui";
+import { PROJECTS } from "../../data/projects";
 import Arrow from "../ui/Arrow.astro";
 import Email from "../ui/Email.astro";
 import LangSwitch from "./LangSwitch.astro";
@@ -15,9 +16,10 @@ interface Props {
 const { locale, alternates, current } = Astro.props;
 const t = useT(locale);
 const home = current === "home";
+const count = String(PROJECTS.length).padStart(2, "0");
 ---
 
-<header class:list={["site-header", { "site-head": home }]}>
+<header class="site-header">
   <a
     class="site-header__mark"
     href={home ? "#main" : route("home", locale)}
@@ -25,20 +27,21 @@ const home = current === "home";
     <svg aria-hidden="true" width="45" height="30" viewBox="0 0 54 36" fill="currentColor">
       <path d={MARK} />
     </svg>
-    <span data-dock={home}>{t("site.name")}</span>
+    <span>{t("site.name")}</span>
   </a>
   <nav class="site-header__nav" aria-label={t("nav.label")}>
     <a href={route("work", locale)} aria-current={current === "work" ? "page" : undefined}>
       {t("nav.work")}
+      <sup>{count}</sup>
     </a>
     <div class="desktop">
-      {(["about", "writing"] as const).map((key) => (
+      {(["history", "about", "writing"] as const).map((key) => (
         <a href={route(key, locale)} aria-current={current === key ? "page" : undefined}>
           {t(`nav.${key}`)}
         </a>
       ))}
       <Email class="contact" locale={locale}>
-        {t("nav.email")} <Arrow direction="out" />
+        {t("footer.contact")} <Arrow direction="out" />
       </Email>
     </div>
     <div class="mobile">
@@ -56,13 +59,13 @@ const home = current === "home";
             <path d="M1 7h18M1 13h18" />
           </svg>
         </Fragment>
-        {(["about", "history", "writing"] as const).map((key) => (
+        {(["history", "about", "writing"] as const).map((key) => (
           <a href={route(key, locale)} aria-current={current === key ? "page" : undefined}>
             {t(`nav.${key}`)}
           </a>
         ))}
         <Email class="contact" locale={locale}>
-          {t("nav.email")} <Arrow direction="out" />
+          {t("footer.contact")} <Arrow direction="out" />
         </Email>
       </NavMenu>
     </div>
@@ -71,57 +74,40 @@ const home = current === "home";
 </header>
 
 <style>
+  /* The same line as over the flight (src/massif/style.css): it lies on the picture. */
   .site-header {
-    position: relative;
+    position: absolute;
+    inset: 0 0 auto;
     z-index: 10;
     display: flex;
     align-items: center;
-    gap: clamp(20px, 2.4vw, 34px);
-    min-height: clamp(74px, 11svh, 100px);
-    padding: env(safe-area-inset-top) var(--gutter) 0;
-    font-size: clamp(15px, 1.2vw, 17px);
-    letter-spacing: -0.018em;
-  }
-  .site-head {
-    position: absolute;
-    inset: 0 0 auto;
-    pointer-events: none;
-    transition:
-      opacity 0.3s ease,
-      visibility 0.3s;
-  }
-  :global(.thread-on) .site-head {
-    position: fixed;
-  }
-  :global(.thread-past) .site-head {
-    opacity: 0;
-    visibility: hidden;
+    gap: clamp(20px, 2.9vw, 46px);
+    padding: max(clamp(18px, 3.6vh, 62px), env(safe-area-inset-top)) var(--gutter) 0;
+    font-size: clamp(15px, 1.13vw, 20px);
+    font-weight: 490;
+    letter-spacing: -0.03em;
+    color: #fbfaf7;
   }
   .site-header__mark,
   .site-header__nav > a,
   .desktop :global(a),
   .site-header :global(.site-header__lang) {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 8px;
     min-height: 44px;
-    pointer-events: auto;
     text-decoration: none;
-    transition: color 0.2s ease;
   }
   .site-header .site-header__mark {
     margin-right: auto;
     gap: 14px;
-    font-size: 19px;
-    font-weight: 510;
-    letter-spacing: -0.03em;
     white-space: nowrap;
   }
   .site-header__mark svg {
-    filter: drop-shadow(0 0 8px #fff3);
-  }
-  .site-head [data-dock] {
-    opacity: 0;
+    width: clamp(47px, 3.8vw, 72px);
+    height: auto;
+    view-transition-name: mark;
   }
   .site-header__nav,
   .desktop {
@@ -129,41 +115,46 @@ const home = current === "home";
     align-items: center;
     gap: inherit;
   }
-  .site-header__nav > a,
-  .desktop a {
-    color: #d8d6d1;
+  .site-header__nav > a::before,
+  .desktop :global(a)::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 7px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.28s;
   }
-  .site-header__nav a:is(:hover, [aria-current]) {
-    color: white;
-    text-decoration: underline;
-    text-underline-offset: 8px;
-    text-decoration-color: var(--hair-strong);
+  .site-header__nav :global(a:is(:hover, [aria-current]))::before {
+    transform: none;
+  }
+  sup {
+    align-self: flex-start;
+    margin: 9px 0 0 -4px;
+    font: 500 0.66em var(--font-mono);
+    letter-spacing: 0;
   }
   .site-header :global(.contact .email__addr) {
     display: none;
   }
   .site-header :global(.site-header__lang) {
-    color: var(--text-2);
-    font: 14px var(--font-mono);
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    opacity: 0.72;
   }
-  .site-header :global(.site-header__lang)::before {
-    content: "";
-    width: 1px;
-    height: 24px;
-    background: var(--hair-strong);
-    margin-right: 18px;
+  .site-header :global(.site-header__lang:hover) {
+    opacity: 1;
   }
   .mobile {
     display: none;
   }
   @media (max-width: 930px) {
     .site-header {
-      min-height: calc(74px + env(safe-area-inset-top));
       gap: 20px;
-    }
-    .site-header__mark svg {
-      width: 36px;
-      height: 24px;
     }
     .desktop,
     .site-header__mark span {
@@ -171,14 +162,6 @@ const home = current === "home";
     }
     .mobile {
       display: block;
-    }
-    .site-header :global(.site-header__lang)::before {
-      margin-right: 9px;
-    }
-  }
-  @media (max-height: 590px) {
-    .site-header {
-      min-height: calc(54px + env(safe-area-inset-top));
     }
   }
 </style>

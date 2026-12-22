@@ -2,8 +2,10 @@
 // Every page but the home page: header, content, footer.
 import SiteFooter from "../components/layout/SiteFooter.astro";
 import SiteHeader from "../components/layout/SiteHeader.astro";
+import World from "../components/ui/World.astro";
 import type { Alternates, Locale, RouteKey } from "../i18n/routes";
 import type { PageLd } from "../lib/seo";
+import type { PageWorld } from "../lib/worlds";
 import Base from "./Base.astro";
 
 interface Props {
@@ -18,14 +20,19 @@ interface Props {
   /** The page's accent colour (a project's tint). */
   tint?: string;
   ld?: PageLd;
+  /** The world of the flight behind the page (src/lib/worlds.ts). */
+  world?: PageWorld;
+  /** For the timeline's figures: which one follows after the first screen. */
+  then?: number;
 }
 
-const { section, tint, ...base } = Astro.props;
+const { section, tint, world, then, ...base } = Astro.props;
 ---
 
 <Base {...base}>
   <slot name="head" slot="head" />
   <div class="page" style={tint ? `--tint:${tint}` : undefined}>
+    {world && <World world={world} tint={tint} then={then} />}
     <SiteHeader locale={base.locale} alternates={base.alternates} current={section} />
     <main id="main">
       <slot />
@@ -41,7 +48,13 @@ const { section, tint, ...base } = Astro.props;
     min-height: 100svh;
   }
   main {
+    position: relative;
+    z-index: 1;
     flex: 1;
-    padding-bottom: clamp(72px, 12vh, 140px);
+  }
+  /* The footer closes the picture off. */
+  .page > :global(footer) {
+    z-index: 2;
+    background: var(--ink);
   }
 </style>

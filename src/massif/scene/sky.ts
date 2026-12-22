@@ -1,3 +1,4 @@
+import { LOCALE, say } from "../words";
 import * as T from "three";
 import { clamp, ease, vec, rng, geometry, particleMaterial } from "./base";
 import { asset } from "../assets";
@@ -56,8 +57,9 @@ export function skyClock() {
   };
   const target = new T.Vector4(),
     fall = new T.Vector2();
-  const host = document.querySelector<HTMLElement>("#start p")!;
-  host.innerHTML = `<button id="skyClock" aria-label="Preview the sky over Munich" aria-expanded="false"><span>Munich, Germany</span><i></i><span id="localTime"></span><span id="degrees"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 14a7 7 0 0 1 14 0M10 4V1M2 5l2 2m12 0 2-2M0 14h20M5 18h10"/></svg></button><span id="dayTrack" hidden><label for="solarTime"></label><input id="solarTime" aria-label="Preview Munich sky up to twelve hours either way" type="range" min="-720" max="720" step="5" value="0"><button>Now</button></span>`;
+  // Away from the home page there is nowhere to show the clock; it still sets the light.
+  const host = document.querySelector<HTMLElement>("#start p") ?? document.createElement("p");
+  host.innerHTML = `<button id="skyClock" aria-label="${say("Preview the sky over Munich", "Den Himmel über München ansehen")}" aria-expanded="false"><span>${say("Munich, Germany", "München")}</span><i></i><span id="localTime"></span><span id="degrees"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 14a7 7 0 0 1 14 0M10 4V1M2 5l2 2m12 0 2-2M0 14h20M5 18h10"/></svg></button><span id="dayTrack" hidden><label for="solarTime"></label><input id="solarTime" aria-label="${say("Preview Munich sky up to twelve hours either way", "Himmel über München, bis zu zwölf Stunden vor oder zurück")}" type="range" min="-720" max="720" step="5" value="0"><button>${say("Now", "Jetzt")}</button></span>`;
   const button = host.querySelector("button")!,
     time = host.querySelector("#localTime")!,
     degrees = host.querySelector("#degrees")!,
@@ -127,17 +129,21 @@ export function skyClock() {
       time.textContent = berlin.format(now);
       button.setAttribute(
         "aria-label",
-        "Munich, Germany. " +
+        say("Munich, Germany. ", "München. ") +
           time.textContent +
-          (met ? ", " + met.temperature + " degrees Celsius" : "") +
-          ". Preview the sky"
+          (met ? ", " + met.temperature + say(" degrees Celsius", " Grad Celsius") : "") +
+          say(". Preview the sky", ". Himmel ansehen")
       );
-      degrees.textContent = met ? " · " + Number(met.temperature.toFixed(1)) + " °C" : "";
+      degrees.textContent = met
+        ? " · " + Number(met.temperature.toFixed(1)).toLocaleString(LOCALE) + " °C"
+        : "";
       button.title = met
-        ? "Munich · DWD observation at " + berlin.format(met.at) + " · Preview the sky"
-        : "Munich local time · Preview the sky";
+        ? say("Munich · DWD observation at ", "München · DWD-Messung von ") +
+          berlin.format(met.at) +
+          say(" · Preview the sky", " · Himmel ansehen")
+        : say("Munich local time · Preview the sky", "Ortszeit München · Himmel ansehen");
       label.textContent = berlin.format(now + offset);
-      dial.setAttribute("aria-valuetext", label.textContent + " in Munich");
+      dial.setAttribute("aria-valuetext", label.textContent + say(" in Munich", " in München"));
       model = ephemeris(now + offset);
       const season = model.winter;
       const fog =

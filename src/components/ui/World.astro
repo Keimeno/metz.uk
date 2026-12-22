@@ -1,0 +1,131 @@
+---
+// The world behind a page: a still picture at once, and the live one as soon as it has been built
+// (src/massif/pages/). Decoration, so nothing here is read out.
+import { stillOf, type PageWorld } from "../../lib/worlds";
+
+interface Props {
+  world: PageWorld;
+  tint?: string;
+  /** For the timeline's figures: the station it changes to after the first screen. */
+  then?: number;
+}
+const { world, tint, then } = Astro.props;
+const wide = stillOf(world),
+  upright = stillOf(world, true);
+---
+
+<div
+  class="world"
+  data-world
+  data-place={world.place}
+  data-tint={tint}
+  data-age={world.age}
+  data-then={then}
+  aria-hidden="true">
+  {wide && upright ? (
+    <picture class="world__still">
+      <source media="(max-aspect-ratio: 87/100)" srcset={upright} />
+      <img src={wide} alt="" decoding="async" />
+    </picture>
+  ) : (
+    <div class="world__still world__glow" />
+  )}
+  <canvas class="world__live"></canvas>
+  <div class="world__shade"></div>
+</div>
+<script is:inline>
+  // Before the first paint: is a live world coming, and did the visitor walk in through a doorway?
+  (function (d) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (navigator.connection && navigator.connection.saveData) return;
+    // The doorway leaves a mark in the address, which is taken away again; nothing is stored.
+    var through = location.hash === "#through";
+    if (through) history.replaceState(null, "", location.pathname + location.search);
+    d.dataset.live = through ? "through" : "wait";
+  })(document.documentElement);
+</script>
+<script>
+  import "../../massif/pages/page";
+</script>
+
+<style>
+  .world,
+  .world__still,
+  .world__live,
+  .world__shade {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .world {
+    z-index: 0;
+    overflow: hidden;
+  }
+  /* As tall as the large viewport, so a phone's toolbars never change the picture. */
+  .world__live,
+  .world__still {
+    height: 100lvh;
+  }
+  .world__still {
+    opacity: var(--amount, 1);
+    transition: opacity 0.9s;
+  }
+  .world__still img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .world__glow {
+    background: radial-gradient(
+      ellipse 60% 70% at 72% 46%,
+      color-mix(in srgb, var(--tint) 24%, transparent),
+      transparent
+    );
+  }
+  .world__live {
+    opacity: 0;
+    transition: opacity 0.9s;
+  }
+  .world__live[hidden] {
+    display: none;
+  }
+  :global([data-live="wait"]) .world__still {
+    opacity: 0;
+    transition: none;
+  }
+  :global([data-live="on"]) .world__live {
+    opacity: 1;
+  }
+  :global([data-live="on"]) .world__still {
+    opacity: 0;
+    transition-delay: 0.5s;
+  }
+  .world__shade {
+    opacity: var(--amount, 1);
+    background:
+      linear-gradient(to top, #07090de0, #07090d55 28%, transparent 54%),
+      linear-gradient(to bottom, #02070c8a, transparent 20%),
+      radial-gradient(ellipse at 2% 63%, #000000ad, transparent 61%);
+  }
+  /* Without a script nothing fades with the scroll: the picture stays with the first screen. */
+  :global(html:not([data-live])) .world,
+  :global(html:not([data-live])) .world__still,
+  :global(html:not([data-live])) .world__shade {
+    position: absolute;
+    height: 100svh;
+  }
+  :global(html:not([data-live])) .world {
+    -webkit-mask-image: linear-gradient(#000 60%, transparent);
+    mask-image: linear-gradient(#000 60%, transparent);
+  }
+  @media (max-aspect-ratio: 87/100) {
+    .world__shade {
+      background:
+        linear-gradient(to top, #07090df2, #07090dc4 26%, transparent 60%),
+        linear-gradient(to bottom, #02070c99, transparent 18%);
+    }
+  }
+</style>

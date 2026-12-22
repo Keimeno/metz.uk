@@ -1,6 +1,7 @@
 ---
 // The 404 for everything outside /de/ (which has its own): English first, and German below for
 // a German visitor who mistyped a path without /de/.
+import Hero from "../components/ui/Hero.astro";
 import Page from "../layouts/Page.astro";
 import { route } from "../i18n/routes";
 import { useT } from "../i18n/ui";
@@ -9,13 +10,31 @@ const en = useT("en");
 const de = useT("de");
 ---
 
-<Page title="404 · Constantin Metz" description={en("notFound.body")} locale="en" alternates={null} noindex>
-  <div class="wrap">
-    <header class="page-head">
-      <p class="eyebrow">404</p>
-      <h1>{en("notFound.title")}</h1>
-      <p class="lede">{en("notFound.body")} <a class="text-link" href={route("home", "en")}>{en("notFound.home")}</a></p>
-      <p class="lede" lang="de">{de("notFound.body")} <a class="text-link" href={route("home", "de")}>{de("notFound.home")}</a></p>
-    </header>
-  </div>
+<Page
+  title="404 · Constantin Metz"
+  description={en("notFound.body")}
+  locale="en"
+  alternates={null}
+  world={{ place: "fog", still: "home" }}
+  noindex>
+  <Hero title={en("notFound.title")} line={en("notFound.body")} kicker="404" size="long">
+    <p class="ways">
+      <a class="pill" href={route("home", "en")}>
+        {en("notFound.home")}
+      </a>
+      <a class="text-link" href={route("home", "de")} lang="de">
+        {de("notFound.home")}
+      </a>
+    </p>
+  </Hero>
 </Page>
+
+<style>
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px 28px;
+    margin: clamp(26px, 4vh, 60px) 0 0;
+  }
+</style>

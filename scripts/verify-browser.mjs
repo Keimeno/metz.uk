@@ -4,19 +4,10 @@
 // - No page is wider than a 390 px phone, or a 320 px one.
 // - The home page's name stays on its first screen when the viewport grows to the page's height,
 //   as Google's renderer does before its screenshot.
-// - The first paint uses the same lettering and bounds as the animated name.
 // - The address stays out of the DOM. Only a trusted activation of an email link should
 //   open the mail app, including after scrolling, ordinary typing and synthetic clicks.
-// - A tap reaches what is under the finger on a phone: the home page's language switch, every link
-//   in the thread while its panel is showing (the scroll sections used to catch those taps), and
-//   a hit area of 44 × 44 px around each standalone header, footer and text link.
-// - Chapter links and bookmarks land on fully visible scenes with reachable links.
-// - With the thread running, the home page shows assistive technology the same headings as the
-//   document version (`?nothread`), find-in-page reaches the station text, and Tab reaches every
-//   link in the thread and brings its panel up.
-// - The phone screenshot doesn't load with the page, and the loop slows down when nothing moves
-//   and stops once the page below covers the canvas.
-// - A lost WebGL context leaves the document version, complete, with the reader on the same text.
+// - A hit area of 44 × 44 px around each standalone header, footer and text link on a phone.
+// The home page's flight has its own tests in verify-massif.mjs.
 // - No console errors and no CSP violations anywhere.
 //
 // Usage: npm run build && node scripts/verify-browser.mjs   (CHROME=/path/to/chrome to choose)
@@ -35,8 +26,6 @@ const PHONES = [
 const DESKTOP = { width: 1440, height: 900, deviceScaleFactor: 1 };
 /** Google's smartphone renderer, before it grows the viewport to the page. */
 const GOOGLEBOT = { width: 412, height: 732, deviceScaleFactor: 1 };
-// The English flight has its own Playwright tests in verify-massif.mjs.
-const THREAD_PAGES = ["/de/"];
 
 const problems = [];
 const fail = (where, msg) => problems.push(`${where}: ${msg}`);
@@ -195,8 +184,6 @@ const open = async (path) => {
   await loaded;
   await evaluate("document.fonts.ready.then(() => true)");
 };
-const threadReady = () =>
-  until("document.documentElement.classList.contains('thread-ready')", 10000);
 /** The headings a screen reader lists, in reading order (a depth-first walk of the AX tree). */
 const headings = async () => {
   const { nodes } = await send("Accessibility.getFullAXTree");
@@ -257,9 +244,8 @@ const OVERFLOW = `(() => {
 let overflowChecks = 0;
 for (const phone of PHONES) {
   await viewport(phone, true);
-  for (const path of [...pagePaths, ...THREAD_PAGES.map((h) => `${h}?nothread`)]) {
+  for (const path of pagePaths) {
     await open(path);
-    if (THREAD_PAGES.includes(path)) await threadReady();
     const o = await evaluate(OVERFLOW);
     overflowChecks++;
     if (o)
@@ -274,7 +260,7 @@ for (const phone of PHONES) {
 // Google's renderer loads a page at phone size, then grows the viewport once to the page's height
 // (up to about 12,000 px) and screenshots the top. The name has to stay on the first screen.
 const tallViewport = [];
-for (const home of ["/", ...THREAD_PAGES]) {
+for (const home of ["/", "/de/"]) {
   await viewport(GOOGLEBOT, true);
   await open(home);
   const grown = Math.min(await evaluate("document.documentElement.scrollHeight"), 12140);
@@ -288,31 +274,6 @@ for (const home of ["/", ...THREAD_PAGES]) {
   else tallViewport.push(`${home} ${grown} px`);
 }
 
-// Pause startup at the idle callback so even a fast machine sees the first paint.
-const pause = await send("Page.addScriptToEvaluateOnNewDocument", {
-  source: "window.requestIdleCallback = cb => { window.__startThread = cb; return 1; }",
-});
-const guideBox = () =>
-  evaluate(`(() => {
-  const guide = document.querySelector("h1[data-name] svg");
-  if (!guide || !guide.querySelector("path")?.getTotalLength()) return null;
-  const r = guide.getBoundingClientRect();
-  return { opacity: getComputedStyle(guide).opacity, box: [r.left, r.top, r.width, r.height] };
-})()`);
-for (const view of [DESKTOP, PHONES[0]]) {
-  await viewport(view, view !== DESKTOP);
-  await open("/de/");
-  const before = await guideBox();
-  if (!before || before.opacity !== "1" || before.box[2] < view.width / 2)
-    fail(here, "name missing before the animation loads");
-  await evaluate("window.__startThread()");
-  await threadReady();
-  const after = await guideBox();
-  if (!after || after.opacity !== "0" || String(after.box) !== String(before?.box))
-    fail(here, "the static name moved or remained visible when the thread started");
-}
-await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: pause.identifier });
-
 // ── 2b. The email address ──────────────────────────────────────────────────────────────────
 const ADDRESS = ["constantin", "metz.uk"].join("@");
 const reversedAddress = [...ADDRESS].reverse().join("");
@@ -320,11 +281,10 @@ let emailLinks = 0;
 const exposed = () =>
   evaluate(`document.documentElement.outerHTML.includes("${ADDRESS}") ||
   !!document.querySelector('a[href^="mailto:"]')`);
-for (const path of ["/de/", "/about/", "/imprint/", "/de/impressum/", "/privacy/"]) {
+for (const path of ["/de/ueber-mich/", "/about/", "/imprint/", "/de/impressum/", "/privacy/"]) {
   const mobile = path.startsWith("/de/");
   await viewport(mobile ? PHONES[0] : DESKTOP, mobile);
   await open(path);
-  if (THREAD_PAGES.includes(path)) await threadReady();
 
   // Capture the detached link before the OS can open a mail app. Ordinary links still work.
   const links = await evaluate(`(() => {
@@ -383,46 +343,9 @@ const PRESSABLE =
   ".site-header__mark, .site-header__nav a, .nav-menu summary, .lang-switch, .site-footer__cols a, .site-footer__legal a, .site-footer__email, .text-link, .more";
 const PRESS_PAGES = ["/", "/de/", "/about/", "/work/", "/work/stet/", "/writing/", "/imprint/"];
 let pressed = 0;
-let sweeps = 0;
 await viewport(PHONES[0], true);
-for (const home of THREAD_PAGES) {
-  await open(home);
-  await threadReady();
-  const height = await evaluate("document.documentElement.scrollHeight");
-  for (let y = 0; y < height; y += 600) {
-    await evaluate(`window.scrollTo(0, ${y})`);
-    await sleep(450);
-    sweeps++;
-    const bad = await evaluate(`(() => {
-      const bad = [];
-      const hitAt = (el, dy = 0) => {
-        const r = el.getBoundingClientRect();
-        return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2 + dy);
-      };
-      const lang = document.querySelector(".site-head .lang-switch");
-      if (lang && !document.documentElement.classList.contains("thread-past"))
-        for (const dy of [-18, 0, 18]) {
-          const hit = hitAt(lang, dy);
-          if (!(hit && lang.contains(hit))) bad.push("language switch, " + dy + " px: " + hit?.tagName + "." + hit?.className);
-        }
-      for (const a of document.querySelectorAll(".station__layer a")) {
-        const panel = a.closest("[data-cue]");
-        if (!panel || panel.hasAttribute("data-off")) continue;
-        const r = a.getBoundingClientRect();
-        if (r.top < 0 || r.bottom > innerHeight) continue;
-        const hit = hitAt(a);
-        if (hit && (a.contains(hit) || hit.closest(".curtain"))) continue;
-        bad.push('"' + a.textContent.trim().slice(0, 24) + '": ' + hit?.tagName + "." + hit?.className);
-      }
-      return bad;
-    })()`);
-    for (const b of new Set(bad))
-      fail(`${home} scrolled to ${y}`, `a tap doesn't reach its link: ${b}`);
-  }
-}
 for (const path of PRESS_PAGES) {
   await open(path);
-  if (THREAD_PAGES.includes(path)) await threadReady();
   const count = await evaluate(`document.querySelectorAll(${JSON.stringify(PRESSABLE)}).length`);
   for (let i = 0; i < count; i++) {
     const r = await evaluate(`(() => {
@@ -450,218 +373,6 @@ for (const path of PRESS_PAGES) {
   }
 }
 
-// ── 2d. The desktop chapter bar, mobile picker and bookmarked scenes ───────────────────
-const scenes = {
-  zenarios: "zen.fan",
-  undercurrent: "undercurrent.graph",
-  paperscores: "ps.title",
-  origins: "org.oidc",
-  history: "his.title",
-};
-const settledScene = (id) =>
-  until(
-    `(() => {
-  const panel = document.querySelector('.panel[data-cue="${scenes[id]}"]');
-  const links = [...panel.querySelectorAll("a")];
-  const visible = links.length && links.every(a => {
-    const r = a.getBoundingClientRect();
-    return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight &&
-      a.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
-  });
-  return visible && Number(getComputedStyle(panel).opacity) >= 0.99 &&
-    !!document.querySelector('[data-chapter="${id}"][aria-current="step"]') &&
-    !document.querySelector(".chapters details[open]");
-})()`,
-    4000
-  );
-
-for (const [view, home, bookmark] of [
-  [DESKTOP, "/de/", "zenarios"],
-  [PHONES[1], "/de/", "signals"],
-]) {
-  const mobile = view !== DESKTOP;
-  await viewport(view, mobile);
-  await open(home + "?view=" + (mobile ? "phone" : "desktop") + "#" + bookmark);
-  await threadReady();
-  if (!(await settledScene(mobile ? "undercurrent" : "zenarios")))
-    fail(home + "#" + bookmark, "the bookmarked scene was not visible");
-  for (const id of Object.keys(scenes)) {
-    if (mobile) await evaluate('document.querySelector(".chapters summary").click()');
-    const clicked = await evaluate(`(() => {
-      const a = document.querySelector('.chapters ${mobile ? ".compact" : "ol"} [data-chapter="${id}"]');
-      const r = a.getBoundingClientRect();
-      if (!a.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) return false;
-      a.click();
-      return location.hash === "#${id}";
-    })()`);
-    if (!clicked || !(await settledScene(id)))
-      fail(home + "#" + id, "the chapter link did not open a fully visible, interactive scene");
-  }
-}
-
-// ── 3. The thread, for assistive technology, the keyboard and find-in-page ─────────────────
-await viewport(DESKTOP, false);
-const summary = [];
-for (const home of THREAD_PAGES) {
-  await open(`${home}?nothread`);
-  const doc = await headings();
-  const docHeight = await evaluate("document.documentElement.scrollHeight");
-
-  await open(home);
-  if (!(await threadReady())) {
-    fail(home, "the thread never started (no WebGL2 in this browser?)");
-    continue;
-  }
-  await sleep(300);
-  // The phone screenshot waits for its cue (find-in-page below may scroll to it, so check first).
-  if (requests.some((u) => /zenarios-(overview|phone)/.test(u)))
-    fail(home, "the Zenarios phone image loads with the page, before its cue");
-  log("headings");
-  const live = await headings();
-  if (JSON.stringify(live) !== JSON.stringify(doc))
-    fail(
-      home,
-      `headings differ with the thread on and off:\n    on:  ${live.join(" | ")}\n    off: ${doc.join(" | ")}`
-    );
-  for (const word of ["Deepgram", "PREDIMED", "Sequelize"])
-    if (
-      !(await evaluate(`(getSelection().removeAllRanges(), window.find(${JSON.stringify(word)}))`))
-    )
-      fail(home, `find-in-page doesn't reach "${word}" with the thread on`);
-  await evaluate(
-    "getSelection().removeAllRanges(), document.activeElement?.blur(), scrollTo(0, 0)"
-  );
-
-  log("tab");
-  // Tab through the thread: every link in it gets focus, and its panel comes up.
-  const linksInThread = await evaluate(
-    `[...document.querySelectorAll(".thread-page a[href]")].length`
-  );
-  await sleep(2600);
-  const reached = new Set();
-  for (let i = 0; i < 40 && reached.size < linksInThread; i++) {
-    await key("Tab");
-    const inThread = await evaluate(`(() => {
-      const a = document.activeElement;
-      if (!a || !a.closest(".thread-page")) return a?.closest("[data-curtain]") ? "after" : null;
-      return [...document.querySelectorAll(".thread-page a[href]")].indexOf(a);
-    })()`);
-    if (inThread === "after") break;
-    if (inThread === null) continue;
-    reached.add(inThread);
-    const shown = await until(
-      `(() => {
-      const p = document.activeElement.closest("[data-cue]");
-      return p && !p.hasAttribute("data-off") && Number(p.style.getPropertyValue("--v")) > 0.95;
-    })()`,
-      4000
-    );
-    if (!shown) {
-      const label = await evaluate("document.activeElement.textContent.trim().slice(0, 40)");
-      fail(home, `Tab focused "${label}" but its panel didn't come up`);
-    }
-  }
-  if (reached.size !== linksInThread)
-    fail(home, `Tab reached ${reached.size} of the ${linksInThread} links in the thread`);
-
-  log("idle");
-  // The loop: slow when idle at a station, stopped below the thread.
-  await evaluate(`document.querySelector('[data-chapter="paperscores"]').click()`);
-  await sleep(3500);
-  const idleFps = await evaluate(
-    "(async () => { const a = __frames; await new Promise(r => setTimeout(r, 2000)); return (__frames - a) / 2; })()"
-  );
-  await evaluate("scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })");
-  await sleep(1200);
-  const pastFps = await evaluate(
-    "(async () => { const a = __frames; await new Promise(r => setTimeout(r, 2000)); return (__frames - a) / 2; })()"
-  );
-  if (idleFps > 25)
-    fail(home, `the thread draws ${idleFps} frames/s while nothing moves (want ≤ 25)`);
-  if (pastFps > 1) fail(home, `the thread draws ${pastFps} frames/s under the page below (want 0)`);
-
-  // ── 4. A lost WebGL context, at a station and below the thread ──────────────────────────
-  const loseAt = async (setup) => {
-    await open(home);
-    await threadReady();
-    await evaluate(setup);
-    await sleep(2200);
-    const before = await evaluate(`(() => {
-      const curtain = document.querySelector("[data-curtain]").getBoundingClientRect().top;
-      let best = null, v = 0;
-      for (const p of document.querySelectorAll(".panel[data-cue]")) {
-        const pv = Number(p.style.getPropertyValue("--v")) || 0;
-        if (pv > v) { v = pv; best = p; }
-      }
-      return { curtain, text: best?.querySelector("h2, .end__title")?.textContent.trim() ?? null };
-    })()`);
-    await evaluate(
-      `document.querySelector("canvas.thread-canvas").getContext("webgl2").getExtension("WEBGL_lose_context").loseContext()`
-    );
-    await sleep(600);
-    return before;
-  };
-  const DOCUMENT_STATE = `(() => {
-    const root = document.documentElement;
-    const leftovers = [...document.querySelectorAll(".thread-page [style], .thread-page [data-off]")]
-      .filter((el) => el.hasAttribute("data-off") || /visibility|opacity|transform|--v/.test(el.getAttribute("style")) && !/^--(beats|level)/.test(el.getAttribute("style")));
-    const hidden = [...document.querySelectorAll(".panel")].filter((p) => getComputedStyle(p).opacity !== "1" || getComputedStyle(p).visibility !== "visible");
-    return {
-      classes: ["thread-on", "thread-ready", "thread-past"].filter((c) => root.classList.contains(c)),
-      canvas: !!document.querySelector("canvas.thread-canvas"),
-      leftovers: leftovers.length,
-      hidden: hidden.length,
-      counters: [...document.querySelectorAll("[data-count]")]
-        .map((c) => [c.querySelector(".visually-hidden")?.textContent, c.querySelector("[data-copy]")?.textContent])
-        .filter(([real, copy]) => copy !== undefined && copy !== real)
-        .map(([real, copy]) => copy + " instead of " + real),
-      height: root.scrollHeight,
-    };
-  })()`;
-  const checkDocument = async (where) => {
-    const s = await evaluate(DOCUMENT_STATE);
-    if (s.classes.length) fail(where, `still has ${s.classes.join(", ")}`);
-    if (s.canvas) fail(where, "the canvas is still there");
-    if (s.leftovers)
-      fail(where, `${s.leftovers} element(s) keep the thread's inline styles or data-off`);
-    if (s.hidden) fail(where, `${s.hidden} panel(s) not visible`);
-    if (s.counters.length) fail(where, `a counter shows ${s.counters.join(", ")}`);
-    if (Math.abs(s.height - docHeight) > docHeight * 0.02)
-      fail(where, `page is ${s.height} px tall, the document version ${docHeight} px`);
-    const after = await headings();
-    if (after.length !== doc.length)
-      fail(where, `${after.length} headings, the document version has ${doc.length}`);
-  };
-
-  const station = await loseAt(`document.querySelector('[data-chapter="undercurrent"]').click()`);
-  await checkDocument(`${home} context lost at Undercurrent`);
-  const onScreen = await evaluate(`(() => {
-    const h = [...document.querySelectorAll(".panel h2")].find((h) => h.textContent.trim() === ${JSON.stringify(station.text)});
-    if (!h) return false;
-    const r = h.getBoundingClientRect();
-    return r.top >= 0 && r.top < innerHeight;
-  })()`);
-  if (!onScreen)
-    fail(`${home} context lost at Undercurrent`, `the reader isn't at "${station.text}" any more`);
-
-  const below = await loseAt(
-    `scrollTo({ top: document.querySelector("[data-curtain]").offsetTop + 400, behavior: "instant" })`
-  );
-  await checkDocument(`${home} context lost below the thread`);
-  const curtain = await evaluate(
-    `document.querySelector("[data-curtain]").getBoundingClientRect().top`
-  );
-  if (Math.abs(curtain - below.curtain) > 2)
-    fail(
-      `${home} context lost below the thread`,
-      `the page below moved by ${Math.round(curtain - below.curtain)} px`
-    );
-
-  summary.push(
-    `${home}: ${live.length} headings with the thread on and off, Tab reached ${reached.size} links, ${idleFps} fps idle, ${pastFps} under the page below`
-  );
-}
-
 ws.close();
 server.close();
 
@@ -670,18 +381,14 @@ if (problems.length) {
   console.error(`✗ ${problems.length} problem(s) in the browser:\n  ` + problems.join("\n  "));
   process.exit(1);
 }
+
 console.log(`✓ ${overflowChecks} page loads at 390 and 320 px: none wider than the screen.`);
 console.log(
   `✓ Grown to the page's height like Google's renderer (${tallViewport.join(", ")}), the name stays on the first 732 px.`
 );
-for (const line of summary)
-  console.log(`✓ ${line}; a lost WebGL context leaves the full document, reader in place.`);
 console.log(
   `✓ ${emailLinks} obfuscated email links. Only direct mouse, keyboard or touch activation opens a draft.`
 );
-console.log(
-  `✓ Taps reach their links on a phone: the language switch and every showing link of the thread at ${sweeps} scroll positions, and a 44 px target around ${pressed} header, footer and text links.`
-);
-console.log("✓ All five chapters open on desktop and mobile, including bookmarked scenes.");
+console.log(`✓ A 44 px target around ${pressed} header, footer and text links on a phone.`);
 console.log("✓ No console errors, no CSP violations.");
 process.exit(0);
