@@ -1,6 +1,6 @@
 {
   "about": "First and last commit of each file, for builds without the git history (src/lib/dates.ts). Written by `npm run gen:dates`; don't edit by hand.",
-  "commit": "6f392d3321e77f0eda1c8b1ddfa0379ac0b14bcc",
+  "commit": "82342b0e97c8ac3738967d51232b6de4144682fc",
   "files": {
     ".gitignore": {
       "created": "2026-07-17T18:42:18.000Z",
@@ -24,8 +24,8 @@
     },
     "README.md": {
       "created": "2026-07-17T18:42:18.000Z",
-      "modified": "2026-12-20T17:01:05.000Z",
-      "blob": "2197f7f0419b1e57e0f0bd351bbe78d66e85d4c5"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "27ed1caaa4cc1476275a7c25af490adfcc867b5a"
     },
     "SEO-GEO-PLAN.md": {
       "created": "2026-10-16T20:58:53.000Z",
@@ -359,8 +359,8 @@
     },
     "public/media/massif/stills/apnoe.jpg": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T04:35:02.000Z",
-      "blob": "2156fa5763521144619ea16a8cd4da53efcbe3a1"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "b581800ee2ad8f98aadcd6c207d32a0489f14c09"
     },
     "public/media/massif/stills/end.jpg": {
       "created": "2026-12-20T04:35:02.000Z",
@@ -374,8 +374,8 @@
     },
     "public/media/massif/stills/m-apnoe.jpg": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T04:35:02.000Z",
-      "blob": "3c384804f94b6128f36456d7b1d41d7c2e7f591f"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "8b0ed88fc9a38abb8689bee01e146c1407845305"
     },
     "public/media/massif/stills/m-end.jpg": {
       "created": "2026-12-20T04:35:02.000Z",
@@ -874,8 +874,8 @@
     },
     "scripts/verify-browser.mjs": {
       "created": "2026-10-15T21:31:02.000Z",
-      "modified": "2026-12-20T04:35:02.000Z",
-      "blob": "eecb204f491d79710a6aa55fe1ca49aca17776d4"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "9c8fefea59b3edf1437a0ae1dfbc9d62b3d40c67"
     },
     "scripts/verify-dist.mjs": {
       "created": "2026-10-08T18:49:15.000Z",
@@ -884,8 +884,8 @@
     },
     "scripts/verify-massif.mjs": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T17:01:05.000Z",
-      "blob": "0d346cbba6e305f519d957b425af748f5de134e3"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "5c2f63a0ee33c98eb2dc66c0ee9ea2ec54c595be"
     },
     "src/assets/fonts/fonts.json": {
       "created": "2026-10-15T19:02:17.000Z",
@@ -947,6 +947,11 @@
       "modified": "2026-12-18T13:29:14.000Z",
       "blob": "3193480d87ff64ff9d7327a0b8fd2005599ab8b3"
     },
+    "src/components/home/Massif.astro": {
+      "created": "2026-12-22T17:00:48.000Z",
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "d3af30dca7d8117af759708cb4733abcda964eba"
+    },
     "src/components/home/Thread.astro": {
       "created": "2026-10-03T13:47:21.000Z",
       "modified": "2026-12-18T13:21:53.000Z",
@@ -954,8 +959,8 @@
     },
     "src/components/layout/LangSwitch.astro": {
       "created": "2026-09-19T09:14:52.000Z",
-      "modified": "2026-09-19T09:14:52.000Z",
-      "blob": "5fa8694c7cf69611648637bc33471caa73479e7f"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "602f1d6a18c46fc691308ffaa7ce861180242cfc"
     },
     "src/components/layout/NavMenu.astro": {
       "created": "2026-12-17T10:58:56.000Z",
@@ -964,48 +969,48 @@
     },
     "src/components/layout/SiteFooter.astro": {
       "created": "2026-09-19T09:14:52.000Z",
-      "modified": "2026-10-18T21:47:48.000Z",
-      "blob": "a4a6943a03a757107f4b02e9505bc7516a5a5565"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "70bbaa4108b55480b5f3423cff7b5ad32978a45c"
     },
     "src/components/layout/SiteHeader.astro": {
       "created": "2026-09-19T09:14:52.000Z",
-      "modified": "2026-12-18T13:48:26.000Z",
-      "blob": "68b5039f069d98ae181d1cfcd19ab5fcfd49e0d5"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "286a36431463ff0cc2138282e54ea607b013df61"
     },
     "src/components/pages/AboutPage.astro": {
       "created": "2026-10-04T10:31:58.000Z",
-      "modified": "2026-11-01T15:44:06.000Z",
-      "blob": "1fa80aee4558bb51b41ae4a8e349ffa78c113705"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "9019e9290a0091cf0b511e700ad5a23864817c69"
     },
     "src/components/pages/CaseStudy.astro": {
       "created": "2026-09-19T13:29:07.000Z",
-      "modified": "2026-12-18T13:38:56.000Z",
-      "blob": "82211c4568edf53e4af97a0cd6ffc1d41f1ca66c"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "c8086acf3fd2fec5890fcf554729a1c303e715d6"
     },
     "src/components/pages/HistoryPage.astro": {
       "created": "2026-09-20T12:44:33.000Z",
-      "modified": "2026-12-20T16:03:21.000Z",
-      "blob": "1a90d76f2bdcd6dcbd990333bbcad54e6c6147b4"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "822fca03975c5e3f8621ba1cfe84b4a987f67337"
     },
     "src/components/pages/LegalPage.astro": {
       "created": "2026-09-22T19:21:16.000Z",
-      "modified": "2026-12-09T16:53:43.000Z",
-      "blob": "19336b5c4e4a8be68de44cb478ca79e7f9399110"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "7bea26a00f58179f36259405f78899f8dd2cef2c"
     },
     "src/components/pages/PostPage.astro": {
       "created": "2026-09-26T09:41:05.000Z",
-      "modified": "2026-10-15T17:46:10.000Z",
-      "blob": "5be672a2f5c753ef414c8dc5b2a5616a0a5890b3"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "23ee809d88ef068fdc3153833ef88e47bce3f005"
     },
     "src/components/pages/WorkIndex.astro": {
       "created": "2026-09-19T16:06:41.000Z",
-      "modified": "2026-12-18T13:38:56.000Z",
-      "blob": "e5dc242ccbacc1bc72963989f543d7342d5eae95"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "2c02789ebf707ef2ca48472efe2c90c7d06d8612"
     },
     "src/components/pages/WritingIndex.astro": {
       "created": "2026-09-26T09:41:05.000Z",
-      "modified": "2026-09-26T09:41:05.000Z",
-      "blob": "a562358bd76961c539129ae70e14c9387ebcd722"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "f3f7604a0c1bec678fe415d5737cd9386caafcd7"
     },
     "src/components/ui/Arrow.astro": {
       "created": "2026-12-17T10:58:56.000Z",
@@ -1016,6 +1021,16 @@
       "created": "2026-10-13T20:14:05.000Z",
       "modified": "2026-12-18T10:31:26.000Z",
       "blob": "b8ca070a70289cb669a1f37685407017341a63b3"
+    },
+    "src/components/ui/Hero.astro": {
+      "created": "2026-12-22T17:00:48.000Z",
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "f79c81b47d1a87618785117c4d3a0ad79d4cfa16"
+    },
+    "src/components/ui/World.astro": {
+      "created": "2026-12-22T17:00:48.000Z",
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "69c0222daabfeddb2802c3dc3ca604c9b2b50aac"
     },
     "src/content.config.ts": {
       "created": "2026-08-01T09:04:57.000Z",
@@ -1194,8 +1209,8 @@
     },
     "src/data/projects.ts": {
       "created": "2026-08-01T13:31:20.000Z",
-      "modified": "2026-12-18T13:21:53.000Z",
-      "blob": "147fefcc67e212d38298f434d1c14041fd5f0563"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "f1746afe764d59eff84dc706f9083c5dea6c7343"
     },
     "src/generated/ephemera.json": {
       "created": "2026-12-18T11:04:15.000Z",
@@ -1224,8 +1239,8 @@
     },
     "src/i18n/ui.ts": {
       "created": "2026-09-10T18:46:21.000Z",
-      "modified": "2026-12-17T10:58:56.000Z",
-      "blob": "a78afab3b9c21c64279e239dcca92d30b32cb01d"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "cf11276a5633b626f8ae779d2b6c00fd16cb0ecb"
     },
     "src/layouts/Base.astro": {
       "created": "2026-09-16T19:04:18.000Z",
@@ -1239,13 +1254,13 @@
     },
     "src/layouts/Page.astro": {
       "created": "2026-09-19T09:14:52.000Z",
-      "modified": "2026-09-19T09:14:52.000Z",
-      "blob": "6981a0aa2b9e09f185c13b4109077769f4ef4b0e"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "10e7637fa286c944bf4c7fe6b11abe13723b8a0a"
     },
     "src/lib/content.ts": {
       "created": "2026-08-01T13:31:20.000Z",
-      "modified": "2026-08-01T13:31:20.000Z",
-      "blob": "b36fa8bed741ff03a88d8d6b38b43c96a222e843"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "9ee60f7831f3749322d76aa23fbc8a3e3865d307"
     },
     "src/lib/dates.ts": {
       "created": "2026-10-16T20:58:53.000Z",
@@ -1269,18 +1284,18 @@
     },
     "src/lib/og-render.ts": {
       "created": "2026-10-01T18:36:02.000Z",
-      "modified": "2026-12-20T04:35:02.000Z",
-      "blob": "4f46b4769a49c19860dc4a9209df70af982da38d"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "0a5153d7d78db656284bb4414fb7bb274116bc03"
     },
     "src/lib/og.ts": {
       "created": "2026-09-13T11:02:57.000Z",
-      "modified": "2026-12-18T11:04:15.000Z",
-      "blob": "c27a9a7444a601b346b79fe9f5b4df6b61eae6c4"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "21982affe8173d120270f0239dce11b9ace8f808"
     },
     "src/lib/pages.ts": {
       "created": "2026-09-29T19:09:37.000Z",
-      "modified": "2026-12-20T04:35:02.000Z",
-      "blob": "a4257ac78ffb31c4a81af781618fbba28e9b9db2"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "b3e6c63d6780b25921fffeee4c907f68cb703043"
     },
     "src/lib/picture.ts": {
       "created": "2026-10-15T18:09:33.000Z",
@@ -1294,18 +1309,28 @@
     },
     "src/lib/seo.ts": {
       "created": "2026-09-13T15:21:30.000Z",
-      "modified": "2026-10-16T20:58:53.000Z",
-      "blob": "b00ebf05991044b666a82684bba98cda57c8a2f4"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "abe33c07dc1d0d719c57808366c04b64b4dbc943"
+    },
+    "src/lib/worlds.ts": {
+      "created": "2026-12-22T17:00:48.000Z",
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "64ec36ae95fb599d33092ffea362dae5ad62c489"
     },
     "src/massif/assets.ts": {
       "created": "2026-12-20T04:35:02.000Z",
       "modified": "2026-12-20T04:35:02.000Z",
       "blob": "d0a36a1ed132ba6ca7c491b9c8f83e6aac57fa80"
     },
+    "src/massif/breath.ts": {
+      "created": "2026-12-22T17:00:48.000Z",
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "72982046a40a334f39fed900f7ae19fb26cb2438"
+    },
     "src/massif/controls.ts": {
       "created": "2026-12-20T16:38:43.000Z",
-      "modified": "2026-12-20T17:01:05.000Z",
-      "blob": "f5000068be28c60deb4f79c68c5a56b582dd1b1a"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "ec427cf449a7f6d017e02c5f26b64cf8b94b527a"
     },
     "src/massif/data/channels.json": {
       "created": "2026-12-20T04:35:02.000Z",
@@ -1314,8 +1339,8 @@
     },
     "src/massif/graph.ts": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T04:35:02.000Z",
-      "blob": "83ae3a3e43abcf21cb21abcfd302dfa618d423e4"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "0a302b7bb33f964986e485959466867ce6a48c0d"
     },
     "src/massif/kernels.ts": {
       "created": "2026-12-20T16:38:43.000Z",
@@ -1324,33 +1349,58 @@
     },
     "src/massif/main.ts": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T17:01:05.000Z",
-      "blob": "19017f48e2f620bb14c09db25dc2a127a0abcae9"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "85404f801590b5191042427f70c8b7cd2b006c54"
+    },
+    "src/massif/pages/page.ts": {
+      "created": "2026-12-22T17:00:48.000Z",
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "23b398c73b038b295b17d4f8f87a9b8f611be207"
+    },
+    "src/massif/pages/stage.ts": {
+      "created": "2026-12-22T17:00:48.000Z",
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "e78597277f9b444113d02fc892690f4adae288ff"
+    },
+    "src/massif/pages/worlds.ts": {
+      "created": "2026-12-22T17:00:48.000Z",
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "4bdf218533fc8fb1eeb5d4a9fe660a0ba9d3abc2"
+    },
+    "src/massif/photo.ts": {
+      "created": "2026-12-22T17:00:48.000Z",
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "84faaefe8c142a714f6aac9d8dc5d13e504e6a50"
     },
     "src/massif/projects.ts": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T16:38:43.000Z",
-      "blob": "d0b48f025249e415fab87a0ed456c111ccef92fd"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "74358de6612bfb698c0dc397ec354b7a3b7c379b"
     },
     "src/massif/read.ts": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T17:01:05.000Z",
-      "blob": "773d28309954b661672a6e32cd55821a1d344d9b"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "1735f5d4e7b266a57279014755fe08063c0db166"
     },
     "src/massif/scene/alpine.ts": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T17:01:05.000Z",
-      "blob": "dceba80285e03fbb9d18a002f35711ff12b52321"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "343bb0f2829e39ad9c6f6668bb91eb4c53f09b70"
     },
     "src/massif/scene/base.ts": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T16:38:43.000Z",
-      "blob": "de047be92abc969117708ebee92d650647b25fc2"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "ba2cccfbe4955f3d50737972b2869dc6a6e76a26"
     },
     "src/massif/scene/chronos.ts": {
       "created": "2026-12-20T16:03:21.000Z",
       "modified": "2026-12-20T16:38:43.000Z",
       "blob": "b9a4b4bbfb37ff49413d0aa9be5d6063ebb6d3dc"
+    },
+    "src/massif/scene/dive.ts": {
+      "created": "2026-12-22T17:00:48.000Z",
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "9d0472a6c9900a05a52ba407c20e84400ae675fd"
     },
     "src/massif/scene/figures.ts": {
       "created": "2026-12-20T16:03:21.000Z",
@@ -1364,8 +1414,8 @@
     },
     "src/massif/scene/film.ts": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T17:01:05.000Z",
-      "blob": "3a5e764a03be9836a25e19c003988d68abde62f9"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "823308d9461f08c7e8d29e62eefd53219cc6e900"
     },
     "src/massif/scene/finale.ts": {
       "created": "2026-12-20T16:38:43.000Z",
@@ -1374,53 +1424,93 @@
     },
     "src/massif/scene/finance.ts": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T17:01:05.000Z",
-      "blob": "540b1ba7720a76f98ff68d8a6a028eb8ba43d0a0"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "fdcb1a5c15addb649bd2079a2df9e9fde669a63b"
+    },
+    "src/massif/scene/fog.ts": {
+      "created": "2026-12-22T17:00:48.000Z",
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "5a016f88db541c3e2d20b02c2cabd562bb7312c2"
+    },
+    "src/massif/scene/ocean.ts": {
+      "created": "2026-12-22T17:00:48.000Z",
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "d6b36172b466c0dc436cf305cb95608694c19f45"
     },
     "src/massif/scene/paper.ts": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T16:38:43.000Z",
-      "blob": "067d910621bab6047a92ddd522f25d033f8d02a8"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "3ede1890689dbd1af6674df1f46ed7d197ca791b"
     },
     "src/massif/scene/reel.ts": {
       "created": "2026-12-20T16:38:43.000Z",
       "modified": "2026-12-20T16:38:43.000Z",
       "blob": "48c3f28644006ce46c8db6ef2cc43fd047f84d64"
     },
+    "src/massif/scene/rush.ts": {
+      "created": "2026-12-22T17:00:48.000Z",
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "75e4151483420c8469c2c9f02ebd31420befae17"
+    },
     "src/massif/scene/sea.ts": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T16:38:43.000Z",
-      "blob": "ad2408a97c316ae42d32cbfb2c51fbb06626ad5f"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "9a0d7408d267b6655f4dcfe5d1ac4d110354fa8f"
     },
     "src/massif/scene/sky.ts": {
       "created": "2026-12-20T17:01:05.000Z",
-      "modified": "2026-12-20T23:43:58.000Z",
-      "blob": "7d29a48b06deb78387cb1aa8b1be50f3814b02ec"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "fac0dfc6ccb699cba75cb9e1e9906853fb1a0028"
     },
     "src/massif/scene/under.ts": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T17:01:05.000Z",
-      "blob": "f583f5296cae5df085760d88d401caa2337cfb90"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "fb8099fbc5d4413d123ef3d752565a6f6cb13aea"
     },
     "src/massif/scene/zoom.ts": {
       "created": "2026-12-20T17:01:05.000Z",
-      "modified": "2026-12-20T17:01:05.000Z",
-      "blob": "441ec5837052774113c671f8df0ed8482d33a69b"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "be83c3bc93af528442a2da641bab06544adcde50"
+    },
+    "src/massif/sound.ts": {
+      "created": "2026-12-22T17:00:48.000Z",
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "6749c7d2aa87ac225425714105d828ac0eebc009"
+    },
+    "src/massif/sound/bank.ts": {
+      "created": "2026-12-22T17:00:48.000Z",
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "32e55fe5e15e1981452dd701b843ebc202311400"
+    },
+    "src/massif/sound/bank.worker.ts": {
+      "created": "2026-12-22T17:00:48.000Z",
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "f23dedb61e401c83cb58e9e97961dc5efb1b071d"
+    },
+    "src/massif/sound/score.ts": {
+      "created": "2026-12-22T17:00:48.000Z",
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "fc7db40cdf1b1d227f545e4c135214beea65a7ee"
     },
     "src/massif/style.css": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-20T17:01:05.000Z",
-      "blob": "75bd7d9cbbd3b648116fc0f3deda02d8a94b7b21"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "bb12a69ba36f173df49bbff93afdc3bdf8211fcb"
     },
     "src/massif/timeline.ts": {
       "created": "2026-12-20T16:03:21.000Z",
-      "modified": "2026-12-20T16:38:43.000Z",
-      "blob": "caa813f2faa450c83b89b68317f69f4ecf988ae6"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "5482266f6fb86e9c5be273f05c11f2326dc2cb7d"
+    },
+    "src/massif/words.ts": {
+      "created": "2026-12-22T17:00:48.000Z",
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "7bd6220a083d876add342eb00f20dd9f985d2ada"
     },
     "src/pages/404.astro": {
       "created": "2026-09-24T18:54:38.000Z",
-      "modified": "2026-10-15T19:58:29.000Z",
-      "blob": "02b0b4a1b629c9812e355983ee3f671cc0495e8d"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "ecb282ec261bbf364a8eafb20d87302dcba030a1"
     },
     "src/pages/about/index.astro": {
       "created": "2026-10-04T10:31:58.000Z",
@@ -1429,8 +1519,8 @@
     },
     "src/pages/de/404.astro": {
       "created": "2026-10-15T19:58:29.000Z",
-      "modified": "2026-10-15T19:58:29.000Z",
-      "blob": "59661cf6090492eac7cf7067a667ea2b4f55f2de"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "7a21313ca80211351cc8903a065cd3fff5fa54dc"
     },
     "src/pages/de/datenschutz/index.astro": {
       "created": "2026-09-22T19:21:16.000Z",
@@ -1444,8 +1534,8 @@
     },
     "src/pages/de/index.astro": {
       "created": "2026-10-03T13:47:21.000Z",
-      "modified": "2026-10-03T13:47:21.000Z",
-      "blob": "97ad9ff9fdf28cffca62613599dbc9293f089860"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "d67a9bb4194c6b3bb3a01eee99166bb1cc4c33ed"
     },
     "src/pages/de/projekte/[slug].astro": {
       "created": "2026-09-19T13:29:07.000Z",
@@ -1494,8 +1584,8 @@
     },
     "src/pages/index.astro": {
       "created": "2026-07-17T18:42:18.000Z",
-      "modified": "2026-12-20T16:03:21.000Z",
-      "blob": "7d59a6efed20e70c5e0af67476dce44dd3946518"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "1446ceba28940a015c46da1113d95edbc8373185"
     },
     "src/pages/lab/index.astro": {
       "created": "2026-08-29T16:08:22.000Z",
@@ -1564,8 +1654,8 @@
     },
     "src/styles/global.css": {
       "created": "2026-07-18T09:23:07.000Z",
-      "modified": "2026-12-18T13:21:53.000Z",
-      "blob": "cab609d40c2d16ae39284452de013daf08dc7a79"
+      "modified": "2026-12-22T17:00:48.000Z",
+      "blob": "79a6b0ee8f8cf86c9aa85bfd867f3a9fffd8c2ab"
     },
     "src/thread/beats.ts": {
       "created": "2026-07-25T09:41:29.000Z",
