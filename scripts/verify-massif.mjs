@@ -277,6 +277,40 @@ try {
       await page.click("#close");
     }
   if (gl) {
+    // The words fade where they stand while Space is held, and come back there.
+    for (const [p, words] of [
+      [1, ".frame:not([inert])"],
+      [5 + 0.34 * 3, ".chronicle,.timebar"],
+    ]) {
+      await jump(page, p);
+      await page.waitForTimeout(1500);
+      await page.evaluate((selector) => {
+        document.activeElement?.blur();
+        const parts = [...document.querySelectorAll(selector)];
+        const tops = parts.map((el) => el.getBoundingClientRect().top);
+        window.drift = { parts: parts.length, px: 0 };
+        const { drift } = window;
+        (function measure() {
+          if (window.drift !== drift) return;
+          parts.forEach((el, i) => {
+            drift.px = Math.max(drift.px, Math.abs(el.getBoundingClientRect().top - tops[i]));
+          });
+          requestAnimationFrame(measure);
+        })();
+      }, words);
+      await page.keyboard.down("Space");
+      await page.waitForSelector("#source:not([inert])");
+      await page.waitForTimeout(350);
+      await page.keyboard.up("Space");
+      await page.waitForTimeout(550);
+      const { parts, px } = await page.evaluate(() => {
+        const { drift } = window;
+        window.drift = undefined;
+        return drift;
+      });
+      expectOk(parts && px < 3, `Space moves ${words} by ${Math.round(px)} px (${parts} parts)`);
+    }
+    await jump(page, 4.397);
     await page.evaluate(() => document.activeElement?.blur());
     await page.keyboard.down("Space");
     await page.waitForSelector("#source:not([inert])");
