@@ -1,0 +1,98 @@
+---
+title: "AI Overviews and AI Mode: 17 % of impressions, a third of clicks"
+description: "Search Console numbers for zenarios.com, December 2026: what Google's AI answers brought, which pages I stopped building, and a 3 % click rate that was wrong."
+slug: "ai-overviews-share-of-clicks"
+published: 2026-12-30
+draft: false
+---
+
+import AiShare from "../../../components/post/AiShare.astro";
+
+From 1 to 28 December 2026, Google showed pages of zenarios.com 108,557 times, and that got me 892 clicks. About 18,800 of those impressions were links inside Google's AI answers. They brought 299 clicks. So 17 % of the impressions made a third of the clicks.
+
+[Zenarios](/work/zenarios/) is a financial planner I build alone. The website around it has about 3,000 pages, mostly tables and calculators for pensions, pay and tax. AI agents built it under my direction. I say what I want, pick from what they suggest and decide what goes live. They do the research, write the code and the texts, and test. One of those tests, for example, checks the US federal pay tables of all 58 areas against the official figures.
+
+All of this is one small site in one month. Some of the numbers below are tiny, so I've left the counts in.
+
+## What the AI answers brought
+
+A link in an AI answer was clicked 1.6 % of the time, an ordinary result 0.7 %. Google's normal performance report adds the two up. The split is in a separate report in Search Console, Performance → Generative AI, which covers AI Overviews and AI Mode together. It's only in the web interface, you can't get it through the API.
+
+<AiShare locale="en">
+  zenarios.com in Google Search, 1 to 28 December 2026. The AI figures were read in Search Console
+  on 30 December. Its AI impressions are rounded to 18.8k, so the figures made from them are rounded
+  too.
+</AiShare>
+
+Taken alone, that comparison is unfair to the ordinary results, because they include a lot of US tables that hardly anybody clicks. Here are the same groups of pages, inside and outside the AI answers:
+
+| Pages                                    | Clicked in AI answers | Clicked in ordinary results |
+| ---------------------------------------- | --------------------- | --------------------------- |
+| German pension by birth year             | 1.9 % (58 of 3,083)   | 0.5 % (51 of 9,364)         |
+| Pension increase in Italy, Spain, France | 1.9 % (64 of 3,329)   | 1.1 % (123 of 11,411)       |
+| German pension by occupation             | 1.7 % (25 of 1,429)   | 3.0 % (94 of 3,181)         |
+| US tables                                | 0.4 % (7 of 1,995)    | 0.2 % (49 of 31,810)        |
+
+The three pension groups together are at 1.9 % in AI answers and 1.1 % in ordinary results. So the gap gets smaller, but it's still there. The pages by occupation go the other way, and the numbers don't say why.
+
+Those three groups got 147 of the 299 AI clicks. Each of their pages answers one person's case: a birth year, a job, the amount of a pension. I build pages like that first now. Seven more, by retirement age, went live on 30 December.
+
+None of this says how many clicks I would have had without an AI answer on the page. Ahrefs compared 300,000 keywords and found [a 58 % lower click rate for the first result](https://ahrefs.com/blog/ai-overviews-reduce-clicks-update/) when there is one.
+
+## Where the growth came from
+
+On 30 December I wrote to one of the agents: "zenarios is gaining on impressions. Why? Can we win here? how do we convert into clicks etc?" Impressions had gone from 1,255 on 17 December to 9,999 on the 28th.
+
+The first thing to check was whether Google was showing new pages or the ones it already had. It was the ones it already had. Compared with the week before, 96 % of the extra impressions in the week to 28 December came from pages Google had shown before. They didn't rank higher either: the average position went from 8.6 to 8.9. Google showed them for more searches.
+
+The 17th was also a low. New pages had pushed the number to 6,116 on 7 December, and ten days later most of that was gone. Clicks moved less: 217 in the week to 13 December, 139 in the week after, 324 in the week to the 28th.
+
+The rise started when Google's [December core update](https://www.seroundtable.com/google-december-2026-core-update-done-42784.html) finished on 18 December. The timing fits, but it proves nothing, and I'd rather not guess.
+
+## The pages I've stopped building
+
+On 28 November I had set a goal: 1 million impressions. So the site got pages for things many people search for. "gs pay scale 2026", the pay table for US federal employees, has about 40,500 searches a month in the US (Semrush). Tables for federal and military pay went live on 5 December, housing allowances and federal holidays later that month.
+
+They did bring impressions, 35,004 in the four weeks. They also brought 58 clicks. For GS-9, one of the federal pay grades, Google's AI answer prints the whole table, so there's no need to click. The federal pay pages had 50 visits from search, and nobody went on to the app from there.
+
+I go by clicks now. The US tables stay and get updated once a year, but I'm not building any more of them.
+
+## The pages that were reworked
+
+The German pension pages go by birth year, one page per year, for people who want to know when they can retire and what it costs them. On 2 December I had the ones for 1960 to 1965 reworked. The title and the first lines now name what people that age look for, "Rente mit 63" (retiring at 63) and "nach 45 Jahren" (after 45 years of contributions), and there are more tables for their case. The later years didn't get that.
+
+This is the last week before the rework (25 November to 1 December) against 22 to 28 December:
+
+| Birth years                          | Impressions a week | Average position | Clicks a week |
+| ------------------------------------ | ------------------ | ---------------- | ------------- |
+| 1960 to 1965, reworked (6 pages)     | 318 → 1,474        | 10.3 → 8.6       | 0 → 5         |
+| 1966 to 1971, not reworked (6 pages) | 895 → 1,581        | 6.6 → 7.1        | 11 → 12       |
+| 1972 to 1980, not reworked (9 pages) | 1,624 → 1,752      | 6.2 → 6.2        | 18 → 18       |
+
+As a test this is weak. All of these pages were less than three weeks old in the first of the two weeks. The reworked ones started further down and had more room to climb. The core update began to roll out on the same day. But the other two groups went through the same weeks and grew much less.
+
+And it's five clicks. The position is one reason: on my site the click rate is 2.1 % at positions 3 to 4, 0.6 % at 7 to 8 and 0.2 % at 9 to 10.
+
+## The 3 % that was wrong
+
+On 30 December the agent also told me that searches around the planned pension reform were clicked at 3 %, against 0.8 % for the whole site, and that my titles didn't mention the reform. It suggested rewriting them around it. I said yes.
+
+Before it changed anything it checked which words people type, and then it told me the 3 % was misleading. That was 9 clicks on 304 impressions, and the group mixed "Reform" with "Abschlag", the deduction for retiring early. On the birth-year pages hardly anybody types "Reform": 5 of the 1,976 impressions where I can see the words, and no click. "Wann" (when) is in 37 %, "Tabelle" (table) in 23 %, "Abschlag" or "Abzug" in 15 %. The deduction has the most clicks, which means 6 of 16. Google shows me the words for only 16 % of the impressions on these pages.
+
+So the new titles leave "Reform" out. The ones for 1966 to 1980 now read like this: "Rente Jahrgang 1966: Wann? Tabelle, Abschlag heute und geplant" (when, table, deduction today and planned). I published them the same morning. In the last week before that, 22 to 28 December, the birth-year pages had 5,375 impressions and 41 clicks, a click rate of 0.76 %.
+
+The January numbers for the same pages will follow here.
+
+41 clicks is not a lot. A week with 35 or 50 would look like a change and could be chance. If the cabinet decides on the reform in January, people will also search for other things than before. So unless the click rate moves a lot, I'd say the new titles didn't help.
+
+## What a visit leads to
+
+Search engines brought 939 visits in the four weeks, 894 of them from Google. That fits the 892 clicks Google counts itself. In 47 of the 939, somebody tapped on something that leads to the app.
+
+It depends a lot on the page. The birth-year pages say when you're allowed to stop working, and the link asks when you can afford to. They had 112 visits and 12 taps.
+
+The pages by occupation had 107 visits and 2 taps. They tell a nurse or a roofer what pension to expect and how much to save on top. The link below offered to work out that gap, which the page had just done: 1 tap in 72 visits in the 30 days to 8 December. Then the link was changed and asked whether the money is enough with your own rent and savings. From 9 to 29 December that got 1 tap in 88 visits, so it didn't help. On 30 December the link moved to right below the answer. The January numbers for that will follow here too.
+
+## What's missing here
+
+Visits are counted without cookies, so one person on two days is two visits. App Store downloads aren't in here at all. And a tap doesn't mean that somebody made a plan with the app afterwards.

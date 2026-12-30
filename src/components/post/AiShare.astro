@@ -1,0 +1,168 @@
+---
+// How much of zenarios.com's impressions and clicks came from Google's AI answers: two bars of
+// 100 %, and the counts and click rates below them. Search Console, 1 to 28 December 2026.
+import { INTL_LOCALE, type Locale } from "../../i18n/routes";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const de = locale === "de";
+
+const TOTAL = { impressions: 108_557, clicks: 892 };
+/** The AI impressions are only known rounded (18.8k), so what is made from them is rounded too. */
+const AI = { impressions: 18_800, clicks: 299 };
+const REST = {
+  impressions: Math.round((TOTAL.impressions - AI.impressions) / 100) * 100,
+  clicks: TOTAL.clicks - AI.clicks,
+};
+
+const int = new Intl.NumberFormat(INTL_LOCALE[locale]);
+const one = new Intl.NumberFormat(INTL_LOCALE[locale], {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+const share = (part: number, whole: number) => Math.round((part / whole) * 100);
+const rate = (o: { impressions: number; clicks: number }) =>
+  `${one.format((o.clicks / o.impressions) * 100)}\u00a0%`;
+
+const t = de
+  ? {
+      impressions: "Impressionen",
+      clicks: "Klicks",
+      ai: "KI-Antworten",
+      rest: "normale Ergebnisse",
+      about: "rund",
+      rate: "Klickrate",
+      label: "Anteil der KI-Antworten an Impressionen und Klicks",
+    }
+  : {
+      impressions: "Impressions",
+      clicks: "Clicks",
+      ai: "AI answers",
+      rest: "Ordinary results",
+      about: "about",
+      rate: "Click rate",
+      label: "The AI answers' share of impressions and clicks",
+    };
+
+const bars = (["impressions", "clicks"] as const).map((key) => {
+  const ai = share(AI[key], TOTAL[key]);
+  return { name: t[key], total: int.format(TOTAL[key]), ai, rest: 100 - ai };
+});
+const rows = [
+  { key: "ai", name: t.ai, data: AI },
+  { key: "rest", name: t.rest, data: REST },
+];
+---
+
+<figure class="fig as" role="group" aria-label={t.label}>
+  {bars.map((bar) => (
+    <div class="as__row">
+      <p class="as__head">
+        <span>{bar.name}</span>
+        <span>{bar.total}</span>
+      </p>
+      <div class="as__bar" style={`grid-template-columns: ${bar.ai}fr ${bar.rest}fr`}>
+        <span class="as__part as__part--ai">{bar.ai}&nbsp;%</span>
+        <span class="as__part as__part--rest">{bar.rest}&nbsp;%</span>
+      </div>
+    </div>
+  ))}
+  <table class="as__table">
+    <thead>
+      <tr>
+        <td></td>
+        <th scope="col">{t.impressions}</th>
+        <th scope="col">{t.clicks}</th>
+        <th scope="col">{t.rate}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          <th scope="row">
+            <i class:list={["as__key", `as__key--${row.key}`]} />
+            {row.name}
+          </th>
+          <td>
+            {t.about} {int.format(row.data.impressions)}
+          </td>
+          <td>{int.format(row.data.clicks)}</td>
+          <td>{rate(row.data)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <figcaption>
+    <slot />
+  </figcaption>
+</figure>
+
+<style>
+  .as__row + .as__row {
+    margin-top: 20px;
+  }
+  .as__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0 0 8px;
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+  }
+  .as__bar {
+    display: grid;
+    gap: 2px;
+    height: 28px;
+  }
+  .as__part {
+    min-width: 0;
+    padding-left: 10px;
+    border-radius: 4px;
+    color: var(--ink);
+    font: 500 13px/28px var(--font-mono);
+    white-space: nowrap;
+  }
+  .as__part--ai,
+  .as__key--ai {
+    background: var(--tint);
+  }
+  .as__part--rest,
+  .as__key--rest {
+    background: var(--muted);
+  }
+  .as .as__table {
+    margin: 22px 0 0;
+    font-size: 14px;
+  }
+  .as .as__table :is(td, thead th) {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .as .as__table :is(td, th):last-child {
+    padding-right: 0;
+  }
+  .as .as__table thead th {
+    color: var(--muted);
+  }
+  .as__key {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 8px;
+    border-radius: 3px;
+  }
+  @media (max-width: 720px) {
+    /* Four short columns fit a phone, so the table stays a table here. */
+    .as .as__table {
+      display: table;
+      font-size: 13px;
+    }
+    .as .as__table :is(td, th) {
+      padding-right: 8px;
+    }
+  }
+</style>
