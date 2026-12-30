@@ -14,12 +14,14 @@ export interface HistoryEntry {
   id: string;
   when: Text;
   title: Text;
-  /** Who it was with, and where. */
-  org?: { name: string; place?: Text };
+  /** Who it was with, and where. With a `url` the name is a link; `note` follows it, unlinked. */
+  org?: { name: string; url?: string; note?: string; place?: Text };
   body?: Text;
   points?: Record<Locale, string[]>;
   links?: HistoryLink[];
 }
+
+const MERCURA = { name: "Mercura", url: "https://mercura.ai" };
 
 export const HISTORY: HistoryEntry[] = [
   {
@@ -200,7 +202,7 @@ export const HISTORY: HistoryEntry[] = [
     id: "mercura",
     when: { en: "Since Oct 2026", de: "Seit Okt. 2026" },
     title: { en: "AI for industrial quoting", de: "KI für Angebote in der Industrie" },
-    org: { name: "Mercura (YC W25)", place: { en: "Munich", de: "München" } },
+    org: { ...MERCURA, note: "(YC W25)", place: { en: "Munich", de: "München" } },
     body: {
       en: "Mercura automates quotes and orders for industrial distributors and manufacturers with AI.",
       de: "Mercura automatisiert mit KI Angebote und Aufträge für Großhändler und Hersteller in der Industrie.",
@@ -216,7 +218,7 @@ export const EMPLOYERS: {
   current: { name: string; url?: string }[];
   past: { name: string; url?: string }[];
 } = {
-  current: [{ name: "Mercura", url: "https://mercura.ai" }],
+  current: [MERCURA],
   past: [
     { name: "adabay" },
     { name: "DealerCenter Digital" },

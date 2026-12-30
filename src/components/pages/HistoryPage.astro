@@ -97,7 +97,14 @@ const related: Record<string, { href: string; label: string }[]> = {
             <h2>{e.title[locale]}</h2>
             {e.org && (
               <p class="entry__org">
-                {e.org.name}
+                {e.org.url ? (
+                  <a class="text-link" href={e.org.url} rel="noopener">
+                    {e.org.name}
+                  </a>
+                ) : (
+                  e.org.name
+                )}
+                {e.org.note && ` ${e.org.note}`}
                 {e.org.place && <span> · {e.org.place[locale]}</span>}
               </p>
             )}
