@@ -1,6 +1,6 @@
 {
   "about": "First and last commit of each file, for builds without the git history (src/lib/dates.ts). Written by `npm run gen:dates`; don't edit by hand.",
-  "commit": "de69f236b9f53a789d7d276dfc827a85fdb7d5d4",
+  "commit": "f8221a2a8caff790d9a2f0355d1bfff514e48ab4",
   "files": {
     ".gitignore": {
       "created": "2026-07-17T18:42:18.000Z",
@@ -884,8 +884,8 @@
     },
     "scripts/verify-massif.mjs": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-22T17:00:48.000Z",
-      "blob": "5c2f63a0ee33c98eb2dc66c0ee9ea2ec54c595be"
+      "modified": "2026-12-30T11:18:35.000Z",
+      "blob": "5971ab0d5c362ec1e63be374418b0772e5045a4a"
     },
     "src/assets/fonts/fonts.json": {
       "created": "2026-10-15T19:02:17.000Z",
@@ -1509,8 +1509,8 @@
     },
     "src/massif/style.css": {
       "created": "2026-12-20T04:35:02.000Z",
-      "modified": "2026-12-22T17:00:48.000Z",
-      "blob": "bb12a69ba36f173df49bbff93afdc3bdf8211fcb"
+      "modified": "2026-12-30T11:18:35.000Z",
+      "blob": "e1460b694445dc5983701eaa98ced9188f7e46bf"
     },
     "src/massif/timeline.ts": {
       "created": "2026-12-20T16:03:21.000Z",
