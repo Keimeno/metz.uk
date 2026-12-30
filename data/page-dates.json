@@ -1,6 +1,6 @@
 {
   "about": "First and last commit of each file, for builds without the git history (src/lib/dates.ts). Written by `npm run gen:dates`; don't edit by hand.",
-  "commit": "d0cf94f892883d26edf2fc4148f2fa943eb2962f",
+  "commit": "de69f236b9f53a789d7d276dfc827a85fdb7d5d4",
   "files": {
     ".gitignore": {
       "created": "2026-07-17T18:42:18.000Z",
@@ -1012,6 +1012,11 @@
       "modified": "2026-12-22T17:00:48.000Z",
       "blob": "f3f7604a0c1bec678fe415d5737cd9386caafcd7"
     },
+    "src/components/post/AiShare.astro": {
+      "created": "2026-12-30T11:03:09.000Z",
+      "modified": "2026-12-30T11:03:09.000Z",
+      "blob": "c6428d3b39369e7a759730738db882da932a27ff"
+    },
     "src/components/ui/Arrow.astro": {
       "created": "2026-12-17T10:58:56.000Z",
       "modified": "2026-12-17T10:58:56.000Z",
@@ -1036,6 +1041,16 @@
       "created": "2026-08-01T09:04:57.000Z",
       "modified": "2026-12-18T11:04:15.000Z",
       "blob": "523cfbb47907eca2203f01176a5b535551c8200b"
+    },
+    "src/content/posts/ai-answers-clicks/de.mdx": {
+      "created": "2026-12-30T11:03:09.000Z",
+      "modified": "2026-12-30T11:03:09.000Z",
+      "blob": "46ab7f1ff41260f1a27858ec6f479484aa9f8803"
+    },
+    "src/content/posts/ai-answers-clicks/en.mdx": {
+      "created": "2026-12-30T11:03:09.000Z",
+      "modified": "2026-12-30T11:03:09.000Z",
+      "blob": "2f83ca0e1a6f8a08687c1afa4abe38788d2f422c"
     },
     "src/content/posts/how-the-thread-works/de.mdx": {
       "created": "2026-10-13T17:26:14.000Z",
